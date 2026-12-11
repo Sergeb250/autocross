@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { HydrateFallback } from './hydrate-fallback'
 import PublicLayout from './layouts/public-layout'
 import RootLayout from './layouts/root-layout'
 import type { RouteHandle } from './route-handle'
@@ -139,6 +140,7 @@ export const routes: RouteObject[] = [
   {
     Component: RootLayout,
     ErrorBoundary: RouteErrorBoundary,
+    HydrateFallback,
     children: [
       {
         path: 'dashboard',

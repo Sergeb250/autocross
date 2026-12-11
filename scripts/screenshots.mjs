@@ -71,6 +71,18 @@ function parseArgs(argv) {
   return args
 }
 
+/**
+ * Git Bash (MSYS) rewrites arguments that start with "/" into Windows paths before node sees
+ * them ("/cars" → "C:/Program Files/Git/cars"). Undo that, and accept routes without a slash.
+ */
+function normalizeRoute(route) {
+  if (!route) return '/'
+  const posix = route.replace(/\\/g, '/')
+  const mangled = posix.match(/^[A-Za-z]:\/(?:Program Files\/Git|msys64|usr)(\/.*)?$/i)
+  if (mangled) return mangled[1] || '/'
+  return posix.startsWith('/') ? posix : `/${posix}`
+}
+
 function heightFor(width) {
   if (width === 390) return 844
   if (width === 375) return 812
@@ -107,7 +119,7 @@ async function startVite() {
 
 async function capture(browser, baseUrl, job, defaults) {
   const opts = { ...defaults, ...job }
-  const route = opts.route ?? '/'
+  const route = normalizeRoute(opts.route)
   const name = opts.name ?? (route === '/' ? 'home' : route.replace(/^\//, '').replace(/[/:?=&]+/g, '-'))
   const results = []
   for (const width of opts.widths) {
