@@ -1,0 +1,12 @@
+dist
+coverage
+node_modules
+public
+images-src
+docs/screenshots
+design-references
+photos
+package-lock.json
+BRIEF.md
+CLAUDE.md
+docs/blueprint.md

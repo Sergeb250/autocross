@@ -1,0 +1,13 @@
+import { useT } from '@/lib/i18n'
+import { usePageTitle } from '@/lib/use-page-title'
+
+/** Route shell registered by the lead in Phase 1. The owning workstream builds the screen here. */
+export default function PerformancePage() {
+  const t = useT()
+  usePageTitle(t('dashboard.meta.performance'))
+  return (
+    <main className="container-app py-10">
+      <h1 className="text-h1">{t('dashboard.meta.performance')}</h1>
+    </main>
+  )
+}

@@ -1,0 +1,315 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * AUTOCROSS design tokens. Light theme only.
+ * Palette: WHITE AND GOLD ONLY (user direction, docs/DECISIONS.md D-001, supersedes the black
+ * fills in BRIEF.md §3). White is the primary colour: primary buttons are white with gold text
+ * and a gold border. No black fills anywhere (buttons, pills, chips, circles, cards).
+ * Text stays a warm near-black for readability; gold text on white uses --gold-ink (AA 4.98:1).
+ * The default Tailwind colour, shadow, radius, font and text scales are cleared on purpose:
+ * only the tokens below exist, so nothing off-palette can slip into the UI.
+ */
+
+:root {
+  /* palette: white and champagne gold */
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  /* warm white for inputs, inner panels and image wells */
+  --surface-2: #fbf8f3;
+  /* text: warm near-black (17:1), secondary (9.6:1), meta (4.6:1, AA) */
+  --ink: #1b1813;
+  --ink-2: #4a443a;
+  --muted: #7a7468;
+  /* warm hairline */
+  --line: #ece6da;
+  /* champagne gold: borders, rings, dots, ribbons, swatch rings, seals (never text on white) */
+  --gold: #c8a96a;
+  /* gold tint: selected chips, hover fills, highlighted panels */
+  --gold-soft: #f6efe1;
+  /* gold text and icons on white: button labels, active nav, links (AA 4.98:1) */
+  --gold-ink: #8c6a2e;
+  /* pressed state for gold-tinted fills */
+  --gold-press: #efe3cb;
+  /* status colours are kept for meaning only (published, pending, errors) */
+  --success: #1e9e5a;
+  --success-soft: #e8f6ee;
+  --warning: #b7791f;
+  --warning-soft: #fbf2e3;
+  --danger: #d14343;
+  --danger-soft: #fcebeb;
+
+  /* signature details */
+  --ghost: rgb(140 106 46 / 0.07);
+  --podium: #e6dcc8;
+  --glow: #f1e4cc;
+  --scrim: rgb(27 24 19 / 0.32);
+
+  /* shadcn/ui semantic aliases, mapped onto the palette: white is primary */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--surface);
+  --primary-foreground: var(--gold-ink);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --accent: var(--gold-soft);
+  --accent-foreground: var(--gold-ink);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--surface);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--gold);
+
+  /* charts: views in gold-ink (solid) with a 10% fill, contact taps in gold (dashed), gridlines in line */
+  --chart-views: var(--gold-ink);
+  --chart-views-fill: rgb(140 106 46 / 0.1);
+  --chart-taps: var(--gold);
+  --chart-grid: var(--line);
+  --chart-1: var(--gold-ink);
+  --chart-2: var(--gold);
+  --chart-3: var(--ink-2);
+  --chart-4: var(--muted);
+  --chart-5: var(--podium);
+
+  --radius: 16px;
+}
+
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+
+  /* fonts */
+  --font-sans: 'Urbanist Variable', 'Urbanist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* type scale: display 44/48 800 (mobile 32/36), H1 32/38, H2 24/30, H3 18/24, body 15/22, small 13/18, badge 11/14 */
+  --text-display: 44px;
+  --text-display--line-height: 48px;
+  --text-display--font-weight: 800;
+  --text-display--letter-spacing: -0.02em;
+  --text-display-sm: 32px;
+  --text-display-sm--line-height: 36px;
+  --text-display-sm--font-weight: 800;
+  --text-display-sm--letter-spacing: -0.02em;
+  --text-h1: 32px;
+  --text-h1--line-height: 38px;
+  --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: 24px;
+  --text-h2--line-height: 30px;
+  --text-h2--font-weight: 700;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: 18px;
+  --text-h3--line-height: 24px;
+  --text-h3--font-weight: 700;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+  --text-badge: 11px;
+  --text-badge--line-height: 14px;
+  --text-badge--font-weight: 700;
+  --text-badge--letter-spacing: 0.08em;
+  --text-mono: 13px;
+  --text-mono--line-height: 18px;
+
+  --tracking-badge: 0.08em;
+  --tracking-wordmark: -0.04em;
+  --tracking-tight: -0.02em;
+
+  /* radius: sheets and feature cards 28, cards 22, tiles/inputs/wells 16, small buttons 12 */
+  --radius-sheet: 28px;
+  --radius-card: 22px;
+  --radius-tile: 16px;
+  --radius-btn: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+
+  /* shadows: only two */
+  --shadow-card: 0 1px 2px rgb(16 16 20 / 0.04), 0 8px 24px rgb(16 16 20 / 0.06);
+  --shadow-float: 0 16px 40px rgb(16 16 20 / 0.12);
+
+  /* motion */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-press: var(--gold-press);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ghost: var(--ghost);
+  --color-podium: var(--podium);
+  --color-glow: var(--glow);
+  --color-scrim: var(--scrim);
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* shadcn semantic aliases */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-views: var(--chart-views);
+  --color-chart-views-fill: var(--chart-views-fill);
+  --color-chart-taps: var(--chart-taps);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+/* the single permitted gradient: warm glow behind hero and detail cars */
+@utility bg-glow {
+  background-image: radial-gradient(120% 70% at 50% 0%, #f1e4cc 0%, transparent 65%);
+}
+
+/* responsive display type: 32/36 on mobile, 44/48 from 768px */
+@utility text-display-responsive {
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  @media (width >= 48rem) {
+    font-size: 44px;
+    line-height: 48px;
+  }
+}
+
+/* page container: 1280 content width, 20px mobile gutter, 24px from tablet up */
+@utility container-app {
+  width: 100%;
+  max-width: 1328px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 24px;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* focus ring for elements inside clipping containers */
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+
+  /* every interactive element: 2px gold focus ring with a 2px offset */
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--gold-soft);
+    color: var(--ink);
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  img {
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
