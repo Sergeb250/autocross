@@ -217,7 +217,8 @@ export interface PartListing {
   ref: string
   slug: string
   sellerUserId: ID
-  businessId: ID
+  /** parts shops and wholesalers; individual sellers may list used parts without a business (D-019) */
+  businessId?: ID
   catalogPartId?: ID
   categoryId: ID
   subcategoryId?: ID

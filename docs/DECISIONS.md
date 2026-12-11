@@ -84,3 +84,11 @@ Original downloads live in `images-src/` (not served). `scripts/optimize-images.
 ## D-018 · Photos per car listing
 
 Listings use only distinct, licensed photos of the right model generation, so the number of media items per car is bounded by what Wikimedia Commons offers for that generation (target 6 or more, never duplicated within a gallery).
+
+## D-019 · Individual sellers may list used parts
+
+`PartListing.businessId` is optional. Parts shops and wholesalers always attach their business; an individual seller can list a used part under their own name. The brief lists `businessId` on parts without saying it is required, and the sell wizard is open to individual sellers.
+
+## D-020 · 60 days of daily stats
+
+The brief asks for 30 days of daily views and contact taps, but the dashboard KPIs show the change against the previous 30 days. The seed generates 60 days so both periods are real numbers computed from data.
