@@ -16,7 +16,7 @@ import path from 'node:path'
 
 const API = 'https://commons.wikimedia.org/w/api.php'
 const UA = 'AutocrossDemoImageCurator/1.0 (frontend demo build; Wikimedia Commons API etiquette)'
-const DELAY_MS = 350
+const DELAY_MS = 600
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
