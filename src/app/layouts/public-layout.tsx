@@ -1,13 +1,40 @@
 import { Outlet } from 'react-router'
+import { AuthGateRedirect } from '@/components/shell/auth-gate-redirect'
+import { BottomNav } from '@/components/shell/bottom-nav'
+import { Footer } from '@/components/shell/footer'
+import { NavigationProgress } from '@/components/shell/navigation-progress'
+import { PageContent, SkipLink } from '@/components/shell/skip-link'
+import { TopNav } from '@/components/shell/top-nav'
+import { useRouteHandle } from '../route-handle'
 
 /**
- * Public pages: TopNav (≥768px), floating BottomNav (<768px) and the footer.
- * Phase 1 shell; the shell components are added by the lead before Phase 2.
+ * Public pages: skip link, TopNav (≥768px), floating BottomNav (<768px) unless the route handle
+ * says hideBottomNav, footer unless hideFooter, and the route-loading bar.
+ * Pages own their <main id="main"> and their phone header: Home renders its own (wordmark,
+ * EN/RW, Log in), other pages use MobileHeader, so the layout adds no header on phones.
+ * TopNav slots (search suggestions, favorites count, notifications, user, demo menu items) are
+ * filled here by the services wiring.
  */
 export default function PublicLayout() {
+  const { hideBottomNav, hideFooter } = useRouteHandle()
+
   return (
-    <div className="min-h-dvh bg-canvas">
-      <Outlet />
+    <div className="flex min-h-dvh flex-col bg-canvas">
+      <SkipLink />
+      <NavigationProgress />
+      <TopNav />
+      <PageContent className="flex min-w-0 flex-1 flex-col">
+        <Outlet />
+      </PageContent>
+      {hideFooter ? null : <Footer />}
+      {hideBottomNav ? null : (
+        <>
+          {/* keeps the end of the page clear of the floating bar (68px + 12px offset + gap) */}
+          <div aria-hidden="true" className="h-[calc(96px+env(safe-area-inset-bottom))] md:hidden" />
+          <BottomNav />
+        </>
+      )}
+      <AuthGateRedirect />
     </div>
   )
 }

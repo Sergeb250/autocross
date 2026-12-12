@@ -1,0 +1,263 @@
+[
+  {
+    "key": "part-engine",
+    "kind": "exterior",
+    "title": "File:Spark plugs.jpg",
+    "subject": "Spark plugs, set of four, on a wooden surface",
+    "license": "CC BY-SA 2.0",
+    "author": "Aidan Wojtas",
+    "notes": "Used spark plugs; clean wood background"
+  },
+  {
+    "key": "part-engine",
+    "kind": "exterior",
+    "title": "File:Spark plugs 3.jpg",
+    "subject": "Iridium-type spark plugs, close view in engine bay",
+    "license": "CC BY-SA 2.0",
+    "author": "Aidan Wojtas",
+    "notes": "Two plugs resting on the engine cover"
+  },
+  {
+    "key": "part-engine",
+    "kind": "exterior",
+    "title": "File:Engine spark plugs.jpg",
+    "subject": "Spark plugs, side view",
+    "license": "CC BY-SA 4.0",
+    "author": "Renamed user 7955f0faa32aec0bb6a0e21d2d293348",
+    "notes": "Brand text partly visible on one plug; background is plain"
+  },
+  {
+    "key": "part-filters",
+    "kind": "exterior",
+    "title": "File:Olejový filtr s těsněním.jpg",
+    "subject": "Oil filter cartridge element with sealing ring",
+    "license": "CC BY-SA 4.0",
+    "author": "Voton.cz autodíly",
+    "notes": "Clean white background, no brand logo"
+  },
+  {
+    "key": "part-filters",
+    "kind": "exterior",
+    "title": "File:Filtro olio avvitabile.JPG",
+    "subject": "Spin-on oil filter, mounting face",
+    "license": "Public domain",
+    "author": "Elwood",
+    "notes": "Plain background, no logo visible"
+  },
+  {
+    "key": "part-filters",
+    "kind": "exterior",
+    "title": "File:3318853 CUMMINS TJG115561 FORD OIL.jpg",
+    "subject": "Spin-on oil filter, side view",
+    "license": "CC BY-SA 4.0",
+    "author": "Depurox filtration",
+    "notes": "Grey studio background; light print on the can"
+  },
+  {
+    "key": "part-filters",
+    "kind": "packaging",
+    "title": "File:BEST FIX, Oil Filter,.jpg",
+    "subject": "Oil filter element in retail packaging",
+    "license": "CC BY-SA 4.0",
+    "author": "Mj-bird",
+    "notes": "Boxes carry a part-number label; brand logo present, use only as the part number or packaging shot"
+  },
+  {
+    "key": "part-brakes",
+    "kind": "exterior",
+    "title": "File:Brake pads fitted with spring anchor.jpg",
+    "subject": "Car disc brake pads, pair",
+    "license": "CC BY-SA 3.0",
+    "author": "A7N8X",
+    "notes": "Worn pads on a grey surface; hero for brakes"
+  },
+  {
+    "key": "part-brakes",
+    "kind": "exterior",
+    "title": "File:Disk brake dsc03682.jpg",
+    "subject": "Brake disc and caliper, hub view",
+    "license": "CC BY-SA 3.0",
+    "author": "Unknown",
+    "notes": "Plain background, red caliper"
+  },
+  {
+    "key": "part-brakes",
+    "kind": "exterior",
+    "title": "File:2020 Chevrolet Bolt EV front disc brake 2.jpg",
+    "subject": "Front disc brake with caliper, wheel removed",
+    "license": "CC BY 4.0",
+    "author": "4300streetcar",
+    "notes": "Parked car on a jack stand, daylight"
+  },
+  {
+    "key": "part-suspension-steering",
+    "kind": "exterior",
+    "title": "File:Mini Shocks.JPG",
+    "subject": "Coil-over shock absorber with spring",
+    "license": "CC BY-SA 3.0",
+    "author": "Avsar Aras",
+    "notes": "Small-scale shock on a plain grey background; may be a model part, weak match"
+  },
+  {
+    "key": "part-suspension-steering",
+    "kind": "exterior",
+    "title": "File:Tie rod end.jpeg",
+    "subject": "Tie rod end on a car steering knuckle",
+    "license": "CC BY 2.0",
+    "author": "Craig Howell",
+    "notes": "Used part, still fitted"
+  },
+  {
+    "key": "part-suspension-steering",
+    "kind": "exterior",
+    "title": "File:New upper and lower ball joints, tie rod ends, boots, shocks and brake pads. (3517829024).jpg",
+    "subject": "Tie rod end with boot, on a car",
+    "license": "CC BY 2.0",
+    "author": "Craig Howell",
+    "notes": "Used part, still fitted; brake disc visible"
+  },
+  {
+    "key": "part-electrical-lighting",
+    "kind": "exterior",
+    "title": "File:LiMa IMG 2558.JPG",
+    "subject": "Car alternator, side view",
+    "license": "CC BY-SA 4.0",
+    "author": "Hans Haase",
+    "notes": "Yellow backdrop, no brand logo"
+  },
+  {
+    "key": "part-electrical-lighting",
+    "kind": "exterior",
+    "title": "File:LiMa Gleichrichter IMG 2553.JPG",
+    "subject": "Car alternator, rear with rectifier",
+    "license": "CC BY-SA 4.0",
+    "author": "Hans Haase",
+    "notes": "Yellow backdrop"
+  },
+  {
+    "key": "part-electrical-lighting",
+    "kind": "exterior",
+    "title": "File:Lima IMG 20180923 104737081.jpg",
+    "subject": "Alternator cutaway",
+    "license": "CC BY-SA 4.0",
+    "author": "MAbW",
+    "notes": "White background; shows internals. No headlamp or starter photo found with a free licence"
+  },
+  {
+    "key": "part-cooling",
+    "kind": "exterior",
+    "title": "File:Radiatori auto e climatizzatore.jpg",
+    "subject": "Car radiator core in the front end",
+    "license": "CC BY-SA 4.0",
+    "author": "A7N8X",
+    "notes": "Cooling radiator seen from below the bumper"
+  },
+  {
+    "key": "part-cooling",
+    "kind": "exterior",
+    "title": "File:Antifreeze in the radiator.jpg",
+    "subject": "Coolant in a radiator filler neck",
+    "license": "CC BY 2.0",
+    "author": "EvelynGiggles",
+    "notes": "Green coolant; close-up of the filler cap"
+  },
+  {
+    "key": "part-cooling",
+    "kind": "exterior",
+    "title": "File:Radiator fans installed.jpg",
+    "subject": "Radiator with twin electric fans",
+    "license": "CC BY-SA 2.0",
+    "author": "simonov",
+    "notes": "Engine bay of a modified car; radiator is the subject"
+  },
+  {
+    "key": "part-transmission-clutch",
+    "kind": "exterior",
+    "title": "File:Clutch servo cylinder.jpg",
+    "subject": "Clutch servo cylinder",
+    "license": "CC BY-SA 3.0",
+    "author": "Panoha",
+    "notes": "Plain background; hydraulic clutch component"
+  },
+  {
+    "key": "part-transmission-clutch",
+    "kind": "exterior",
+    "title": "File:Clutch release (553673879).jpg",
+    "subject": "Clutch and release mechanism in the bell housing",
+    "license": "CC BY-SA 2.0",
+    "author": "dave_7 from Lethbridge, Canada",
+    "notes": "Used unit, workshop photo; weak match, no clean clutch kit photo found"
+  },
+  {
+    "key": "part-body-mirrors",
+    "kind": "exterior",
+    "title": "File:Wing mirror.jpg",
+    "subject": "Car wing mirror, exterior view",
+    "license": "CC BY-SA 4.0",
+    "author": "Petar Milošević",
+    "notes": "Mirror reflects trees and road; no people"
+  },
+  {
+    "key": "part-body-mirrors",
+    "kind": "exterior",
+    "title": "File:Car wing mirror.jpg",
+    "subject": "Car wing mirror in snow",
+    "license": "CC BY-SA 4.0",
+    "author": "Santeri Viinamäki",
+    "notes": "Mirror seen from inside the car"
+  },
+  {
+    "key": "part-body-mirrors",
+    "kind": "exterior",
+    "title": "File:Car wing mirror reflection.JPG",
+    "subject": "Car wing mirror from the cabin",
+    "license": "CC BY-SA 4.0",
+    "author": "Farrah Zakir",
+    "notes": "Daylight, city road reflected"
+  },
+  {
+    "key": "part-tyres-wheels",
+    "kind": "exterior",
+    "title": "File:Mini Wheels Close Up (2337994172).jpg",
+    "subject": "Silver alloy wheel with tyre, side view",
+    "license": "CC BY-SA 2.0",
+    "author": "William J Sisti from Morristown, NJ, USA",
+    "notes": "Small centre cap logo only"
+  },
+  {
+    "key": "part-tyres-wheels",
+    "kind": "exterior",
+    "title": "File:Work Meister S1 3p.jpg",
+    "subject": "Pair of alloy wheels with tyres",
+    "license": "CC BY-SA 3.0",
+    "author": "Cuts205",
+    "notes": "Workshop floor; wheels are a custom 5-spoke style"
+  },
+  {
+    "key": "part-batteries",
+    "kind": "exterior",
+    "title": "File:Photo-CarBattery.jpg",
+    "subject": "12 V car battery, top view",
+    "license": "Public domain",
+    "author": "No machine-readable author provided. Shaddack assumed (based on copyright claims).",
+    "notes": "Public domain; manufacturer label on top"
+  },
+  {
+    "key": "part-batteries",
+    "kind": "exterior",
+    "title": "File:Photo-CarBattery-top.jpg",
+    "subject": "12 V car battery, top view",
+    "license": "Public domain",
+    "author": "No machine-readable author provided. Shaddack assumed (based on copyright claims).",
+    "notes": "Public domain; terminal posts visible"
+  },
+  {
+    "key": "part-batteries",
+    "kind": "exterior",
+    "title": "File:ExplodedBattery.jpeg",
+    "subject": "12 V car battery, grey case",
+    "license": "Public domain",
+    "author": "Towel401 (talk) (Transferred by terraflorin/Originally uploaded by Towel401)",
+    "notes": "Public domain; label on the front"
+  }
+]

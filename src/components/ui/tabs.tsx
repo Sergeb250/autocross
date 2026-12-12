@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
 
 /**
  * Tabs in two looks:
- * - segmented (default): warm white track, the active segment is a raised white pill with a
- *   gold border and a bold gold-ink label (Exterior / Interior switch, view switches)
+ * - segmented (default): warm white track, the active segment is a gold-soft pill with a gold
+ *   border and a bold gold-ink label (Exterior / Interior switch, view switches; D-001)
  * - underline: page tabs, the active tab has a gold-ink label and a 2px gold underline
  */
 function Tabs({
@@ -80,7 +80,7 @@ const tabsTriggerVariants = cva(
           'h-9 flex-1 rounded-full border border-transparent px-4',
           'after:absolute after:inset-x-0 after:-inset-y-1',
           'hover:bg-surface/70 active:bg-surface',
-          'data-[state=active]:border-gold data-[state=active]:bg-surface data-[state=active]:shadow-card',
+          'data-[state=active]:border-gold data-[state=active]:bg-gold-soft data-[state=active]:active:bg-gold-press',
         ],
         underline: [
           'h-12 rounded-xs px-0.5 active:text-gold-ink',

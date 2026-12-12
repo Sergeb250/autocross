@@ -166,7 +166,6 @@
   --color-danger-soft: var(--danger-soft);
   --color-ghost: var(--ghost);
   --color-podium: var(--podium);
-  --color-glow: var(--glow);
   --color-scrim: var(--scrim);
   --color-white: #ffffff;
   --color-black: #000000;
@@ -316,6 +315,19 @@
   }
   to {
     transform: translateX(250%);
+  }
+}
+
+/* NavigationProgress: the bar grows quickly, then slows and waits at 92% until the route loads */
+@keyframes nav-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  25% {
+    transform: scaleX(0.45);
+  }
+  100% {
+    transform: scaleX(0.92);
   }
 }
 
