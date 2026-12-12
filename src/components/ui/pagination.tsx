@@ -1,117 +1,134 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MoreHorizontalIcon,
-} from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react'
+import { Slot } from 'radix-ui'
+import type * as React from 'react'
+import { useT } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 
-import { buttonVariants, type Button } from "@/components/ui/button"
-
-function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+/**
+ * Pagination: 40px round page buttons (the current page uses the selected style: gold-soft,
+ * gold border, bold gold-ink), previous / next pills with chevrons (labels hidden under 768px).
+ * Labels come from the dictionaries or from props. PaginationLink takes `asChild` for router links;
+ * set aria-disabled on Previous / Next at the first and last page.
+ */
+function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
+  const t = useT()
   return (
     <nav
-      role="navigation"
-      aria-label="pagination"
+      aria-label={t('a11y.pagination')}
       data-slot="pagination"
-      className={cn("mx-auto flex w-full justify-center", className)}
+      className={cn('mx-auto flex w-full justify-center', className)}
       {...props}
     />
   )
 }
 
-function PaginationContent({
-  className,
-  ...props
-}: React.ComponentProps<"ul">) {
+function PaginationContent({ className, ...props }: React.ComponentProps<'ul'>) {
   return (
     <ul
       data-slot="pagination-content"
-      className={cn("flex flex-row items-center gap-1", className)}
+      className={cn('flex flex-row items-center gap-1', className)}
       {...props}
     />
   )
 }
 
-function PaginationItem({ ...props }: React.ComponentProps<"li">) {
+function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
   return <li data-slot="pagination-item" {...props} />
 }
 
-type PaginationLinkProps = {
-  isActive?: boolean
-} & Pick<React.ComponentProps<typeof Button>, "size"> &
-  React.ComponentProps<"a">
+const pageButtonClassName = cn(
+  'relative inline-flex shrink-0 items-center justify-center rounded-full border text-body font-semibold whitespace-nowrap select-none',
+  'transition-[color,background-color,border-color] duration-200 ease-out',
+  'after:absolute after:-inset-0.5',
+  'aria-disabled:pointer-events-none aria-disabled:opacity-40',
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+)
 
-function PaginationLink({
-  className,
-  isActive,
-  size = "icon",
-  ...props
-}: PaginationLinkProps) {
+type PaginationLinkProps = React.ComponentProps<'a'> & {
+  isActive?: boolean
+  /** render the child element (a router Link) instead of an anchor */
+  asChild?: boolean
+}
+
+function PaginationLink({ className, isActive, asChild = false, ...props }: PaginationLinkProps) {
+  const Comp = asChild ? Slot.Root : 'a'
   return (
-    <a
-      aria-current={isActive ? "page" : undefined}
+    <Comp
+      aria-current={isActive ? 'page' : undefined}
       data-slot="pagination-link"
       data-active={isActive}
       className={cn(
-        buttonVariants({
-          variant: isActive ? "outline" : "ghost",
-          size,
-        }),
-        className
+        pageButtonClassName,
+        'size-10 border-transparent tabular-nums text-ink-2 hover:bg-surface-2 hover:text-ink active:bg-gold-soft',
+        'aria-[current=page]:border-gold aria-[current=page]:bg-gold-soft aria-[current=page]:font-bold aria-[current=page]:text-gold-ink',
+        className,
       )}
       {...props}
     />
   )
 }
 
-function PaginationPrevious({
+type PaginationStepProps = React.ComponentProps<'a'> & {
+  asChild?: boolean
+  /** visible label and accessible name; defaults to the dictionary word */
+  label?: string
+}
+
+function PaginationStep({
   className,
+  asChild = false,
+  direction,
+  label,
+  children,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) {
+}: PaginationStepProps & { direction: 'previous' | 'next' }) {
+  const Comp = asChild ? Slot.Root : 'a'
+  const Icon = direction === 'previous' ? ChevronLeftIcon : ChevronRightIcon
+  const icon = <Icon strokeWidth={1.75} aria-hidden="true" />
+  const text = <span className="hidden md:inline">{label}</span>
   return (
-    <PaginationLink
-      aria-label="Go to previous page"
-      size="default"
-      className={cn("gap-1 px-2.5 sm:pl-2.5", className)}
+    <Comp
+      aria-label={label}
+      data-slot={`pagination-${direction}`}
+      className={cn(
+        pageButtonClassName,
+        'h-10 min-w-10 gap-1 border-line bg-surface text-ink hover:border-gold active:bg-gold-soft',
+        direction === 'previous' ? 'md:pr-4 md:pl-3' : 'md:pr-3 md:pl-4',
+        className,
+      )}
       {...props}
     >
-      <ChevronLeftIcon />
-      <span className="hidden sm:block">Previous</span>
-    </PaginationLink>
+      {direction === 'previous' ? icon : null}
+      <Slot.Slottable>{children ?? text}</Slot.Slottable>
+      {direction === 'next' ? icon : null}
+    </Comp>
   )
 }
 
-function PaginationNext({
-  className,
-  ...props
-}: React.ComponentProps<typeof PaginationLink>) {
-  return (
-    <PaginationLink
-      aria-label="Go to next page"
-      size="default"
-      className={cn("gap-1 px-2.5 sm:pr-2.5", className)}
-      {...props}
-    >
-      <span className="hidden sm:block">Next</span>
-      <ChevronRightIcon />
-    </PaginationLink>
-  )
+function PaginationPrevious({ label, ...props }: PaginationStepProps) {
+  const t = useT()
+  return <PaginationStep direction="previous" label={label ?? t('common.previous')} {...props} />
+}
+
+function PaginationNext({ label, ...props }: PaginationStepProps) {
+  const t = useT()
+  return <PaginationStep direction="next" label={label ?? t('common.next')} {...props} />
 }
 
 function PaginationEllipsis({
   className,
+  label,
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<'span'> & { label?: string }) {
+  const t = useT()
   return (
     <span
-      aria-hidden
       data-slot="pagination-ellipsis"
-      className={cn("flex size-9 items-center justify-center", className)}
+      className={cn('flex size-10 items-center justify-center text-muted', className)}
       {...props}
     >
-      <MoreHorizontalIcon className="size-4" />
-      <span className="sr-only">More pages</span>
+      <MoreHorizontalIcon strokeWidth={1.75} aria-hidden="true" className="size-4.5" />
+      <span className="sr-only">{label ?? t('common.more')}</span>
     </span>
   )
 }

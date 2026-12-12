@@ -1,103 +1,128 @@
-"use client"
+import type * as React from 'react'
+import { cn } from '@/lib/utils'
 
-import * as React from "react"
-import { cn } from "@/lib/utils"
-
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+/**
+ * Table: white card (radius 22, hairline border) that scrolls sideways on small screens,
+ * warm white header in the badge style, 56px rows split by hairlines with a warm hover.
+ * Pass `numeric` to TableHead and TableCell for right-aligned tabular figures.
+ */
+function Table({
+  className,
+  containerClassName,
+  ...props
+}: React.ComponentProps<'table'> & { containerClassName?: string }) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className={cn(
+        'relative w-full overflow-x-auto rounded-card border border-line bg-surface',
+        containerClassName,
+      )}
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn('w-full caption-bottom border-collapse text-body text-ink', className)}
         {...props}
       />
     </div>
   )
 }
 
-function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
+function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn('bg-surface-2 [&_tr]:border-b [&_tr]:border-line [&_tr]:hover:bg-transparent', className)}
       {...props}
     />
   )
 }
 
-function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
+      className={cn('[&_tr:last-child]:border-0', className)}
       {...props}
     />
   )
 }
 
-function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
+function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
   return (
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
-        className
+        'border-t border-line bg-surface-2 font-semibold [&>tr]:last:border-b-0',
+        className,
       )}
       {...props}
     />
   )
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   return (
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
-        className
+        'border-b border-line transition-colors duration-150 ease-out hover:bg-surface-2',
+        'has-aria-expanded:bg-surface-2 data-[state=selected]:bg-gold-soft',
+        className,
       )}
       {...props}
     />
   )
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({
+  className,
+  numeric = false,
+  ...props
+}: React.ComponentProps<'th'> & { numeric?: boolean }) {
   return (
     <th
       data-slot="table-head"
+      data-numeric={numeric || undefined}
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
-        className
+        'h-11 px-4 text-left align-middle text-badge tracking-badge whitespace-nowrap text-muted uppercase first:pl-5 last:pr-5',
+        'data-numeric:text-right [&:has([role=checkbox])]:w-12',
+        className,
       )}
       {...props}
     />
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  numeric = false,
+  ...props
+}: React.ComponentProps<'td'> & { numeric?: boolean }) {
   return (
     <td
       data-slot="table-cell"
+      data-numeric={numeric || undefined}
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
-        className
+        'h-14 px-4 align-middle whitespace-nowrap first:pl-5 last:pr-5',
+        'data-numeric:text-right data-numeric:font-semibold data-numeric:tabular-nums',
+        className,
       )}
       {...props}
     />
   )
 }
 
-function TableCaption({
-  className,
-  ...props
-}: React.ComponentProps<"caption">) {
+/** Shorthand for a right-aligned numeric cell (prices, counts, mileage). */
+function TableNumericCell(props: React.ComponentProps<'td'>) {
+  return <TableCell numeric {...props} />
+}
+
+function TableCaption({ className, ...props }: React.ComponentProps<'caption'>) {
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-sm text-muted-foreground", className)}
+      className={cn('border-t border-line px-5 py-3 text-left text-small text-muted', className)}
       {...props}
     />
   )
@@ -111,5 +136,6 @@ export {
   TableHead,
   TableRow,
   TableCell,
+  TableNumericCell,
   TableCaption,
 }

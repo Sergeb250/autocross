@@ -1,23 +1,18 @@
-"use client"
+import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
+import type * as React from 'react'
+import { cn } from '@/lib/utils'
 
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { CircleIcon } from "lucide-react"
-import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
-
-function RadioGroup({
-  className,
-  ...props
-}: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
+function RadioGroup({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
   return (
     <RadioGroupPrimitive.Root
       data-slot="radio-group"
-      className={cn("grid gap-3", className)}
+      className={cn('grid gap-3', className)}
       {...props}
     />
   )
 }
 
+/** 20px radio. Checked fills with gold-ink and shows a white centre dot; 44px invisible target. */
 function RadioGroupItem({
   className,
   ...props
@@ -26,17 +21,21 @@ function RadioGroupItem({
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
-        "aspect-square size-4 shrink-0 rounded-full border border-input text-primary shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:ring-destructive/40",
-        className
+        'peer relative grid aspect-square size-5 shrink-0 place-content-center rounded-full border border-muted bg-surface',
+        'transition-[background-color,border-color] duration-150 ease-out',
+        'after:absolute after:-inset-3',
+        'hover:border-gold-ink active:bg-gold-soft',
+        'data-[state=checked]:border-gold-ink data-[state=checked]:bg-gold-ink',
+        'aria-invalid:border-danger aria-invalid:bg-danger-soft',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+        className,
       )}
       {...props}
     >
       <RadioGroupPrimitive.Indicator
         data-slot="radio-group-indicator"
-        className="relative flex items-center justify-center"
-      >
-        <CircleIcon className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 fill-primary" />
-      </RadioGroupPrimitive.Indicator>
+        className="size-2 rounded-full bg-surface"
+      />
     </RadioGroupPrimitive.Item>
   )
 }

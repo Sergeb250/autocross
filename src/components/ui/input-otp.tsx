@@ -1,8 +1,12 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { OTPInput, OTPInputContext } from "input-otp"
-import { MinusIcon } from "lucide-react"
+import { OTPInput, OTPInputContext } from 'input-otp'
+import { MinusIcon } from 'lucide-react'
+import * as React from 'react'
+import { cn } from '@/lib/utils'
 
+/**
+ * One-time code: separate 48px slots in the field look. The active slot shows the gold focus
+ * ring; an invalid code (aria-invalid on InputOTP) tints every slot danger.
+ */
 function InputOTP({
   className,
   containerClassName,
@@ -14,20 +18,20 @@ function InputOTP({
     <OTPInput
       data-slot="input-otp"
       containerClassName={cn(
-        "flex items-center gap-2 has-disabled:opacity-50",
-        containerClassName
+        'group/otp flex items-center gap-2 has-disabled:opacity-60',
+        containerClassName,
       )}
-      className={cn("disabled:cursor-not-allowed", className)}
+      className={cn('disabled:cursor-not-allowed', className)}
       {...props}
     />
   )
 }
 
-function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputOTPGroup({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="input-otp-group"
-      className={cn("flex items-center", className)}
+      className={cn('flex items-center gap-2', className)}
       {...props}
     />
   )
@@ -37,7 +41,7 @@ function InputOTPSlot({
   index,
   className,
   ...props
-}: React.ComponentProps<"div"> & {
+}: React.ComponentProps<'div'> & {
   index: number
 }) {
   const inputOTPContext = React.useContext(OTPInputContext)
@@ -47,26 +51,36 @@ function InputOTPSlot({
     <div
       data-slot="input-otp-slot"
       data-active={isActive}
+      data-filled={char ? true : undefined}
       className={cn(
-        "relative flex h-9 w-9 items-center justify-center border-y border-r border-input text-sm shadow-xs transition-all outline-none first:rounded-l-md first:border-l last:rounded-r-md aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40",
-        className
+        'relative flex h-12 w-11 items-center justify-center rounded-tile border border-transparent bg-surface-2',
+        'text-h3 text-ink tabular-nums transition-[background-color,border-color] duration-150 ease-out',
+        'group-hover/otp:border-line',
+        'data-[active=true]:z-10 data-[active=true]:border-gold data-[active=true]:bg-surface data-[active=true]:outline-2 data-[active=true]:outline-offset-2 data-[active=true]:outline-gold',
+        'group-has-[[aria-invalid=true]]/otp:border-danger group-has-[[aria-invalid=true]]/otp:bg-danger-soft',
+        className,
       )}
       {...props}
     >
       {char}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
+          <div className="h-5 w-px animate-caret-blink bg-gold-ink" />
         </div>
       )}
     </div>
   )
 }
 
-function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
+function InputOTPSeparator({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div data-slot="input-otp-separator" role="separator" {...props}>
-      <MinusIcon />
+    <div
+      data-slot="input-otp-separator"
+      role="separator"
+      className={cn('flex items-center text-muted', className)}
+      {...props}
+    >
+      <MinusIcon strokeWidth={1.75} aria-hidden="true" className="size-4" />
     </div>
   )
 }

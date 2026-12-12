@@ -139,3 +139,82 @@ export interface FacetCount {
   label: string
   count: number
 }
+
+/** Facet option for an enum filter. The UI labels it with t(`enums.<group>.<value>`). */
+export interface EnumFacet<T extends string = string> {
+  value: T
+  count: number
+}
+
+/** Model facet option: `value` is the nameplate slug ("rav4"), `makeSlug` its make ("toyota"). */
+export interface ModelFacet extends FacetCount {
+  makeSlug: string
+}
+
+/** Smallest and largest value among the matching listings. */
+export interface RangeFacet {
+  min: number
+  max: number
+}
+
+/**
+ * Filter counts for /cars. Each dimension is counted over the listings that match every OTHER
+ * active filter, so options stay visible while they are selected.
+ */
+export interface CarFacets {
+  /** listings matching every filter */
+  total: number
+  /** value: make slug, label: make name */
+  make: FacetCount[]
+  /** value: nameplate slug; limited to the selected make when one is set */
+  model: ModelFacet[]
+  /** value: VehicleModel id, label: "XA50 (2018–)"; only when a model is selected */
+  generation: FacetCount[]
+  /** value: VehicleVariant id, label: trim; only when a generation is selected */
+  variant: FacetCount[]
+  condition: EnumFacet<Condition>[]
+  body: EnumFacet<BodyType>[]
+  fuel: EnumFacet<Fuel>[]
+  transmission: EnumFacet<Transmission>[]
+  drive: EnumFacet<Drive>[]
+  colour: EnumFacet<ColourFamily>[]
+  /** value: district slug, label: district name */
+  district: FacetCount[]
+  sellerType: EnumFacet<CarSellerKind>[]
+  year: RangeFacet | null
+  /** km */
+  mileage: RangeFacet | null
+  /** cc; battery-electric cars are left out */
+  engine: RangeFacet | null
+  /** matching listings from verified sellers */
+  verified: number
+  negotiable: number
+  featured: number
+}
+
+/** One node of the part category tree with the number of matching parts. */
+export interface CategoryFacet {
+  id: ID
+  slug: string
+  name: { en: string; rw: string }
+  icon?: string
+  count: number
+  children: CategoryFacet[]
+}
+
+/** Filter counts for /parts (same counting rule as CarFacets). */
+export interface PartFacets {
+  total: number
+  category: CategoryFacet[]
+  /** value and label: brand as written by the seller */
+  brand: FacetCount[]
+  condition: EnumFacet<PartCondition>[]
+  origin: EnumFacet<PartOrigin>[]
+  availability: EnumFacet<PartAvailability>[]
+  sellerType: EnumFacet<PartSellerKind>[]
+  /** value: district slug, label: district name */
+  district: FacetCount[]
+  verified: number
+  /** universal-fit parts among the matches when the vehicle filter is ignored */
+  universal: number
+}

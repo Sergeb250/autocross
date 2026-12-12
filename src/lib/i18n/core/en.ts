@@ -556,6 +556,11 @@ export const coreEn = {
     removeFilter: 'Remove filter {label}',
     copyValue: 'Copy {label}',
     loadingContent: 'Loading content',
+    pagination: 'Pagination',
+    breadcrumb: 'Breadcrumb',
+    carousel: 'Carousel',
+    slide: 'Slide',
+    sliderValue: 'Value {index} of {total}',
   },
 } satisfies Dict
 

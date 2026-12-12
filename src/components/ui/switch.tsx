@@ -1,28 +1,35 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { Switch as SwitchPrimitive } from "radix-ui"
+import { Switch as SwitchPrimitive } from 'radix-ui'
+import type * as React from 'react'
+import { cn } from '@/lib/utils'
 
-function Switch({
-  className,
-  size = "default",
-  ...props
-}: React.ComponentProps<typeof SwitchPrimitive.Root> & {
-  size?: "sm" | "default"
-}) {
+/**
+ * Switch: 44×26 track. On is gold-ink; off is podium with a hairline border. White thumb with
+ * the card shadow. The invisible after: area makes the target 44px tall.
+ */
+function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
-      data-size={size}
       className={cn(
-        "peer group/switch inline-flex shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-[1.15rem] data-[size=default]:w-8 data-[size=sm]:h-3.5 data-[size=sm]:w-6 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input dark:data-[state=unchecked]:bg-input/80",
-        className
+        'peer group/switch relative inline-flex h-6.5 w-11 shrink-0 items-center rounded-full border',
+        'transition-[background-color,border-color] duration-200 ease-out',
+        'after:absolute after:inset-x-0 after:-inset-y-2.25',
+        'data-[state=unchecked]:border-line data-[state=unchecked]:bg-podium',
+        'data-[state=checked]:border-gold-ink data-[state=checked]:bg-gold-ink',
+        'hover:data-[state=unchecked]:border-gold',
+        'aria-invalid:data-[state=unchecked]:border-danger',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+        className,
       )}
       {...props}
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={cn(
-          "pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0 dark:data-[state=checked]:bg-primary-foreground dark:data-[state=unchecked]:bg-foreground"
+          'pointer-events-none block size-5 rounded-full bg-surface shadow-card',
+          'transition-transform duration-200 ease-out',
+          'data-[state=unchecked]:translate-x-0.5 data-[state=checked]:translate-x-5',
+          'group-active/switch:scale-95',
         )}
       />
     </SwitchPrimitive.Root>

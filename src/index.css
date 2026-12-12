@@ -303,6 +303,42 @@
   }
 }
 
+/*
+ * Component-level CSS for the primitives in src/components/ui (no token values here).
+ * vaul and sonner inject their own unlayered styles, which beat any Tailwind utility, so their
+ * overrides are plain CSS with one attribute more than the library selector.
+ */
+
+/* Skeleton: a soft gold-soft band sweeps across the warm white block */
+@keyframes skeleton-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* Drawer (vaul): open, close and snap back in 280ms on the sheet curve (vaul defaults to 500ms) */
+[data-slot='drawer-content'][data-vaul-drawer] {
+  transition-duration: 280ms;
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-sheet, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+[data-slot='drawer-overlay'][data-vaul-overlay][data-vaul-snap-points] {
+  transition-duration: 280ms;
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-sheet, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+/* Toasts (sonner): keep the gold focus ring and the float shadow when a toast takes focus */
+[data-sonner-toaster] [data-sonner-toast]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-float, 0 16px 40px rgb(16 16 20 / 0.12));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

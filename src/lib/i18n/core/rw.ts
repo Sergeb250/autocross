@@ -563,5 +563,10 @@ export const coreRw: Translation<CoreDict> = {
     removeFilter: 'Kuraho {label}', // TODO(native-review)
     copyValue: 'Koporora {label}', // TODO(native-review)
     loadingContent: 'Birimo gufunguka', // TODO(native-review)
+    pagination: 'Amapaji', // TODO(native-review)
+    breadcrumb: 'Aho uri', // TODO(native-review)
+    carousel: 'Urukurikirane', // TODO(native-review)
+    slide: 'Igice', // TODO(native-review)
+    sliderValue: 'Agaciro {index} kuri {total}', // TODO(native-review)
   },
 }

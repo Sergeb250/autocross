@@ -1,25 +1,29 @@
-import * as React from "react"
-import { type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
-import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
+import type { VariantProps } from 'class-variance-authority'
+import { ToggleGroup as ToggleGroupPrimitive } from 'radix-ui'
+import * as React from 'react'
+import { stableLabel } from '@/components/ui/stable-label'
+import { toggleVariants } from '@/components/ui/toggle'
+import { cn } from '@/lib/utils'
 
-import { toggleVariants } from "@/components/ui/toggle"
+type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
+  /** gap between items in 4px steps; 0 joins the items into one segmented pill */
+  spacing: number
+}
 
-const ToggleGroupContext = React.createContext<
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number
-  }
->({
-  size: "default",
-  variant: "default",
-  spacing: 0,
+const ToggleGroupContext = React.createContext<ToggleGroupContextValue>({
+  size: 'sm',
+  spacing: 2,
 })
 
+/**
+ * Group of chip toggles. Default: separate chips 8px apart (spacing 2). spacing={0} joins them
+ * into one segmented pill (Manual | Automatic); the selected segment sits above its neighbours
+ * so its gold border is drawn whole.
+ */
 function ToggleGroup({
   className,
-  variant,
   size,
-  spacing = 0,
+  spacing = 2,
   children,
   ...props
 }: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
@@ -29,19 +33,17 @@ function ToggleGroup({
   return (
     <ToggleGroupPrimitive.Root
       data-slot="toggle-group"
-      data-variant={variant}
       data-size={size}
       data-spacing={spacing}
-      style={{ "--gap": spacing } as React.CSSProperties}
+      style={{ '--gap': spacing } as React.CSSProperties}
       className={cn(
-        "group/toggle-group flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=default]:data-[variant=outline]:shadow-xs",
-        className
+        'group/toggle-group flex w-fit flex-wrap items-center gap-[--spacing(var(--gap))]',
+        'data-[spacing=0]:flex-nowrap',
+        className,
       )}
       {...props}
     >
-      <ToggleGroupContext.Provider value={{ variant, size, spacing }}>
-        {children}
-      </ToggleGroupContext.Provider>
+      <ToggleGroupContext.Provider value={{ size, spacing }}>{children}</ToggleGroupContext.Provider>
     </ToggleGroupPrimitive.Root>
   )
 }
@@ -49,31 +51,28 @@ function ToggleGroup({
 function ToggleGroupItem({
   className,
   children,
-  variant,
   size,
+  asChild,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Item> &
-  VariantProps<typeof toggleVariants>) {
+}: React.ComponentProps<typeof ToggleGroupPrimitive.Item> & VariantProps<typeof toggleVariants>) {
   const context = React.useContext(ToggleGroupContext)
+  const resolvedSize = context.size ?? size
 
   return (
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
-      data-variant={context.variant || variant}
-      data-size={context.size || size}
+      data-size={resolvedSize}
       data-spacing={context.spacing}
+      asChild={asChild}
       className={cn(
-        toggleVariants({
-          variant: context.variant || variant,
-          size: context.size || size,
-        }),
-        "w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10",
-        "data-[spacing=0]:rounded-none data-[spacing=0]:shadow-none data-[spacing=0]:first:rounded-l-md data-[spacing=0]:last:rounded-r-md data-[spacing=0]:data-[variant=outline]:border-l-0 data-[spacing=0]:data-[variant=outline]:first:border-l",
-        className
+        toggleVariants({ size: resolvedSize }),
+        'focus-visible:z-20 data-[state=on]:z-10 data-[spacing=0]:hover:z-10',
+        'data-[spacing=0]:rounded-none data-[spacing=0]:not-first:-ml-px data-[spacing=0]:first:rounded-l-full data-[spacing=0]:last:rounded-r-full',
+        className,
       )}
       {...props}
     >
-      {children}
+      {asChild ? children : stableLabel(children)}
     </ToggleGroupPrimitive.Item>
   )
 }

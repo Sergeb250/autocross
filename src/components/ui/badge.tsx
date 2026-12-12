@@ -1,38 +1,51 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
-import { Slot } from "radix-ui"
+import { cva, type VariantProps } from 'class-variance-authority'
+import { Slot } from 'radix-ui'
+import type * as React from 'react'
+import { cn } from '@/lib/utils'
 
+/**
+ * Badge: 24px pill, 11/14 bold uppercase with +0.08em tracking.
+ * neutral (warm white + ink-2), gold (gold-soft + gold-ink), outline (white + hairline + ink-2),
+ * success / warning / danger (soft fill + strong text, for status meaning only).
+ */
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3",
+  [
+    'inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 whitespace-nowrap',
+    'text-badge tracking-badge uppercase',
+    'transition-[color,background-color,border-color] duration-200 ease-out',
+    '[&>svg]:pointer-events-none [&>svg]:size-3',
+  ],
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
-        secondary:
-          "bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
-        destructive:
-          "bg-destructive text-white focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40 [a&]:hover:bg-destructive/90",
-        outline:
-          "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
-        ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 [a&]:hover:underline",
+        neutral: 'border-transparent bg-surface-2 text-ink-2 [a&]:hover:bg-gold-soft',
+        gold: 'border-transparent bg-gold-soft text-gold-ink [a&]:hover:bg-gold-press',
+        outline: 'border-line bg-surface text-ink-2 [a&]:hover:border-gold',
+        success: 'border-transparent bg-success-soft text-success',
+        warning: 'border-transparent bg-warning-soft text-warning',
+        danger: 'border-transparent bg-danger-soft text-danger',
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: 'neutral',
     },
-  }
+  },
 )
 
 function Badge({
   className,
-  variant = "default",
+  variant = 'neutral',
+  dot = false,
   asChild = false,
+  children,
   ...props
-}: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "span"
+}: React.ComponentProps<'span'> &
+  VariantProps<typeof badgeVariants> & {
+    asChild?: boolean
+    /** a 6px dot in the badge colour before the label ("● In stock") */
+    dot?: boolean
+  }) {
+  const Comp = asChild ? Slot.Root : 'span'
 
   return (
     <Comp
@@ -40,7 +53,12 @@ function Badge({
       data-variant={variant}
       className={cn(badgeVariants({ variant }), className)}
       {...props}
-    />
+    >
+      {dot ? (
+        <span aria-hidden="true" data-slot="badge-dot" className="size-1.5 rounded-full bg-current" />
+      ) : null}
+      <Slot.Slottable>{children}</Slot.Slottable>
+    </Comp>
   )
 }
 
