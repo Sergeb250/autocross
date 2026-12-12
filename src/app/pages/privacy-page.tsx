@@ -1,13 +1,5 @@
-import { useT } from '@/lib/i18n'
-import { usePageTitle } from '@/lib/use-page-title'
+import { LegalPage } from './static/legal-page'
 
-/** Route shell registered by the lead in Phase 1. The owning workstream builds the screen here. */
 export default function PrivacyPage() {
-  const t = useT()
-  usePageTitle(t('pages.meta.privacy'))
-  return (
-    <main className="container-app py-10">
-      <h1 className="text-h1">{t('pages.meta.privacy')}</h1>
-    </main>
-  )
+  return <LegalPage kind="privacy" />
 }
