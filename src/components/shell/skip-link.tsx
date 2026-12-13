@@ -10,7 +10,7 @@ function SkipLink() {
   return (
     <a
       href={`#${CONTENT_ID}`}
-      className="fixed top-3 left-3 z-[70] -translate-y-24 rounded-full border border-gold bg-surface px-5 py-3 text-body font-semibold text-gold-ink shadow-float transition-transform duration-200 ease-out focus-visible:translate-y-0"
+      className="fixed top-3 left-3 z-[70] -translate-y-[calc(100%+3rem)] rounded-full border border-gold bg-surface px-5 py-3 text-body font-semibold text-gold-ink transition-transform duration-200 ease-out focus-visible:translate-y-0 focus-visible:shadow-float"
     >
       {t('nav.skipToContent')}
     </a>

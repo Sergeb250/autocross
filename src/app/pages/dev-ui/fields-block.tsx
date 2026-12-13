@@ -1,13 +1,8 @@
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { SearchIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSeparator,
-  InputOTPSlot,
-} from '@/components/ui/input-otp'
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '@/components/ui/input-otp'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -47,6 +42,32 @@ function DistrictOptions() {
         </SelectGroup>
       ))}
     </>
+  )
+}
+
+/**
+ * OTP specimen with a starting value. input-otp passes unknown props to its native input, so a
+ * defaultValue would sit next to its own value prop (a React warning); keep the value in state.
+ */
+function SampleOtp({
+  initial,
+  children,
+  ...props
+}: {
+  initial: string
+  maxLength: number
+  pattern?: string
+  disabled?: boolean
+  children: ReactNode
+  'aria-label'?: string
+  'aria-invalid'?: boolean
+  'aria-describedby'?: string
+}) {
+  const [value, setValue] = useState(initial)
+  return (
+    <InputOTP {...props} value={value} onChange={setValue}>
+      {children}
+    </InputOTP>
   )
 }
 
@@ -128,7 +149,12 @@ function FieldsBlock() {
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted"
               />
-              <Input id="dev-input-search" type="search" placeholder="Cars and spare parts" className="pl-11" />
+              <Input
+                id="dev-input-search"
+                type="search"
+                placeholder="Cars and spare parts"
+                className="pl-11"
+              />
             </div>
           </Specimen>
           <Specimen label="Trailing unit" className="items-stretch">
@@ -255,40 +281,40 @@ function FieldsBlock() {
             </InputOTP>
           </Specimen>
           <Specimen label="Partly filled">
-            <InputOTP
+            <SampleOtp
               maxLength={6}
               pattern={REGEXP_ONLY_DIGITS}
-              defaultValue={DEMO_OTP.slice(0, 3)}
+              initial={DEMO_OTP.slice(0, 3)}
               aria-label={t('auth.codeLabel')}
             >
               <OtpSlots />
-            </InputOTP>
+            </SampleOtp>
           </Specimen>
           <Specimen label="Invalid">
-            <InputOTP
+            <SampleOtp
               maxLength={6}
               pattern={REGEXP_ONLY_DIGITS}
-              defaultValue="123456"
+              initial="123456"
               aria-invalid
               aria-label={t('auth.codeLabel')}
               aria-describedby="dev-otp-invalid-message"
             >
               <OtpSlots />
-            </InputOTP>
+            </SampleOtp>
             <FieldMessage id="dev-otp-invalid-message">
               {t('validation.otpWrong', { code: DEMO_OTP })}
             </FieldMessage>
           </Specimen>
           <Specimen label="Disabled">
-            <InputOTP
+            <SampleOtp
               maxLength={6}
               pattern={REGEXP_ONLY_DIGITS}
-              defaultValue={DEMO_OTP}
+              initial={DEMO_OTP}
               disabled
               aria-label={t('auth.codeLabel')}
             >
               <OtpSlots />
-            </InputOTP>
+            </SampleOtp>
           </Specimen>
         </SpecimenGrid>
       </DevGroup>

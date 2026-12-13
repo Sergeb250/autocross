@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 /**
  * Carousel (Embla): swipe, drag or arrow keys, snapping to one slide (or group of slides) at a
  * time. Previous / next are 44px white circles with the card shadow and gold-ink chevrons,
- * overlaid inside the edges. CarouselDots shows one pill per snap point: 6px line-coloured dots,
+ * overlaid inside the edges. CarouselDots shows one pill per snap point: 6px soft gold dots,
  * the current one a 20×6 gold-ink pill. Slide state comes from Embla's events through
  * useSyncExternalStore, so no effect ever copies it into React state.
  */
@@ -284,7 +284,7 @@ function CarouselNext({ className, label, onClick, ...props }: CarouselButtonPro
 }
 
 /**
- * One pill per snap point: inactive 6px dots in the line colour (light gold on hover), the
+ * One pill per snap point: inactive 6px dots in champagne gold at 45% (full gold on hover), the
  * current one a 20×6 gold-ink pill. Each dot jumps to its slide; nothing renders for a single
  * page. Swipe, arrows and the arrow keys stay the main way to move.
  */
@@ -335,7 +335,7 @@ function CarouselDots({
                 current
                   ? cn('bg-gold-ink', orientation === 'horizontal' ? 'w-5' : 'h-5')
                   : cn(
-                      'bg-line group-hover/dot:bg-gold group-active/dot:bg-gold-ink',
+                      'bg-gold/45 group-hover/dot:bg-gold group-active/dot:bg-gold-ink',
                       orientation === 'horizontal' ? 'w-1.5' : 'h-1.5',
                     ),
               )}

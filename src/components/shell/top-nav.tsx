@@ -106,6 +106,7 @@ function TopNav({
           <NavSearch
             key={searchKey}
             renderSuggestions={renderSearchSuggestions}
+            compact
             className="hidden max-w-[520px] xl:block"
           />
         </div>

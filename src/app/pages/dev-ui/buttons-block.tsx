@@ -1,10 +1,4 @@
-import {
-  HeartIcon,
-  PhoneIcon,
-  Share2Icon,
-  SlidersHorizontalIcon,
-  Trash2Icon,
-} from 'lucide-react'
+import { HeartIcon, PhoneIcon, Share2Icon, SlidersHorizontalIcon, Trash2Icon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import {
@@ -47,7 +41,13 @@ const VARIANTS: {
     hover: 'bg-gold-soft',
     pressed: 'bg-gold-press',
   },
-  { variant: 'text', name: 'Text', label: 'See all', hover: 'bg-gold-soft', pressed: 'bg-gold-press' },
+  {
+    variant: 'text',
+    name: 'Text',
+    label: 'See all',
+    hover: 'bg-gold-soft',
+    pressed: 'bg-gold-press',
+  },
   {
     variant: 'destructive',
     name: 'Destructive',

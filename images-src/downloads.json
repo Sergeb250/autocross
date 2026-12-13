@@ -280,12 +280,12 @@
     "bytes": 366042
   },
   "images-src/mercedes-benz-c-class-w205/01.jpg": {
-    "title": "File:2015 Mercedes-Benz C 200 (W 205) sedan (2015-07-03) 01.jpg",
-    "source": "4422393:4005x2214@1600",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2015_Mercedes-Benz_C_200_%28W_205%29_sedan_%282015-07-03%29_01.jpg/1920px-2015_Mercedes-Benz_C_200_%28W_205%29_sedan_%282015-07-03%29_01.jpg",
+    "title": "File:2014 Mercedes-Benz C200 SE Executive Automatic 2.0 Front.jpg",
+    "source": "4778990:4616x2321@1600",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/2014_Mercedes-Benz_C200_SE_Executive_Automatic_2.0_Front.jpg/1920px-2014_Mercedes-Benz_C200_SE_Executive_Automatic_2.0_Front.jpg",
     "width": 1600,
-    "height": 884,
-    "bytes": 293846
+    "height": 804,
+    "bytes": 276238
   },
   "images-src/mercedes-benz-c-class-w205/02.jpg": {
     "title": "File:2014 Mercedes-Benz C200 SE Executive Automatic 2.0 Rear.jpg",
@@ -296,12 +296,12 @@
     "bytes": 231227
   },
   "images-src/mercedes-benz-c-class-w205/03.jpg": {
-    "title": "File:2014 Mercedes-Benz C200 SE Executive Automatic 2.0 Front.jpg",
-    "source": "4778990:4616x2321@1600",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/2014_Mercedes-Benz_C200_SE_Executive_Automatic_2.0_Front.jpg/1920px-2014_Mercedes-Benz_C200_SE_Executive_Automatic_2.0_Front.jpg",
+    "title": "File:2015 Mercedes-Benz C 200 (W 205) sedan (2015-07-03) 01.jpg",
+    "source": "4422393:4005x2214@1600",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2015_Mercedes-Benz_C_200_%28W_205%29_sedan_%282015-07-03%29_01.jpg/1920px-2015_Mercedes-Benz_C_200_%28W_205%29_sedan_%282015-07-03%29_01.jpg",
     "width": 1600,
-    "height": 804,
-    "bytes": 276238
+    "height": 884,
+    "bytes": 293846
   },
   "images-src/mercedes-benz-c-class-w205/04.jpg": {
     "title": "File:2018 Mercedes-Benz C200 SE facelift 2.0.jpg",
@@ -456,14 +456,6 @@
     "bytes": 252116
   },
   "images-src/part-batteries/01.jpg": {
-    "title": "File:Photo-CarBattery.jpg",
-    "source": "188640:1585x1515@1600",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Photo-CarBattery.jpg",
-    "width": 1585,
-    "height": 1515,
-    "bytes": 188640
-  },
-  "images-src/part-batteries/02.jpg": {
     "title": "File:Photo-CarBattery-top.jpg",
     "source": "264176:1705x1469@1600",
     "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Photo-CarBattery-top.jpg",
@@ -471,13 +463,13 @@
     "height": 1379,
     "bytes": 344123
   },
-  "images-src/part-batteries/03.jpg": {
-    "title": "File:ExplodedBattery.jpeg",
-    "source": "889745:3264x2448@1600",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/ExplodedBattery.jpeg/1920px-ExplodedBattery.jpeg",
-    "width": 1600,
-    "height": 1200,
-    "bytes": 472259
+  "images-src/part-batteries/02.jpg": {
+    "title": "File:Photo-CarBattery.jpg",
+    "source": "188640:1585x1515@1600",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Photo-CarBattery.jpg",
+    "width": 1585,
+    "height": 1515,
+    "bytes": 188640
   },
   "images-src/part-body-mirrors/01.jpg": {
     "title": "File:Wing mirror.jpg",
@@ -504,20 +496,20 @@
     "bytes": 192068
   },
   "images-src/part-brakes/01.jpg": {
-    "title": "File:Brake pads fitted with spring anchor.jpg",
-    "source": "94644:1024x768@1600",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Brake_pads_fitted_with_spring_anchor.jpg",
-    "width": 1024,
-    "height": 768,
-    "bytes": 94644
-  },
-  "images-src/part-brakes/02.jpg": {
     "title": "File:Disk brake dsc03682.jpg",
     "source": "1769166:2260x1896@1600",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Disk_brake_dsc03682.jpg/1920px-Disk_brake_dsc03682.jpg",
     "width": 1600,
     "height": 1343,
     "bytes": 372852
+  },
+  "images-src/part-brakes/02.jpg": {
+    "title": "File:Brake pads fitted with spring anchor.jpg",
+    "source": "94644:1024x768@1600",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Brake_pads_fitted_with_spring_anchor.jpg",
+    "width": 1024,
+    "height": 768,
+    "bytes": 94644
   },
   "images-src/part-brakes/03.jpg": {
     "title": "File:2020 Chevrolet Bolt EV front disc brake 2.jpg",
@@ -632,14 +624,6 @@
     "bytes": 604409
   },
   "images-src/part-suspension-steering/01.jpg": {
-    "title": "File:Mini Shocks.JPG",
-    "source": "3207545:3797x2848@1600",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Mini_Shocks.JPG/1920px-Mini_Shocks.JPG",
-    "width": 1600,
-    "height": 1200,
-    "bytes": 128030
-  },
-  "images-src/part-suspension-steering/02.jpg": {
     "title": "File:Tie rod end.jpeg",
     "source": "1473130:1673x1566@1600",
     "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Tie_rod_end.jpeg",
@@ -647,7 +631,7 @@
     "height": 1498,
     "bytes": 400732
   },
-  "images-src/part-suspension-steering/03.jpg": {
+  "images-src/part-suspension-steering/02.jpg": {
     "title": "File:New upper and lower ball joints, tie rod ends, boots, shocks and brake pads. (3517829024).jpg",
     "source": "4451276:3648x2736@1600",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/New_upper_and_lower_ball_joints%2C_tie_rod_ends%2C_boots%2C_shocks_and_brake_pads._%283517829024%29.jpg/1920px-New_upper_and_lower_ball_joints%2C_tie_rod_ends%2C_boots%2C_shocks_and_brake_pads._%283517829024%29.jpg",
@@ -1160,36 +1144,36 @@
     "bytes": 262861
   },
   "images-src/volkswagen-amarok-2h/01.jpg": {
-    "title": "File:2019-07-11 15-45-09 tdf-plancher-les-mines.jpg",
-    "source": "3392587:2412x2750@1600",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/2019-07-11_15-45-09_tdf-plancher-les-mines.jpg/1920px-2019-07-11_15-45-09_tdf-plancher-les-mines.jpg",
+    "title": "File:Volkswagen Amarok 2.0 TDi Trendline 2012 (16742957107).jpg",
+    "source": "1483147:3200x2400@1600",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Volkswagen_Amarok_2.0_TDi_Trendline_2012_%2816742957107%29.jpg/1920px-Volkswagen_Amarok_2.0_TDi_Trendline_2012_%2816742957107%29.jpg",
     "width": 1600,
-    "height": 1824,
-    "bytes": 652022
+    "height": 1200,
+    "bytes": 497356
   },
   "images-src/volkswagen-amarok-2h/02.jpg": {
-    "title": "File:191127-M-CO238-813.jpg",
-    "source": "8948166:4821x3214@1600",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/191127-M-CO238-813.jpg/1920px-191127-M-CO238-813.jpg",
+    "title": "File:2016 Volkswagen Amarok Trendline TDi 4MOTION 2.0 Rear.jpg",
+    "source": "4383427:3928x1961@1600",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/2016_Volkswagen_Amarok_Trendline_TDi_4MOTION_2.0_Rear.jpg/1920px-2016_Volkswagen_Amarok_Trendline_TDi_4MOTION_2.0_Rear.jpg",
     "width": 1600,
-    "height": 1067,
-    "bytes": 338157
+    "height": 799,
+    "bytes": 254294
   },
   "images-src/volkswagen-amarok-2h/03.jpg": {
-    "title": "File:2014 Volkswagen Amarok CD 2.0 TDI 4x2, Carrefour.jpg",
-    "source": "3103592:4160x3120@1600",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/2014_Volkswagen_Amarok_CD_2.0_TDI_4x2%2C_Carrefour.jpg/1920px-2014_Volkswagen_Amarok_CD_2.0_TDI_4x2%2C_Carrefour.jpg",
+    "title": "File:2016 Volkswagen Amarok Trendline TDi 4MOTION 2.0 Front.jpg",
+    "source": "5337724:4124x2164@1600",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/2016_Volkswagen_Amarok_Trendline_TDi_4MOTION_2.0_Front.jpg/1920px-2016_Volkswagen_Amarok_Trendline_TDi_4MOTION_2.0_Front.jpg",
     "width": 1600,
-    "height": 1200,
-    "bytes": 408997
+    "height": 839,
+    "bytes": 264850
   },
   "images-src/volkswagen-amarok-2h/04.jpg": {
-    "title": "File:2013 Volkswagen Amarok TDi 2WD Single Cab (8610529883).jpg",
-    "source": "1490199:3072x2304@1600",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/2013_Volkswagen_Amarok_TDi_2WD_Single_Cab_%288610529883%29.jpg/1920px-2013_Volkswagen_Amarok_TDi_2WD_Single_Cab_%288610529883%29.jpg",
-    "width": 1600,
-    "height": 1200,
-    "bytes": 318538
+    "title": "File:Volkswagen Amarok 2.0 TDi 4Motion Highline 2010.jpg",
+    "source": "297509:1024x768@1600",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Volkswagen_Amarok_2.0_TDi_4Motion_Highline_2010.jpg",
+    "width": 1024,
+    "height": 768,
+    "bytes": 297509
   },
   "images-src/volkswagen-polo-aw/01.jpg": {
     "title": "File:The frontview of Volkswagen Polo TSI Highline (ABA-AWCHZ).jpg",

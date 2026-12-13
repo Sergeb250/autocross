@@ -10,6 +10,8 @@ export const shellRw: Translation<typeof shellEn> = {
     placeholder: "Shakisha imodoka, ubwoko cyangwa nimero y'igikoresho", // TODO(native-review)
     placeholderCars: 'Ikirango, ubwoko cyangwa umwaka, urugero RAV4 2019', // TODO(native-review)
     placeholderParts: "Izina cyangwa nimero y'igikoresho, urugero 04465-42180", // TODO(native-review)
+    hintCars: 'Gerageza “RAV4 2019”', // TODO(native-review)
+    hintParts: 'Gerageza “04465-42180”', // TODO(native-review)
     scope: 'Shakisha muri', // TODO(native-review)
     open: 'Fungura ishakisha', // TODO(native-review)
     title: 'Shakisha kuri {brand}', // TODO(native-review)

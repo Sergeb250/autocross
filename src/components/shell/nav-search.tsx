@@ -26,6 +26,8 @@ interface NavSearchProps {
   autoFocus?: boolean
   /** called after a submit navigates (closes the search dialog) */
   onSubmitted?: () => void
+  /** short example placeholders ("Try “RAV4 2019”") for the narrow top-nav pill */
+  compact?: boolean
   className?: string
 }
 
@@ -36,7 +38,13 @@ const RESULTS_PATH: Record<SearchScope, string> = { cars: '/cars', parts: '/part
  * opens /cars?q= or /parts?q=. The field starts from the current results page's q, so the top
  * nav keeps showing what was searched (TopNav remounts it on navigation).
  */
-function NavSearch({ renderSuggestions, autoFocus, onSubmitted, className }: NavSearchProps) {
+function NavSearch({
+  renderSuggestions,
+  autoFocus,
+  onSubmitted,
+  compact = false,
+  className,
+}: NavSearchProps) {
   const t = useT()
   const navigate = useNavigate()
   const location = useLocation()
@@ -120,9 +128,10 @@ function NavSearch({ renderSuggestions, autoFocus, onSubmitted, className }: Nav
           autoComplete="off"
           enterKeyHint="search"
           aria-controls={suggestions ? panelId : undefined}
-          aria-expanded={suggestions ? true : undefined}
           placeholder={
-            scope === 'cars' ? t('shell.search.placeholderCars') : t('shell.search.placeholderParts')
+            compact
+              ? t(scope === 'cars' ? 'shell.search.hintCars' : 'shell.search.hintParts')
+              : t(scope === 'cars' ? 'shell.search.placeholderCars' : 'shell.search.placeholderParts')
           }
           // the ring is drawn around the whole pill (has-[input:focus-visible] above)
           className="h-10 min-w-0 flex-1 bg-transparent px-2 text-body text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"

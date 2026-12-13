@@ -12,6 +12,9 @@ export const shellEn = {
     placeholder: 'Search cars, models or part numbers',
     placeholderCars: 'Make, model or year, e.g. RAV4 2019',
     placeholderParts: 'Part name or number, e.g. 04465-42180',
+    /** short placeholders for the top-nav pill, where the scope select already says Cars or Spare parts */
+    hintCars: 'Try “RAV4 2019”',
+    hintParts: 'Try “04465-42180”',
     scope: 'Search in',
     open: 'Open search',
     title: 'Search {brand}',

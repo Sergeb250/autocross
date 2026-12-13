@@ -90,7 +90,7 @@ function Footer({ className }: { className?: string }) {
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="container-app flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-app flex flex-col items-start gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-small text-muted">
             {t('footer.rights', { year, brand: BRAND.name })}
             <span aria-hidden="true"> · </span>

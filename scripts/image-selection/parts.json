@@ -65,15 +65,6 @@
   {
     "key": "part-brakes",
     "kind": "exterior",
-    "title": "File:Brake pads fitted with spring anchor.jpg",
-    "subject": "Car disc brake pads, pair",
-    "license": "CC BY-SA 3.0",
-    "author": "A7N8X",
-    "notes": "Worn pads on a grey surface; hero for brakes"
-  },
-  {
-    "key": "part-brakes",
-    "kind": "exterior",
     "title": "File:Disk brake dsc03682.jpg",
     "subject": "Brake disc and caliper, hub view",
     "license": "CC BY-SA 3.0",
@@ -83,20 +74,20 @@
   {
     "key": "part-brakes",
     "kind": "exterior",
+    "title": "File:Brake pads fitted with spring anchor.jpg",
+    "subject": "Car disc brake pads, pair",
+    "license": "CC BY-SA 3.0",
+    "author": "A7N8X",
+    "notes": "Worn pads on a grey surface; hero for brakes"
+  },
+  {
+    "key": "part-brakes",
+    "kind": "exterior",
     "title": "File:2020 Chevrolet Bolt EV front disc brake 2.jpg",
     "subject": "Front disc brake with caliper, wheel removed",
     "license": "CC BY 4.0",
     "author": "4300streetcar",
     "notes": "Parked car on a jack stand, daylight"
-  },
-  {
-    "key": "part-suspension-steering",
-    "kind": "exterior",
-    "title": "File:Mini Shocks.JPG",
-    "subject": "Coil-over shock absorber with spring",
-    "license": "CC BY-SA 3.0",
-    "author": "Avsar Aras",
-    "notes": "Small-scale shock on a plain grey background; may be a model part, weak match"
   },
   {
     "key": "part-suspension-steering",
@@ -236,15 +227,6 @@
   {
     "key": "part-batteries",
     "kind": "exterior",
-    "title": "File:Photo-CarBattery.jpg",
-    "subject": "12 V car battery, top view",
-    "license": "Public domain",
-    "author": "No machine-readable author provided. Shaddack assumed (based on copyright claims).",
-    "notes": "Public domain; manufacturer label on top"
-  },
-  {
-    "key": "part-batteries",
-    "kind": "exterior",
     "title": "File:Photo-CarBattery-top.jpg",
     "subject": "12 V car battery, top view",
     "license": "Public domain",
@@ -254,10 +236,10 @@
   {
     "key": "part-batteries",
     "kind": "exterior",
-    "title": "File:ExplodedBattery.jpeg",
-    "subject": "12 V car battery, grey case",
+    "title": "File:Photo-CarBattery.jpg",
+    "subject": "12 V car battery, top view",
     "license": "Public domain",
-    "author": "Towel401 (talk) (Transferred by terraflorin/Originally uploaded by Towel401)",
-    "notes": "Public domain; label on the front"
+    "author": "No machine-readable author provided. Shaddack assumed (based on copyright claims).",
+    "notes": "Public domain; manufacturer label on top"
   }
 ]

@@ -1,6 +1,9 @@
 import type * as React from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, LifeBuoy } from 'lucide-react'
+import { LanguageSwitch } from '@/components/brand/language-switch'
+import { Wordmark } from '@/components/brand/wordmark'
+import { MobileHeader } from '@/components/shell/mobile-header'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -24,7 +27,13 @@ export function StaticPage({
 }) {
   return (
     <main id="main" className={cn('pb-16', className)}>
-      <header className="container-app pt-6 pb-8 md:pt-12 md:pb-10">
+      {/* phones: back, wordmark and EN/RW (the top nav covers this from 768px) */}
+      <MobileHeader
+        titleAs="p"
+        title={<Wordmark size="sm" />}
+        actions={<LanguageSwitch variant="compact" />}
+      />
+      <header className="container-app pt-2 pb-8 md:pt-12 md:pb-10">
         <p className="text-badge text-gold-ink uppercase">{eyebrow}</p>
         <h1 className="mt-3 max-w-[22ch] text-h1 text-ink md:text-[40px] md:leading-[46px]">
           {title}

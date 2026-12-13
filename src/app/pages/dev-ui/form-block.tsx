@@ -35,7 +35,10 @@ const RWANDA_MOBILE = /^07[2389]\d{7}$/
 
 function createSchema(t: TFunction) {
   return z.object({
-    name: z.string().trim().min(2, t('validation.minLength', { count: 2 })),
+    name: z
+      .string()
+      .trim()
+      .min(2, t('validation.minLength', { count: 2 })),
     phone: z
       .string()
       .transform((value) => value.replace(/\s+/g, ''))
@@ -72,6 +75,8 @@ function FormBlock() {
     resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
     errors: initialErrors,
+    // the preset errors must not pull focus (and scroll the page) to the phone field on load
+    shouldFocusError: false,
     mode: 'onTouched',
   })
 

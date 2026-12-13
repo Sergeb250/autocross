@@ -47,7 +47,7 @@ function MobileHeader({
     <header
       data-slot="mobile-header"
       className={cn(
-        'container-app grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 md:hidden',
+        'container-app grid h-16 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-3 md:hidden',
         sticky && 'sticky top-0 z-30 bg-canvas',
         className,
       )}
@@ -60,7 +60,15 @@ function MobileHeader({
         ) : null}
       </div>
       {title ? (
-        <Title className="max-w-[60vw] truncate text-center text-h3 text-ink">{title}</Title>
+        <Title
+          className={cn(
+            'flex min-w-0 justify-center text-center text-h3 text-ink',
+            // plain text truncates; elements (a wordmark link) keep their focus ring unclipped
+            typeof title === 'string' && 'block truncate',
+          )}
+        >
+          {title}
+        </Title>
       ) : (
         <span />
       )}

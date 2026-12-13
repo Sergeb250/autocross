@@ -17,7 +17,12 @@ export const COLOUR_GROUPS: { title: string; tokens: ColourToken[] }[] = [
       { name: 'canvas', role: 'App background' },
       { name: 'surface', role: 'Cards, sheets, nav' },
       { name: 'surface-2', role: 'Inputs, inner panels, image wells' },
-      { name: 'white', role: 'Thumbs, glyphs on gold-ink', cssVar: '--color-white', fallback: '#ffffff' },
+      {
+        name: 'white',
+        role: 'Thumbs, glyphs on gold-ink',
+        cssVar: '--color-white',
+        fallback: '#ffffff',
+      },
     ],
   },
   {
@@ -264,7 +269,10 @@ function TokensBlock() {
           {TYPE_SCALE.map((type) => {
             const size = read(`--text-${type.name}`)
             const lineHeight = read(`--text-${type.name}--line-height`)
-            const weight = read(`--text-${type.name}--font-weight`, type.name === 'mono' ? '' : '500')
+            const weight = read(
+              `--text-${type.name}--font-weight`,
+              type.name === 'mono' ? '' : '500',
+            )
             return (
               <div
                 key={type.name}
@@ -274,9 +282,7 @@ function TokensBlock() {
                   <span className="font-semibold text-ink">{type.name}</span>
                   <span className="font-mono text-mono text-muted">
                     {[
-                      size && lineHeight
-                        ? `${parseFloat(size)}/${parseFloat(lineHeight)}`
-                        : null,
+                      size && lineHeight ? `${parseFloat(size)}/${parseFloat(lineHeight)}` : null,
                       weight || null,
                     ]
                       .filter(Boolean)
@@ -292,7 +298,7 @@ function TokensBlock() {
               <span className="font-semibold text-ink">display-responsive</span>
               <span className="font-mono text-mono text-muted">32/36, 44/48 from 768px</span>
             </div>
-            <p className="text-display-responsive min-w-0 text-ink">Cars and spare parts</p>
+            <p className="min-w-0 text-display-responsive text-ink">Cars and spare parts</p>
           </div>
           <div className="grid gap-2 py-5 last:pb-0 md:grid-cols-[12rem_1fr] md:items-baseline md:gap-8">
             <div className="flex flex-col gap-0.5">
