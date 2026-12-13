@@ -597,10 +597,18 @@ export const MODEL_SPECS: readonly ModelSpec[] = [
         cylinders: 6,
         pm: 1,
       }),
-      v('50-v8-sc-autobiography', '5.0 V8 Supercharged Autobiography', 4999, 'petrol', 'automatic', '4x4', {
-        cylinders: 8,
-        pm: 1.25,
-      }),
+      v(
+        '50-v8-sc-autobiography',
+        '5.0 V8 Supercharged Autobiography',
+        4999,
+        'petrol',
+        'automatic',
+        '4x4',
+        {
+          cylinders: 8,
+          pm: 1.25,
+        },
+      ),
     ],
   },
   {
@@ -756,7 +764,9 @@ export const MODEL_SPECS: readonly ModelSpec[] = [
     endYear: null,
     bodyType: 'pickup',
     catalogueOnly: true,
-    variants: [v('45-v8-lx', '4.5 V8 Diesel LX', 4461, 'diesel', 'manual', '4x4', { cylinders: 8 })],
+    variants: [
+      v('45-v8-lx', '4.5 V8 Diesel LX', 4461, 'diesel', 'manual', '4x4', { cylinders: 8 }),
+    ],
   },
   {
     id: 'honda-fit-gk',

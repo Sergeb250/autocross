@@ -5,7 +5,7 @@
  */
 import { DEMO_NOW_MS } from '@/config/demo'
 import type { Rng } from '@/lib/prng'
-import type { ID, ISODateTime, Money } from '@/types'
+import type { ID, ISODateTime, ListingStatus, Money, StatusChange } from '@/types'
 
 export const MINUTE = 60_000
 export const HOUR = 60 * MINUTE
@@ -151,4 +151,27 @@ export function listingId(kind: 'car' | 'part', ref: string): ID {
 /** Seeded weighted shuffle-free pick of `n` distinct items. */
 export function takeDistinct<T>(rng: Rng, items: readonly T[], n: number): T[] {
   return rng.sample(items, n)
+}
+
+// ---------------------------------------------------------------------------------------------
+// status history and barcodes
+
+/** One StatusChange row; `atMs` is an absolute instant. */
+export function change(
+  from: ListingStatus | null,
+  to: ListingStatus,
+  byUserId: ID | 'system',
+  atMs: number,
+  reason?: string,
+): StatusChange {
+  const row: StatusChange = { from, to, byUserId, at: isoAt(atMs) }
+  if (reason) row.reason = reason
+  return row
+}
+
+/** EAN-13 with a valid check digit, from a 12-digit body. */
+export function ean13(body12: string): string {
+  let sum = 0
+  for (let i = 0; i < 12; i++) sum += Number(body12[i]) * (i % 2 === 0 ? 1 : 3)
+  return `${body12}${(10 - (sum % 10)) % 10}`
 }

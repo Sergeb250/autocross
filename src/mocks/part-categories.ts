@@ -71,7 +71,11 @@ const TREE: TopSpec[] = [
       { slug: 'brake-pads', en: 'Brake pads', rw: 'Amapadi ya feri' }, // TODO(native-review)
       { slug: 'brake-discs', en: 'Brake discs', rw: 'Amadisiki ya feri' }, // TODO(native-review)
       { slug: 'brake-calipers', en: 'Brake calipers', rw: 'Amakaliperi ya feri' }, // TODO(native-review)
-      { slug: 'brake-shoes-drums', en: 'Brake shoes and drums', rw: "Amasabuniye n'ingoma za feri" }, // TODO(native-review)
+      {
+        slug: 'brake-shoes-drums',
+        en: 'Brake shoes and drums',
+        rw: "Amasabuniye n'ingoma za feri",
+      }, // TODO(native-review)
     ],
   },
   {
@@ -133,7 +137,7 @@ const TREE: TopSpec[] = [
       { slug: 'side-mirrors', en: 'Side mirrors', rw: "Indorerwamo z'ku ruhande" }, // TODO(native-review)
       { slug: 'bumpers', en: 'Bumpers', rw: 'Pare-choc' }, // TODO(native-review)
       { slug: 'grilles', en: 'Grilles', rw: 'Amagirili' }, // TODO(native-review)
-      { slug: 'wiper-blades', en: 'Wiper blades', rw: "Ibihanagura ibirahuri" }, // TODO(native-review)
+      { slug: 'wiper-blades', en: 'Wiper blades', rw: 'Ibihanagura ibirahuri' }, // TODO(native-review)
     ],
   },
   {
@@ -155,7 +159,7 @@ const TREE: TopSpec[] = [
     subs: [
       { slug: 'car-batteries', en: 'Car batteries', rw: "Amabateri y'imodoka" }, // TODO(native-review)
       { slug: 'battery-terminals', en: 'Terminals and cables', rw: "Ibihuza ry'ibateri n'insinga" }, // TODO(native-review)
-      { slug: 'battery-chargers', en: 'Battery chargers', rw: "Ibyo kwishyuza amabateri" }, // TODO(native-review)
+      { slug: 'battery-chargers', en: 'Battery chargers', rw: 'Ibyo kwishyuza amabateri' }, // TODO(native-review)
     ],
   },
 ]

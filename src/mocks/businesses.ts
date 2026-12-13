@@ -331,7 +331,9 @@ function member(
 }
 
 export function buildMembers(): BusinessMember[] {
-  const rows: BusinessMember[] = ROWS.map((row) => member(BIZ[row.key], row.owner, 'owner', row.joined))
+  const rows: BusinessMember[] = ROWS.map((row) =>
+    member(BIZ[row.key], row.owner, 'owner', row.joined),
+  )
   rows.push(
     member(BIZ.kimironko, USR.jeanClaude, 'manager', '2026-01-12'),
     member(BIZ.kacyiru, USR.alexis, 'staff', '2025-11-12'),

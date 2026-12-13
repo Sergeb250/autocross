@@ -194,7 +194,7 @@ export interface AuditLog {
   meta?: Record<string, string | number | boolean>
 }
 
-/** One row per listing per Kigali calendar day for the last 30 days. */
+/** One row per listing per Kigali calendar day for the last 60 days (D-020). */
 export interface DailyStat {
   listingType: ListingType
   listingId: ID

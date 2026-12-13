@@ -1215,12 +1215,12 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       kind: 'exterior',
       subject: 'Volkswagen Amarok (2H) double cab, front three-quarter',
       width: 1440,
-      height: 1642,
+      height: 1080,
       url: '/images/volkswagen-amarok-2h-01-960.webp',
       srcSet:
         '/images/volkswagen-amarok-2h-01-480.webp 480w, /images/volkswagen-amarok-2h-01-960.webp 960w, /images/volkswagen-amarok-2h-01-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABQBACdASoQABIAPu1iqU2ppaOiMAgBMB2JbACdMoADf6wdqNzPIJalnUlAAPffVtNtugjgyxMJm8rcvLhKZR7AabzyqVZ/zGk0LdaSQAHlk2a5W+t27thq/6TxfH417WEd6Du+H3c3u5kAo4Gg5w8xuKoeu7tppHLeVMwZe7SPCRx3Dg7PDwAA',
+        'data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoQAAwAA4BaJZQCw7EUrxeAvsAA/tyFX7UmwJfE0NoWum2JeSwV9OESB3nBB129DmsTg1x9+ic11x+u48+unD2Z7l6gbp0HWiWUSbgBG9JgAA==',
       creditId: 'credit-volkswagen-amarok-2h-01',
     },
     {
@@ -1229,12 +1229,12 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       kind: 'exterior',
       subject: 'Volkswagen Amarok (2H) double cab, rear three-quarter',
       width: 1440,
-      height: 960,
+      height: 719,
       url: '/images/volkswagen-amarok-2h-02-960.webp',
       srcSet:
         '/images/volkswagen-amarok-2h-02-480.webp 480w, /images/volkswagen-amarok-2h-02-960.webp 960w, /images/volkswagen-amarok-2h-02-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoQAAsAA4BaJQBdgCHaUOV1WIAA/uc7Vll9pVdyNqfqZ9WKTUpkodxoleObBQCPNNNYBHMJIAA=',
+        'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoQAAgAA4BaJZwAD4zQaObkFeQA/ACDxbdVPVp+YPnQKSTCOnEWiQn93X+4LnMXFPBUU292lhZwLfF5Kbu4YK+kvo7DAAAA',
       creditId: 'credit-volkswagen-amarok-2h-02',
     },
     {
@@ -1243,12 +1243,12 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       kind: 'exterior',
       subject: 'Volkswagen Amarok (2H) double cab, front three-quarter',
       width: 1440,
-      height: 1080,
+      height: 755,
       url: '/images/volkswagen-amarok-2h-03-960.webp',
       srcSet:
         '/images/volkswagen-amarok-2h-03-480.webp 480w, /images/volkswagen-amarok-2h-03-960.webp 960w, /images/volkswagen-amarok-2h-03-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoQAAwAA4BaJZQCdH8ADpRAZHAAAPKP28cshEKaWLbZAtp/wvP1nST6qRoIVX41AU57gyARCZKv8pVmES5tFRCoznGGIu1iQAA=',
+        'data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoQAAgAA4BaJZwAAlhLa2MgAAD8LF64Mie+0mIlqm+IG4WKpU2U6hn8WBUL7/cItPKrMaHDMjvfTrbME/hIk3QVgAA=',
       creditId: 'credit-volkswagen-amarok-2h-03',
     },
     {
@@ -1256,13 +1256,13 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       key: 'volkswagen-amarok-2h',
       kind: 'exterior',
       subject: 'Volkswagen Amarok (2H) double cab, side three-quarter silver',
-      width: 1440,
-      height: 1080,
+      width: 960,
+      height: 720,
       url: '/images/volkswagen-amarok-2h-04-960.webp',
       srcSet:
-        '/images/volkswagen-amarok-2h-04-480.webp 480w, /images/volkswagen-amarok-2h-04-960.webp 960w, /images/volkswagen-amarok-2h-04-1440.webp 1440w',
+        '/images/volkswagen-amarok-2h-04-480.webp 480w, /images/volkswagen-amarok-2h-04-960.webp 960w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAwAA4BaJZwC7ADPGZvY8OJAAPwzUO8XKUWprwffyro37kiwmgBvfuSvbB+aXxPbB/tOT4hgMI42dJlrRaCz5GGzAL2wFEk9SkNAEuQIAAAA',
+        'data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoQAAwAA4BaJZQCdH8ADT0XcRAAAP6s/7daDdqy/WGdnm/P/+uSnx3i1vxl3seLzciZiVSurFkXh6cNt6uMKPdPEzNEt2MqxRK42SJ7YQ+A8YT6WwAAAA==',
       creditId: 'credit-volkswagen-amarok-2h-04',
     },
   ],
@@ -1273,12 +1273,12 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       kind: 'exterior',
       subject: 'Mercedes-Benz C-Class (W205) sedan, front three-quarter',
       width: 1440,
-      height: 796,
+      height: 724,
       url: '/images/mercedes-benz-c-class-w205-01-960.webp',
       srcSet:
         '/images/mercedes-benz-c-class-w205-01-480.webp 480w, /images/mercedes-benz-c-class-w205-01-960.webp 960w, /images/mercedes-benz-c-class-w205-01-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoQAAkAA4BaJZwAD43wcIWPJeuAAPwAu8L1ObqAwdCQzpxZiRnd50nbKb+6Q0hizaBhcctsuzUgKzQkSEL1eZavH9l34KAA',
+        'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoQAAgAA4BaJZwAAn2ZQGtKZOAA9rp7S3cAcX549Y1NjgPIt7P6cb0egDtb1nmacm33NYvCCPnzcTFBa6VlsrtCILYIUAAA',
       creditId: 'credit-mercedes-benz-c-class-w205-01',
     },
     {
@@ -1301,12 +1301,12 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       kind: 'exterior',
       subject: 'Mercedes-Benz C-Class (W205) sedan, front three-quarter',
       width: 1440,
-      height: 724,
+      height: 796,
       url: '/images/mercedes-benz-c-class-w205-03-960.webp',
       srcSet:
         '/images/mercedes-benz-c-class-w205-03-480.webp 480w, /images/mercedes-benz-c-class-w205-03-960.webp 960w, /images/mercedes-benz-c-class-w205-03-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoQAAgAA4BaJZwAAn2ZQGtKZOAA9rp7S3cAcX549Y1NjgPIt7P6cb0egDtb1nmacm33NYvCCPnzcTFBa6VlsrtCILYIUAAA',
+        'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoQAAkAA4BaJZwAD43wcIWPJeuAAPwAu8L1ObqAwdCQzpxZiRnd50nbKb+6Q0hizaBhcctsuzUgKzQkSEL1eZavH9l34KAA',
       creditId: 'credit-mercedes-benz-c-class-w205-03',
     },
     {
@@ -1979,27 +1979,27 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       id: 'part-brakes-01',
       key: 'part-brakes',
       kind: 'exterior',
-      subject: 'Car disc brake pads, pair',
-      width: 960,
-      height: 720,
+      subject: 'Brake disc and caliper, hub view',
+      width: 1440,
+      height: 1209,
       url: '/images/part-brakes-01-960.webp',
-      srcSet: '/images/part-brakes-01-480.webp 480w, /images/part-brakes-01-960.webp 960w',
+      srcSet:
+        '/images/part-brakes-01-480.webp 480w, /images/part-brakes-01-960.webp 960w, /images/part-brakes-01-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoQAAwAA4BaJZwAAvejH/hxe5IAAP63sNWRe1D34ScCBgSdiiJBVD5Kcci/XD7B3LXv95Af5PXkvLy1L5xPCNGF58ah+XwAAAA=',
+        'data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAgCdASoQAA0AA4BaJYgCdADhRrvE/C8gAPz9/3fRWzh9Hc+WYf/SCwCEDtUHi6XIt6xtT9j0PWpBSJs0nTk8rCwfUQIU7/3Ry5BGbFFWds23a6zIQoaNYmtWwMiAAAA=',
       creditId: 'credit-part-brakes-01',
     },
     {
       id: 'part-brakes-02',
       key: 'part-brakes',
       kind: 'exterior',
-      subject: 'Brake disc and caliper, hub view',
-      width: 1440,
-      height: 1209,
+      subject: 'Car disc brake pads, pair',
+      width: 960,
+      height: 720,
       url: '/images/part-brakes-02-960.webp',
-      srcSet:
-        '/images/part-brakes-02-480.webp 480w, /images/part-brakes-02-960.webp 960w, /images/part-brakes-02-1440.webp 1440w',
+      srcSet: '/images/part-brakes-02-480.webp 480w, /images/part-brakes-02-960.webp 960w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAgCdASoQAA0AA4BaJYgCdADhRrvE/C8gAPz9/3fRWzh9Hc+WYf/SCwCEDtUHi6XIt6xtT9j0PWpBSJs0nTk8rCwfUQIU7/3Ry5BGbFFWds23a6zIQoaNYmtWwMiAAAA=',
+        'data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoQAAwAA4BaJZwAAvejH/hxe5IAAP63sNWRe1D34ScCBgSdiiJBVD5Kcci/XD7B3LXv95Af5PXkvLy1L5xPCNGF58ah+XwAAAA=',
       creditId: 'credit-part-brakes-02',
     },
     {
@@ -2022,43 +2022,29 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       id: 'part-suspension-steering-01',
       key: 'part-suspension-steering',
       kind: 'exterior',
-      subject: 'Coil-over shock absorber with spring',
+      subject: 'Tie rod end on a car steering knuckle',
       width: 1440,
-      height: 1080,
+      height: 1348,
       url: '/images/part-suspension-steering-01-960.webp',
       srcSet:
         '/images/part-suspension-steering-01-480.webp 480w, /images/part-suspension-steering-01-960.webp 960w, /images/part-suspension-steering-01-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoQAAwAA4BaJQBYdhupMcpW6WyAAP7T0q7+RUPrczT7H56Qc4mgjbjcyr6HUj+07GdSaazWb5ZUcsZqPs21yrpz7PvXGTiV2yAzmwAA',
+        'data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwAQCdASoQAA8AA4BaJbAAD5JtrRY4VQAA/vFVIKhh1Hop1sWnP0j8kXwRSaISSN0XXs6LaXvzr4brIE6aNrSM2sKCx5xGOmcZLFvoKfd88TnFHBtZXamFnbXUwdDZ5MQeGl9zhSc8e9fZ/duVVAAA',
       creditId: 'credit-part-suspension-steering-01',
     },
     {
       id: 'part-suspension-steering-02',
       key: 'part-suspension-steering',
       kind: 'exterior',
-      subject: 'Tie rod end on a car steering knuckle',
+      subject: 'Tie rod end with boot, on a car',
       width: 1440,
-      height: 1348,
+      height: 1080,
       url: '/images/part-suspension-steering-02-960.webp',
       srcSet:
         '/images/part-suspension-steering-02-480.webp 480w, /images/part-suspension-steering-02-960.webp 960w, /images/part-suspension-steering-02-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwAQCdASoQAA8AA4BaJbAAD5JtrRY4VQAA/vFVIKhh1Hop1sWnP0j8kXwRSaISSN0XXs6LaXvzr4brIE6aNrSM2sKCx5xGOmcZLFvoKfd88TnFHBtZXamFnbXUwdDZ5MQeGl9zhSc8e9fZ/duVVAAA',
-      creditId: 'credit-part-suspension-steering-02',
-    },
-    {
-      id: 'part-suspension-steering-03',
-      key: 'part-suspension-steering',
-      kind: 'exterior',
-      subject: 'Tie rod end with boot, on a car',
-      width: 1440,
-      height: 1080,
-      url: '/images/part-suspension-steering-03-960.webp',
-      srcSet:
-        '/images/part-suspension-steering-03-480.webp 480w, /images/part-suspension-steering-03-960.webp 960w, /images/part-suspension-steering-03-1440.webp 1440w',
-      blurDataUrl:
         'data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwAgCdASoQAAwAA4BaJbAC7AYtVdMANsadgAD+wbmauKyUVfbQ0aTrOG00fzgHEPx8t75Z5JUhz9N/dY/0Jx79MNuCrWf0TMwAxGLV9YQPl4XdvbK8YgONLKH9gm8YXkAAAA==',
-      creditId: 'credit-part-suspension-steering-03',
+      creditId: 'credit-part-suspension-steering-02',
     },
   ],
   'part-electrical-lighting': [
@@ -2259,12 +2245,12 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       kind: 'exterior',
       subject: '12 V car battery, top view',
       width: 1440,
-      height: 1376,
+      height: 1241,
       url: '/images/part-batteries-01-960.webp',
       srcSet:
         '/images/part-batteries-01-480.webp 480w, /images/part-batteries-01-960.webp 960w, /images/part-batteries-01-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwAgCdASoQAA8AA4BaJbACdH8AGCIitDNaAAD5cg9veT5jX10lugcqaKG/syEaPkrBpGohxznnj72nrwuF1jqvG6oIJAZYkwhomrVutbMkeEsParhJCZFrUKUTxEiA7jH5VPDyrQdAAA==',
+        'data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwAgCdASoQAA4AA4BaJZgCdEf/gehLu/cUQAD+S1kBqHLxLOvvDx8ccAwTCvhzWnPxISHArromGQaUbnErse1d0h7mra/rpL9AQwoe4rMDsEx+l1cLzyirPjgmyk8R0lXYAA==',
       creditId: 'credit-part-batteries-01',
     },
     {
@@ -2273,27 +2259,13 @@ export const IMAGE_MANIFEST: Record<string, ImageAsset[]> = {
       kind: 'exterior',
       subject: '12 V car battery, top view',
       width: 1440,
-      height: 1241,
+      height: 1376,
       url: '/images/part-batteries-02-960.webp',
       srcSet:
         '/images/part-batteries-02-480.webp 480w, /images/part-batteries-02-960.webp 960w, /images/part-batteries-02-1440.webp 1440w',
       blurDataUrl:
-        'data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwAgCdASoQAA4AA4BaJZgCdEf/gehLu/cUQAD+S1kBqHLxLOvvDx8ccAwTCvhzWnPxISHArromGQaUbnErse1d0h7mra/rpL9AQwoe4rMDsEx+l1cLzyirPjgmyk8R0lXYAA==',
+        'data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwAgCdASoQAA8AA4BaJbACdH8AGCIitDNaAAD5cg9veT5jX10lugcqaKG/syEaPkrBpGohxznnj72nrwuF1jqvG6oIJAZYkwhomrVutbMkeEsParhJCZFrUKUTxEiA7jH5VPDyrQdAAA==',
       creditId: 'credit-part-batteries-02',
-    },
-    {
-      id: 'part-batteries-03',
-      key: 'part-batteries',
-      kind: 'exterior',
-      subject: '12 V car battery, grey case',
-      width: 1440,
-      height: 1080,
-      url: '/images/part-batteries-03-960.webp',
-      srcSet:
-        '/images/part-batteries-03-480.webp 480w, /images/part-batteries-03-960.webp 960w, /images/part-batteries-03-1440.webp 1440w',
-      blurDataUrl:
-        'data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAQCdASoQAAwAA4BaJZQAAfl6uruAAP6DGBomVsaM+RtLOQRVEnnWTNMSNeoacKEu4DhPsdtW2AAA',
-      creditId: 'credit-part-batteries-03',
     },
   ],
 }

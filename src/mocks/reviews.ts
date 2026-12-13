@@ -66,7 +66,8 @@ const SPECS: ReviewSpec[] = [
     businessId: KAC,
     reviewer: 'Claude R.',
     rating: 4,
-    comment: 'The car was clean and as described. My only complaint is that they replied late on Sunday.',
+    comment:
+      'The car was clean and as described. My only complaint is that they replied late on Sunday.',
     status: 'published',
     daysAgo: 18,
   },
@@ -74,7 +75,8 @@ const SPECS: ReviewSpec[] = [
     businessId: KAC,
     reviewer: 'Solange I.',
     rating: 5,
-    comment: 'Test drove the Prado and it felt very smooth. I am still comparing it with one other dealer.',
+    comment:
+      'Test drove the Prado and it felt very smooth. I am still comparing it with one other dealer.',
     status: 'pending',
     daysAgo: 2,
   },
@@ -150,7 +152,8 @@ const SPECS: ReviewSpec[] = [
     businessId: MUS,
     reviewer: 'Beata M.',
     rating: 4,
-    comment: 'Straightforward dealer. The test drive on the Musanze to Kinigi road showed the Pajero pulls well.',
+    comment:
+      'Straightforward dealer. The test drive on the Musanze to Kinigi road showed the Pajero pulls well.',
     status: 'published',
     daysAgo: 29,
   },
@@ -158,7 +161,8 @@ const SPECS: ReviewSpec[] = [
     businessId: MUS,
     reviewer: 'Janvier C.',
     rating: 5,
-    comment: 'Helpful service and a fair price. I would recommend them to anyone in the Northern Province.',
+    comment:
+      'Helpful service and a fair price. I would recommend them to anyone in the Northern Province.',
     status: 'pending',
     daysAgo: 4,
   },
@@ -166,7 +170,8 @@ const SPECS: ReviewSpec[] = [
     businessId: GIK,
     reviewer: 'Olive K.',
     rating: 5,
-    comment: 'They fitted Brembo pads on my Prado the same afternoon. The part number was correct, no guessing.',
+    comment:
+      'They fitted Brembo pads on my Prado the same afternoon. The part number was correct, no guessing.',
     status: 'published',
     daysAgo: 88,
   },
@@ -183,7 +188,8 @@ const SPECS: ReviewSpec[] = [
     businessId: GIK,
     reviewer: 'Henriette U.',
     rating: 4,
-    comment: 'Fair prices, but the shop is crowded on Saturday mornings. Go on a weekday if you can.',
+    comment:
+      'Fair prices, but the shop is crowded on Saturday mornings. Go on a weekday if you can.',
     status: 'published',
     daysAgo: 35,
   },
@@ -191,7 +197,8 @@ const SPECS: ReviewSpec[] = [
     businessId: GIK,
     reviewer: 'Albert P.',
     rating: 5,
-    comment: 'Genuine Aisin clutch for my Corolla, with a warranty card. Delivery in Kigali was the same day.',
+    comment:
+      'Genuine Aisin clutch for my Corolla, with a warranty card. Delivery in Kigali was the same day.',
     status: 'published',
     daysAgo: 12,
   },
@@ -232,7 +239,8 @@ const SPECS: ReviewSpec[] = [
     businessId: NIB,
     reviewer: 'Chantal V.',
     rating: 5,
-    comment: 'Quick service. The oil and air filter set for my Hilux was in stock and clearly priced.',
+    comment:
+      'Quick service. The oil and air filter set for my Hilux was in stock and clearly priced.',
     status: 'published',
     daysAgo: 44,
   },
