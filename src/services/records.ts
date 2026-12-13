@@ -68,9 +68,25 @@ export type AnyListingRecord = CarListing | PartListing
 export function listingRecord(db: Db, ref: ListingRef): AnyListingRecord | null {
   const index = dbIndex(db)
   return (
-    (ref.listingType === 'car' ? index.carById.get(ref.listingId) : index.partById.get(ref.listingId)) ??
-    null
+    (ref.listingType === 'car'
+      ? index.carById.get(ref.listingId)
+      : index.partById.get(ref.listingId)) ?? null
   )
+}
+
+/**
+ * The stored record (overlay, else seed) without the demo's added views and taps. Use it as the
+ * base of any listing write so the merged counters are never written back.
+ */
+export function rawListingRecord(
+  db: Db,
+  listingType: ListingRef['listingType'],
+  id: ID,
+): AnyListingRecord | null {
+  if (listingType === 'car') {
+    return db.overlay.records.cars[id] ?? db.seed.cars.find((c) => c.id === id) ?? null
+  }
+  return db.overlay.records.parts[id] ?? db.seed.parts.find((p) => p.id === id) ?? null
 }
 
 /** Turns a lib/status refusal into the matching API error. */
@@ -78,7 +94,9 @@ export function transitionError(error: StatusTransitionError): ApiError {
   switch (error.reason) {
     case 'not_owner':
     case 'not_staff':
-      return fail.forbidden('You cannot change the status of this listing.', { reason: error.reason })
+      return fail.forbidden('You cannot change the status of this listing.', {
+        reason: error.reason,
+      })
     case 'self_approval':
       return fail.forbidden('Nobody can moderate their own listing.', { reason: 'self_approval' })
     case 'reason_required':
@@ -88,7 +106,12 @@ export function transitionError(error: StatusTransitionError): ApiError {
   }
 }
 
-function auditActionFor(from: ListingStatus, to: ListingStatus, actor: StatusActor, takeDown: boolean): AuditAction {
+function auditActionFor(
+  from: ListingStatus,
+  to: ListingStatus,
+  actor: StatusActor,
+  takeDown: boolean,
+): AuditAction {
   if (from === 'submitted' && to === 'published') {
     return actor.kind === 'system' ? 'listing.auto_approved' : 'listing.approved'
   }
@@ -134,12 +157,19 @@ export function changeListingStatus<T extends AnyListingRecord>(
     if (error instanceof StatusTransitionError) throw transitionError(error)
     throw error
   }
+  // The merged view adds the demo's views and taps to the counters; store the raw counters so
+  // they are not counted twice.
+  const raw = rawListingRecord(db, listingType, listing.id)
+  if (raw) {
+    result.listing = { ...result.listing, views: raw.views, contactTaps: raw.contactTaps }
+  }
   const from = listing.status
   const actorId = actor === 'system' ? 'system' : actor.userId
   const ownerIsActor =
     actor !== 'system' &&
     (listing.sellerUserId === actor.userId ||
-      (listing.businessId !== undefined && actor.memberships.some((m) => m.businessId === listing.businessId)))
+      (listing.businessId !== undefined &&
+        actor.memberships.some((m) => m.businessId === listing.businessId)))
   const takeDown = to === 'archived' && actor !== 'system' && !ownerIsActor
   const audit = auditEntry({
     actorUserId: actorId,
@@ -147,7 +177,12 @@ export function changeListingStatus<T extends AnyListingRecord>(
     targetType: listingType,
     targetId: listing.id,
     ...(options.reason ? { reason: options.reason } : {}),
-    meta: { from, to, ...(options.presetKey ? { preset: options.presetKey } : {}), ...options.meta },
+    meta: {
+      from,
+      to,
+      ...(options.presetKey ? { preset: options.presetKey } : {}),
+      ...options.meta,
+    },
     at,
   })
   const title = listingTitle(listing)

@@ -169,12 +169,15 @@ export function update(
   id: string,
   patch: { alertEnabled?: boolean; label?: string },
 ): Promise<ApiResponse<SavedSearchView>> {
-  const value = parseInput(updateSchema, patch)
-  return updateOne('savedSearches.update', id, (search) => ({
-    ...search,
-    ...(value.alertEnabled !== undefined ? { alertEnabled: value.alertEnabled } : {}),
-    ...(value.label !== undefined ? { label: value.label } : {}),
-  }))
+  return updateOne('savedSearches.update', id, (search) => {
+    // parsed inside the call, so invalid input rejects instead of throwing synchronously
+    const value = parseInput(updateSchema, patch)
+    return {
+      ...search,
+      ...(value.alertEnabled !== undefined ? { alertEnabled: value.alertEnabled } : {}),
+      ...(value.label !== undefined ? { label: value.label } : {}),
+    }
+  })
 }
 
 /** POST /api/v1/me/saved-searches/:id/viewed — "Run": new matches are counted from now. */

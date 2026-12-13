@@ -1,13 +1,27 @@
 import { z } from 'zod'
 import { DAY, MINUTE, nowIso, nowMs } from '@/lib/clock'
 import { kigaliDateKey } from '@/lib/dates'
-import type { ApiResponse, ContactChannel, Enquiry, ListingRef, Notification } from '@/types'
+import type {
+  ApiResponse,
+  ContactChannel,
+  Enquiry,
+  EnquiryStatus,
+  ListingRef,
+  Notification,
+} from '@/types'
 import { call, fail, ok, parseInput, randomId } from './api'
 import { dbIndex, getDb, write, type Db } from './db'
-import { enquiryChannelSchema, listingTypeSchema, idSchema } from './schemas'
-import { getActor, type Actor } from './session'
+import {
+  enquiryChannelSchema,
+  enquiryStatusSchema,
+  idSchema,
+  listingTypeSchema,
+  sellerEnquiriesSchema,
+} from './schemas'
+import type { SellerEnquiryView } from './seller-types'
+import { getActor, requireSeller, requireUser, type Actor, type SignedInActor } from './session'
 import type { SellerContact } from './types'
-import { canSeeListing, listingTitle } from './views'
+import { canSeeListing, listingTitle, listingViewOf } from './views'
 
 /**
  * Enquiries: every Call, WhatsApp and "Show contacts" tap is recorded (BRIEF §5). A WhatsApp tap
@@ -37,7 +51,10 @@ export interface ContactResult extends SellerContact {
 }
 
 /** The public contact details of a listing's seller (only the channels the seller made public). */
-export function sellerContactOf(db: Db, listing: { businessId?: string; sellerUserId: string }): SellerContact {
+export function sellerContactOf(
+  db: Db,
+  listing: { businessId?: string; sellerUserId: string },
+): SellerContact {
   const index = dbIndex(db)
   const business = listing.businessId ? index.businessById.get(listing.businessId) : undefined
   if (business) {
@@ -77,7 +94,9 @@ export function contact(input: ContactInput): Promise<ApiResponse<ContactResult>
     const actor = getActor(db)
     const index = dbIndex(db)
     const listing =
-      value.listingType === 'car' ? index.carById.get(value.listingId) : index.partById.get(value.listingId)
+      value.listingType === 'car'
+        ? index.carById.get(value.listingId)
+        : index.partById.get(value.listingId)
     if (!listing || !canSeeListing(listing, actor)) throw fail.notFound('Listing')
     if (listing.status !== 'published') {
       throw fail.conflict('This listing is not available.', { reason: 'not_available' })
@@ -86,7 +105,8 @@ export function contact(input: ContactInput): Promise<ApiResponse<ContactResult>
     const ownListing =
       actor.userId !== null &&
       (listing.sellerUserId === actor.userId ||
-        (listing.businessId !== undefined && actor.memberships.some((m) => m.businessId === listing.businessId)))
+        (listing.businessId !== undefined &&
+          actor.memberships.some((m) => m.businessId === listing.businessId)))
     if (ownListing) return ok({ ...details, enquiryId: null, merged: false })
 
     const now = nowMs()
@@ -139,4 +159,106 @@ export function contact(input: ContactInput): Promise<ApiResponse<ContactResult>
 export function enquiriesSince(db: Db, days: number): Enquiry[] {
   const from = nowMs() - days * DAY
   return db.enquiries.filter((e) => Date.parse(e.createdAt) >= from)
+}
+
+// ---- seller side: enquiry list and status ----------------------------------------------------
+
+/** The actor received this enquiry: their own listing, or a listing of a business they belong to. */
+export function receivedBy(enquiry: Enquiry, actor: SignedInActor): boolean {
+  if (enquiry.sellerUserId === actor.userId) return true
+  return (
+    enquiry.businessId !== undefined &&
+    actor.memberships.some((m) => m.businessId === enquiry.businessId)
+  )
+}
+
+/** An enquiry with the listing, its title and ref, and the buyer's name (null for visitors). */
+export function toSellerEnquiryView(
+  db: Db,
+  actor: Actor,
+  enquiry: Enquiry,
+  now: number,
+): SellerEnquiryView {
+  const index = dbIndex(db)
+  const record =
+    enquiry.listingType === 'car'
+      ? index.carById.get(enquiry.listingId)
+      : index.partById.get(enquiry.listingId)
+  const buyer = enquiry.buyerUserId ? index.userById.get(enquiry.buyerUserId) : undefined
+  return {
+    ...enquiry,
+    listing: listingViewOf(enquiry, db, actor, now),
+    buyerName: buyer?.name ?? null,
+    listingTitle: record ? listingTitle(record) : '',
+    listingRef: record?.ref ?? '',
+  }
+}
+
+export interface SellerEnquiryFilters {
+  /** only this business's enquiries (the actor must be a member) */
+  businessId?: string
+  status?: EnquiryStatus
+  channel?: Enquiry['channel']
+  limit?: number
+}
+
+/** The actor's received enquiries, newest tap first (helper shared with the dashboard). */
+export function sellerEnquiriesOf(
+  db: Db,
+  actor: SignedInActor,
+  filters: SellerEnquiryFilters = {},
+): Enquiry[] {
+  if (filters.businessId && !actor.memberships.some((m) => m.businessId === filters.businessId)) {
+    throw fail.forbidden('You are not a member of this business.', { reason: 'not_member' })
+  }
+  const rows = db.enquiries
+    .filter((e) => receivedBy(e, actor))
+    .filter((e) => !filters.businessId || e.businessId === filters.businessId)
+    .filter((e) => !filters.status || e.status === filters.status)
+    .filter((e) => !filters.channel || e.channel === filters.channel)
+    .sort((a, b) => b.lastTapAt.localeCompare(a.lastTapAt))
+  return filters.limit ? rows.slice(0, filters.limit) : rows
+}
+
+/**
+ * GET /api/v1/me/enquiries/received?businessId=&status=&channel= — the seller's enquiries
+ * (own listings and their businesses' listings), newest first, with the buyer's name or null for
+ * visitors ("Visitor"). A WhatsApp tap shows contact intent, not a completed sale.
+ */
+export function sellerEnquiries(
+  filters: SellerEnquiryFilters = {},
+): Promise<ApiResponse<SellerEnquiryView[]>> {
+  return call('enquiries.received', async () => {
+    const value = parseInput(sellerEnquiriesSchema, filters)
+    const db = await getDb()
+    const actor = requireSeller(getActor(db))
+    const now = nowMs()
+    return ok(
+      sellerEnquiriesOf(db, actor, value).map((e) => toSellerEnquiryView(db, actor, e, now)),
+    )
+  })
+}
+
+/**
+ * PATCH /api/v1/enquiries/:id — the seller's status select (new | contacted | closed). Only the
+ * listing's seller and members of its business; forbidden { reason: 'not_owner' } otherwise.
+ */
+export function updateEnquiryStatus(
+  id: string,
+  status: EnquiryStatus,
+): Promise<ApiResponse<SellerEnquiryView>> {
+  return call('enquiries.updateStatus', async () => {
+    const enquiryId = parseInput(idSchema, id)
+    const next = parseInput(enquiryStatusSchema, status)
+    const db = await getDb()
+    const actor = requireUser(getActor(db))
+    const enquiry = db.enquiries.find((e) => e.id === enquiryId)
+    if (!enquiry) throw fail.notFound('Enquiry')
+    if (!receivedBy(enquiry, actor)) {
+      throw fail.forbidden('Only the seller can update this enquiry.', { reason: 'not_owner' })
+    }
+    const updated: Enquiry = { ...enquiry, status: next }
+    if (enquiry.status !== next) write((w) => w.upsert('enquiries', updated))
+    return ok(toSellerEnquiryView(await getDb(), actor, updated, nowMs()))
+  })
 }
