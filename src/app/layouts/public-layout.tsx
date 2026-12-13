@@ -1,5 +1,6 @@
+import { lazy, Suspense, useState } from 'react'
 import { Outlet } from 'react-router'
-import { AuthGateRedirect } from '@/components/shell/auth-gate-redirect'
+import { useAuthGate } from '@/components/auth/auth-gate'
 import { BottomNav } from '@/components/shell/bottom-nav'
 import { Footer } from '@/components/shell/footer'
 import { NavigationProgress } from '@/components/shell/navigation-progress'
@@ -30,11 +31,29 @@ export default function PublicLayout() {
       {hideBottomNav ? null : (
         <>
           {/* keeps the end of the page clear of the floating bar (68px + 12px offset + gap) */}
-          <div aria-hidden="true" className="h-[calc(96px+env(safe-area-inset-bottom))] md:hidden" />
+          <div
+            aria-hidden="true"
+            className="h-[calc(96px+env(safe-area-inset-bottom))] md:hidden"
+          />
           <BottomNav />
         </>
       )}
-      <AuthGateRedirect />
+      <AuthSheet />
     </div>
+  )
+}
+
+const LoginSheet = lazy(() => import('@/features/account/components/login-sheet'))
+
+/** The login sheet for actions that need an identity; loaded the first time it opens. */
+function AuthSheet() {
+  const open = useAuthGate((s) => s.open)
+  const [requested, setRequested] = useState(false)
+  if (open && !requested) setRequested(true)
+  if (!requested) return null
+  return (
+    <Suspense fallback={null}>
+      <LoginSheet />
+    </Suspense>
   )
 }
