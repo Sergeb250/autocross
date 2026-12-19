@@ -1,4 +1,13 @@
-import type { BusinessMemberRole, ID, Role, SellerRole, StaffRole } from '@/types'
+import {
+  ADMIN_CAPABILITIES,
+  type AdminCapability,
+  type AdminPermissionOverrides,
+  type BusinessMemberRole,
+  type ID,
+  type Role,
+  type SellerRole,
+  type StaffRole,
+} from '@/types'
 
 /**
  * Role and ownership guards shared by the services (which enforce them like a server would) and
@@ -6,7 +15,7 @@ import type { BusinessMemberRole, ID, Role, SellerRole, StaffRole } from '@/type
  */
 
 export const SELLER_ROLE_LIST: readonly SellerRole[] = ['individual_seller', 'dealer', 'parts_shop']
-export const STAFF_ROLE_LIST: readonly StaffRole[] = ['moderator', 'admin']
+export const STAFF_ROLE_LIST: readonly StaffRole[] = ['moderator', 'admin', 'owner']
 
 export function isSeller(role: Role): role is SellerRole {
   return (SELLER_ROLE_LIST as readonly Role[]).includes(role)
@@ -82,13 +91,17 @@ export function canViewBusinessPrivate(actor: PermissionActor, businessId: ID): 
 export function canManageBusiness(actor: PermissionActor, businessId: ID): boolean {
   if (actor.userId === null) return false
   return (actor.memberships ?? []).some(
-    (m) => m.businessId === businessId && m.status === 'active' && (m.role === 'owner' || m.role === 'manager'),
+    (m) =>
+      m.businessId === businessId &&
+      m.status === 'active' &&
+      (m.role === 'owner' || m.role === 'manager'),
   )
 }
 
 export const ADMIN_SECTIONS = [
   'dashboard',
   'review',
+  'returns',
   'reports',
   'verification',
   'users',
@@ -98,16 +111,74 @@ export const ADMIN_SECTIONS = [
   'localization',
   'audit',
   'settings',
+  'access',
+  'permissions',
+  'sensitive-settings',
+  'security-log',
 ] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 
-/** Moderators see the review queue, reports and verification only. */
-export const MODERATOR_SECTIONS: readonly AdminSection[] = ['review', 'reports', 'verification']
+/** Moderators see the review queue, plate checks, reports and verification only. */
+export const MODERATOR_SECTIONS: readonly AdminSection[] = [
+  'review',
+  'returns',
+  'reports',
+  'verification',
+]
+
+/** Only the platform owner manages staff access, permissions and sensitive settings. */
+export const OWNER_SECTIONS: readonly AdminSection[] = [
+  'access',
+  'permissions',
+  'sensitive-settings',
+  'security-log',
+]
 
 export function canAccessAdminSection(role: Role, section: AdminSection): boolean {
-  if (role === 'admin') return true
+  if (role === 'owner') return true
+  if (role === 'admin') return !OWNER_SECTIONS.includes(section)
   if (role === 'moderator') return MODERATOR_SECTIONS.includes(section)
   return false
+}
+
+/** Capabilities each staff role has before any owner override. The owner has every one. */
+export const ROLE_CAPABILITIES: Record<StaffRole, readonly AdminCapability[]> = {
+  moderator: ['listings.moderate', 'reports.resolve', 'verification.decide', 'verification.documents'],
+  admin: [
+    'listings.moderate',
+    'reports.resolve',
+    'verification.decide',
+    'verification.documents',
+    'users.manage',
+    'businesses.manage',
+    'catalogue.edit',
+    'promotions.manage',
+    'localization.edit',
+    'settings.edit',
+    'audit.view',
+  ],
+  owner: ADMIN_CAPABILITIES,
+}
+
+/** The role's defaults plus the owner's grants, minus the owner's revocations. */
+export function effectiveCapabilities(
+  role: Role,
+  overrides?: AdminPermissionOverrides,
+): AdminCapability[] {
+  if (!isStaff(role)) return []
+  if (role === 'owner') return [...ADMIN_CAPABILITIES]
+  const set = new Set<AdminCapability>(ROLE_CAPABILITIES[role])
+  for (const cap of overrides?.granted ?? []) set.add(cap)
+  for (const cap of overrides?.revoked ?? []) set.delete(cap)
+  return ADMIN_CAPABILITIES.filter((cap) => set.has(cap))
+}
+
+export function hasCapability(
+  role: Role,
+  capability: AdminCapability,
+  overrides?: AdminPermissionOverrides,
+): boolean {
+  return effectiveCapabilities(role, overrides).includes(capability)
 }
 
 /** Admin sections a role can open, in sidebar order. */

@@ -539,6 +539,9 @@ export function createFixtureSeed(): SeedDb {
       staleStockDays: 7,
       fxRwfPerUsd: FX,
       termsVersion: TERMS_VERSION,
+      documentLinkMinutes: 5,
+      deletionGraceDays: 30,
+      staffTwoStepRequired: true,
     },
     imageCredits: [],
   }

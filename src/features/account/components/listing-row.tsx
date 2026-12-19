@@ -1,26 +1,48 @@
 import type * as React from 'react'
 import { Link } from 'react-router'
-import { carHeading, carHref, coverMedia, partHref, partName, PriceTag } from '@/components/listing'
+import { coverMedia, PriceTag } from '@/components/listing'
 import { ListingImage } from '@/components/media/listing-image'
-import { useLocale } from '@/lib/i18n'
+import { effectivePrice, useListingLabel } from '../lib/listing-label'
 import { cn } from '@/lib/utils'
+import { useMediaSrc } from '@/services/queries'
 import type { ListingView } from '@/services/types'
 
-/** Title and link of a listing view (cars: "Toyota RAV4 2019", parts: localized name). */
-function useListingLabel() {
-  const locale = useLocale()
-  return (item: ListingView) =>
-    item.listingType === 'car'
-      ? {
-          title: `${carHeading(item.listing)} ${item.listing.year}`,
-          href: carHref(item.listing),
-        }
-      : { title: partName(item.listing, locale), href: partHref(item.listing) }
+/**
+ * Listing thumbnail for rows and tables: seed photos and seller uploads (IndexedDB) alike, with
+ * the ImageWell when there is no photo.
+ */
+export function ListingThumb({
+  item,
+  label,
+  className,
+}: {
+  item: ListingView | null
+  label: string
+  className?: string
+}) {
+  const cover = item ? coverMedia(item.listing.media) : null
+  const { src } = useMediaSrc(cover)
+  return (
+    <ListingImage
+      media={cover}
+      alt=""
+      sizes="96px"
+      resolveSrc={() => src}
+      fit={item?.listingType === 'part' ? 'contain' : 'cover'}
+      fallback={
+        item?.listingType === 'car'
+          ? { make: item.listing.vehicle?.make.name, model: item.listing.vehicle?.model.name }
+          : { label }
+      }
+      wellSize="sm"
+      className={cn('aspect-[4/3] w-20 shrink-0 rounded-md ring-1 ring-black/5', className)}
+    />
+  )
 }
 
 /**
- * A compact listing row (thumbnail, title, a meta line, price or a trailing slot) for enquiry
- * history and recently viewed. The whole row is one link when the listing is still visible.
+ * A compact listing row (thumbnail, title, a meta line, then the price or a trailing slot) for
+ * the account lists. The whole row is one link while the listing is still visible.
  */
 export function ListingRow({
   item,
@@ -40,32 +62,19 @@ export function ListingRow({
   const label = useListingLabel()
   const info = item ? label(item) : null
   const title = info?.title ?? fallbackTitle
-  const cover = item ? coverMedia(item.listing.media) : null
 
   return (
     <div
       className={cn(
-        'relative flex items-center gap-3.5 rounded-tile p-2 transition-colors duration-200 ease-out',
+        'relative flex min-w-0 items-center gap-3 px-4 py-3 transition-colors duration-100 ease-linear md:px-6',
         info &&
-          'hover:bg-surface-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-gold',
+          'hover:bg-surface-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-focus-ring',
         className,
       )}
     >
-      <ListingImage
-        media={cover}
-        alt=""
-        sizes="96px"
-        fit={item?.listingType === 'part' ? 'contain' : 'cover'}
-        fallback={
-          item?.listingType === 'car'
-            ? { make: item.listing.vehicle?.make.name, model: item.listing.vehicle?.model.name }
-            : { label: title }
-        }
-        wellSize="sm"
-        className="aspect-[4/3] w-20 shrink-0 rounded-btn sm:w-24"
-      />
+      <ListingThumb item={item} label={title} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="truncate text-body font-bold text-ink">
+        <p className="truncate text-sm font-semibold text-ink">
           {info ? (
             <Link
               to={info.href}
@@ -77,11 +86,17 @@ export function ListingRow({
             title
           )}
         </p>
-        {meta ? <div className="text-small text-muted">{meta}</div> : null}
+        {meta ? <div className="min-w-0 truncate text-sm text-ink-3">{meta}</div> : null}
       </div>
       {trailing ??
         (item ? (
-          <PriceTag price={item.listing.price} compact size="sm" align="end" className="shrink-0" />
+          <PriceTag
+            price={effectivePrice(item)}
+            compact
+            size="sm"
+            align="end"
+            className="shrink-0"
+          />
         ) : null)}
     </div>
   )

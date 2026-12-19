@@ -51,6 +51,37 @@ export interface User {
   /** Public channels for individual sellers. */
   publicChannels?: ContactChannel[]
   whatsapp?: string
+  /**
+   * Staff only: capabilities the owner granted beyond, or revoked from, the role's defaults
+   * (lib/permissions ROLE_CAPABILITIES). Absent means the role's defaults.
+   */
+  adminPermissions?: AdminPermissionOverrides
+}
+
+/**
+ * What staff can do in the admin portal. Moderators and admins get role defaults
+ * (lib/permissions); the owner can grant or revoke individual capabilities per staff member.
+ * Owner-only powers (staff access, permissions, sensitive settings, security log) are never
+ * grantable.
+ */
+export const ADMIN_CAPABILITIES = [
+  'listings.moderate',
+  'reports.resolve',
+  'verification.decide',
+  'verification.documents',
+  'users.manage',
+  'businesses.manage',
+  'catalogue.edit',
+  'promotions.manage',
+  'localization.edit',
+  'settings.edit',
+  'audit.view',
+] as const
+export type AdminCapability = (typeof ADMIN_CAPABILITIES)[number]
+
+export interface AdminPermissionOverrides {
+  granted: AdminCapability[]
+  revoked: AdminCapability[]
 }
 
 export type BusinessType = 'dealer' | 'parts_shop' | 'wholesaler'

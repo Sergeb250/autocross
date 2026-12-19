@@ -128,7 +128,7 @@ function PartFilterSheetBody({
         <DrawerTitle>{t('filters.sheetTitle')}</DrawerTitle>
         <DrawerDescription className="sr-only">{t('filters.title')}</DrawerDescription>
       </DrawerHeader>
-      <DrawerBody className="flex flex-col gap-7 pb-6">
+      <DrawerBody className="flex flex-col divide-y divide-line pb-6 *:py-5 *:first:pt-1">
         <FilterSection title={t('filters.parts.category')}>
           <CategoryTree
             categories={facets?.category ?? []}
@@ -211,8 +211,8 @@ function PartFilterSheetBody({
           )}
         </FilterSection>
 
-        <label className="flex min-h-11 items-center justify-between gap-3">
-          <span className="text-body font-semibold text-ink">{t('filters.verifiedOnly')}</span>
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
+          <span className="text-sm font-semibold text-ink-2">{t('filters.verifiedOnly')}</span>
           <Switch
             checked={draft.verifiedOnly ?? false}
             onCheckedChange={(on) => patch({ verifiedOnly: on || undefined })}
@@ -252,19 +252,21 @@ function PartFilterSheetBody({
           </div>
         </FilterSection>
       </DrawerBody>
-      <DrawerFooter className="flex-row gap-3 bg-surface">
+      <DrawerFooter className="flex-row gap-3 bg-surface pb-[calc(16px+env(safe-area-inset-bottom))]">
         <Button variant="secondary" size="lg" onClick={() => setDraft(resetPartPanel(draft))}>
           {t('filters.reset')}
         </Button>
         <Button
           size="lg"
-          className="flex-1"
+          className="min-w-0 flex-1"
           loading={data.countLoading && data.count === undefined}
           onClick={() => onApply(draft)}
         >
-          {data.count !== undefined
-            ? t('filters.showParts', { count: data.count })
-            : t('filters.showResults')}
+          <span className="truncate tabular-nums">
+            {data.count !== undefined
+              ? t('filters.showParts', { count: data.count })
+              : t('filters.showResults')}
+          </span>
         </Button>
       </DrawerFooter>
     </>

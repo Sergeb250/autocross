@@ -4,18 +4,20 @@ import { useRequireAuth } from '@/components/auth/auth-gate'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n'
 import { isSeller, isStaff } from '@/lib/permissions'
-import { useLoginDemo } from '@/services/queries'
+import { PhoneOtpForm } from '@/features/account/components/phone-otp-form'
+import { formatPhone } from '@/lib/contact'
+import { apiErrorKey } from '@/services/api'
+import { useEnableSelling, useSession } from '@/services/queries'
 import { useAppStore } from '@/store/app-store'
 
 /**
  * Selling needs a seller session. Visitors get the login sheet ('sell' intent logs in as the demo
- * individual seller); buyers can continue as the demo seller; staff cannot list.
+ * individual seller); buyers enable selling on their own account; staff cannot list.
  */
 export function SellerGate({ children }: { children: React.ReactNode }) {
   const t = useT()
   const role = useAppStore((s) => s.session.role)
   const requireAuth = useRequireAuth()
-  const loginDemo = useLoginDemo()
 
   if (isSeller(role)) return <>{children}</>
 
@@ -31,15 +33,7 @@ export function SellerGate({ children }: { children: React.ReactNode }) {
     icon = <Store aria-hidden className="size-5" strokeWidth={1.75} />
     title = t('sell.hub.buyer.title')
     body = t('sell.hub.buyer.body')
-    action = (
-      <Button
-        size="lg"
-        loading={loginDemo.isPending}
-        onClick={() => loginDemo.mutate('individual_seller')}
-      >
-        {t('sell.hub.buyer.cta')}
-      </Button>
-    )
+    action = <EnableSelling />
   } else if (isStaff(role)) {
     icon = <ShieldAlert aria-hidden className="size-5" strokeWidth={1.75} />
     title = t('sell.hub.title')
@@ -58,5 +52,38 @@ export function SellerGate({ children }: { children: React.ReactNode }) {
         {action ? <div className="mt-6 flex justify-center">{action}</div> : null}
       </div>
     </main>
+  )
+}
+
+function EnableSelling() {
+  const session = useSession(),
+    enable = useEnableSelling(),
+    t = useT()
+  const phone = session.data?.current?.user.phone
+  if (session.isPending) return <p>{t('common.loading')}</p>
+  if (session.isError) return <Button onClick={() => session.refetch()}>{t('common.retry')}</Button>
+  if (!phone)
+    return (
+      <div className="w-full text-start">
+        <PhoneOtpForm
+          submitLabel={t('sell.hub.buyer.cta')}
+          onVerify={async (contact) => {
+            await enable.mutateAsync(contact)
+          }}
+        />
+      </div>
+    )
+  return (
+    <div className="space-y-4">
+      <p className="font-semibold">{formatPhone(phone)}</p>
+      <Button size="lg" loading={enable.isPending} onClick={() => enable.mutate(undefined)}>
+        {t('sell.hub.buyer.cta')}
+      </Button>
+      {enable.isError && (
+        <p role="alert" className="text-small">
+          {t(apiErrorKey(enable.error))}
+        </p>
+      )}
+    </div>
   )
 }

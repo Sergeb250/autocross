@@ -1,5 +1,6 @@
 import { CircleAlertIcon, RotateCcwIcon } from 'lucide-react'
 import type * as React from 'react'
+import { FeaturedIcon } from '@/components/data/featured-icon'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -38,23 +39,18 @@ function ErrorState({
       data-slot="error-state"
       className={cn(
         'flex flex-col items-center px-6 py-10 text-center',
-        variant === 'card' && 'rounded-card border border-line bg-surface md:py-14',
+        variant === 'card' && 'rounded-card border border-line bg-surface shadow-xs md:py-14',
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-full bg-danger-soft text-danger"
-      >
-        <CircleAlertIcon strokeWidth={1.75} className="size-6" />
-      </span>
-      <Title className="mt-4 text-h3 text-ink">{title ?? t('errors.generic')}</Title>
-      <div className="mt-1.5 max-w-sm text-body text-ink-2">{body ?? t('errors.loadFailed')}</div>
+      <FeaturedIcon icon={CircleAlertIcon} theme="light" color="error" size="lg" />
+      <Title className="mt-4 text-md font-semibold text-ink">{title ?? t('errors.generic')}</Title>
+      <div className="mt-1 max-w-sm text-sm text-ink-3">{body ?? t('errors.loadFailed')}</div>
       {onRetry || actions ? (
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {onRetry ? (
             <Button variant="secondary" onClick={onRetry} loading={retrying}>
-              {retrying ? null : <RotateCcwIcon strokeWidth={1.75} aria-hidden="true" />}
+              {retrying ? null : <RotateCcwIcon strokeWidth={2} aria-hidden="true" />}
               {t('common.retry')}
             </Button>
           ) : null}

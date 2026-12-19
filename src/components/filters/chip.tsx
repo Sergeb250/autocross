@@ -1,15 +1,14 @@
 import { XIcon } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import type * as React from 'react'
-import { stableLabel } from '@/components/ui/stable-label'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 type ChipProps = Omit<React.ComponentProps<'button'>, 'children'> & {
   children: React.ReactNode
-  /** selected look (gold-soft fill, gold border, bold gold-ink label); sets aria-pressed */
+  /** selected look (black fill, white label, like the toggles); sets aria-pressed */
   active?: boolean
-  /** makes it a removable chip with an X; the click removes the filter */
+  /** makes it a removable tag with an X; the click removes the filter */
   onRemove?: () => void
   /** small count after the label ("Toyota 24") */
   count?: number
@@ -20,9 +19,9 @@ type ChipProps = Omit<React.ComponentProps<'button'>, 'children'> & {
 }
 
 /**
- * Chip: a 40px pill (BRIEF §3, D-001). Inactive: white, hairline border, ink-2 label. Active:
- * gold-soft fill, gold border, bold gold-ink label. Removable chips show an X and are announced as
- * "Remove filter …". Hover gold border, pressed gold-soft, focus-visible gold ring.
+ * Chip: an Untitled UI tag button with 8px corners. Inactive: white, gray-300 ring, xs shadow,
+ * gray-700 label. Active: black fill and a white label (the same selected state as the toggles).
+ * Removable chips are white tags with an X and are announced as "Remove filter …".
  */
 function Chip({
   children,
@@ -53,17 +52,17 @@ function Chip({
         if (!event.defaultPrevented) onRemove?.()
       }}
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border whitespace-nowrap select-none',
-        'border-line bg-surface font-semibold text-ink-2',
-        'transition-[color,background-color,border-color] duration-200 ease-out',
-        'hover:border-gold hover:text-ink active:bg-gold-soft',
-        'data-active:border-gold data-active:bg-gold-soft data-active:font-bold data-active:text-gold-ink data-active:active:bg-gold-press',
-        'disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-muted',
+        'group/chip relative inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md whitespace-nowrap select-none',
+        'bg-surface font-semibold text-ink-2 shadow-xs ring-1 ring-line-strong ring-inset',
+        'transition-[color,background-color,box-shadow] duration-100 ease-linear',
+        'hover:bg-surface-2 hover:text-ink active:bg-surface-3',
+        'data-active:bg-solid data-active:text-white data-active:shadow-xs-skeuomorphic data-active:ring-solid data-active:hover:bg-solid-hover',
+        'disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted disabled:shadow-none disabled:ring-line',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === 'md'
-          ? 'h-10 px-4 text-body after:absolute after:inset-x-0 after:-inset-y-0.5'
-          : 'h-8 px-3 text-small after:absolute after:inset-x-0 after:-inset-y-1.5',
-        removable && (size === 'md' ? 'pr-3' : 'pr-2'),
+          ? 'h-10 px-3.5 text-sm after:absolute after:inset-x-0 after:-inset-y-0.5'
+          : 'h-8 px-2.5 text-sm after:absolute after:inset-x-0 after:-inset-y-1.5',
+        removable && (size === 'md' ? 'pr-2.5' : 'pr-1.5'),
         className,
       )}
       {...props}
@@ -72,12 +71,18 @@ function Chip({
         children
       ) : (
         <>
-          {stableLabel(children)}
+          <span className="min-w-0 truncate">{children}</span>
           {count !== undefined ? (
-            <span className="font-medium text-muted tabular-nums">{count}</span>
+            <span className="font-medium text-ink-3 tabular-nums group-data-active/chip:text-white/70">
+              {count}
+            </span>
           ) : null}
           {removable ? (
-            <XIcon aria-hidden="true" strokeWidth={1.75} className="text-muted" />
+            <XIcon
+              aria-hidden="true"
+              strokeWidth={2}
+              className="size-3.5! text-gray-400 group-hover/chip:text-gray-500"
+            />
           ) : null}
         </>
       )}

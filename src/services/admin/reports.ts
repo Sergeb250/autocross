@@ -78,8 +78,8 @@ const resolveSchema = z.object({
 
 export interface ResolveReportInput {
   action: ReportAction
-  /** required for a take-down (it is the reason shown to the seller) */
-  note?: string
+  /** the reason, recorded in the audit log (for a take-down it is also shown to the seller) */
+  note: string
 }
 
 /**
@@ -94,7 +94,8 @@ export interface ResolveReportInput {
  *   'actioned'. Other open reports on the same listing are closed as actioned too.
  * Every reporter of a closed report gets 'report_resolved'. A report that is already resolved is a
  * conflict ('already_resolved'); staff cannot resolve reports on their own listings
- * ('self_approval').
+ * ('self_approval'). Every action needs a note (validation_error 'reason_required') and the
+ * 'reports.resolve' capability.
  */
 export function resolve(
   id: string,
@@ -103,7 +104,7 @@ export function resolve(
   return call('admin.reports.resolve', async () => {
     const reportId = parseInput(idSchema, id)
     const value = parseInput(resolveSchema, input)
-    const { db, actor } = await staffContext('reports')
+    const { db, actor } = await staffContext('reports', 'reports.resolve')
     const report = db.reports.find((r) => r.id === reportId)
     if (!report) throw fail.notFound('Report')
     if (!OPEN.has(report.status))
@@ -113,6 +114,7 @@ export function resolve(
     if (listing && staffOwnsListing(actor, listing)) {
       throw fail.forbidden('Nobody can moderate their own listing.', { reason: 'self_approval' })
     }
+    if (!note) throw fail.validation('A reason is required.', { reason: 'reason_required' })
     const at = nowIso()
     const title = listing ? listingTitle(listing) : ''
     const resolution: NonNullable<Report['resolution']> = {
@@ -146,7 +148,6 @@ export function resolve(
 
     if (value.action === 'taken_down') {
       if (!listing) throw fail.notFound('Listing')
-      if (!note) throw fail.validation('A reason is required.', { reason: 'reason_required' })
       changeListingStatus(db, listing, report.listingType, 'archived', actor, {
         reason: note,
         meta: { reportId: report.id, reportReason: report.reason },

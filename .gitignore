@@ -33,3 +33,8 @@ npm-debug.log*
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Local Figma source data for the development inspector
+/design-references/untitled-ui/
+/src/app/pages/dev-ui/untitled-reference.json
+/src/app/pages/dev-ui/untitled-variants.json

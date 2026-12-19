@@ -8,7 +8,10 @@ interface ScopeSwitchProps {
   className?: string
 }
 
-/** "Cars | Spare parts" (ref 05): a segmented switch of two links, /cars ↔ /parts. */
+/**
+ * "Cars | Spare parts" (ref 05) as an Untitled segmented control: a gray-50 track with a 1px
+ * ring; the current page is the white segment with the sm shadow. Two links, /cars ↔ /parts.
+ */
 function ScopeSwitch({ current, className }: ScopeSwitchProps) {
   const t = useT()
   const items = [
@@ -19,7 +22,10 @@ function ScopeSwitch({ current, className }: ScopeSwitchProps) {
     <nav
       aria-label={t('filters.scope.label')}
       data-slot="scope-switch"
-      className={cn('flex h-11 gap-0.5 rounded-full bg-surface-2 p-1', className)}
+      className={cn(
+        'grid grid-cols-2 gap-1 rounded-lg bg-surface-2 p-1 ring-1 ring-line ring-inset',
+        className,
+      )}
     >
       {items.map((item) => {
         const active = item.key === current
@@ -29,14 +35,14 @@ function ScopeSwitch({ current, className }: ScopeSwitchProps) {
             to={item.to}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'relative flex flex-1 items-center justify-center rounded-full border text-body font-semibold',
-              'transition-[color,background-color,border-color] duration-200 ease-out after:absolute after:inset-x-0 after:-inset-y-1',
+              'relative flex h-9 min-w-0 items-center justify-center rounded-md px-3 text-sm font-semibold',
+              'transition-[color,background-color,box-shadow] duration-100 ease-linear after:absolute after:inset-x-0 after:-inset-y-1',
               active
-                ? 'border-gold bg-gold-soft font-bold text-gold-ink'
-                : 'border-transparent text-ink-2 hover:bg-surface hover:text-ink active:bg-surface',
+                ? 'bg-surface text-ink shadow-sm'
+                : 'text-ink-3 hover:bg-surface/70 hover:text-ink-2',
             )}
           >
-            {item.label}
+            <span className="truncate">{item.label}</span>
           </Link>
         )
       })}

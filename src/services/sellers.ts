@@ -1,8 +1,9 @@
 import { nowMs } from '@/lib/clock'
 import { openingStatus } from '@/lib/hours'
-import { isPublicListing } from '@/lib/listing-query'
-import type { ApiResponse, Business, CarListing, ID, PartListing, Review, User } from '@/types'
-import { call, fail, ok, parseInput } from './api'
+import { z } from 'zod'
+import { isPublicListing, paginate } from '@/lib/listing-query'
+import type { ApiResponse, Business, CarListing, ID, Paginated, PartListing, Review, User } from '@/types'
+import { call, fail, ok, paged, parseInput } from './api'
 import { dbIndex, getDb, type Db } from './db'
 import { idSchema, limitSchema, slugSchema } from './schemas'
 import type { SellerProfile, SellerStripItem } from './types'
@@ -106,6 +107,58 @@ export function verified(options: { limit?: number } = {}): Promise<ApiResponse<
       )
       .slice(0, limit)
     return ok(list)
+  })
+}
+
+const directorySchema = z.object({
+  q: z.string().trim().max(80).optional(),
+  /** dealer, parts_shop, wholesaler, or individual */
+  type: z.enum(['dealer', 'parts_shop', 'wholesaler', 'individual']).optional(),
+  /** district slug, e.g. "gasabo" */
+  district: z.string().trim().max(60).optional(),
+  verified: z.boolean().optional(),
+  sort: z.enum(['listings', 'name', 'newest', 'rating']).optional(),
+  page: z.number().int().min(1).optional(),
+  pageSize: z.number().int().min(1).max(60).optional(),
+})
+export type SellerDirectoryQuery = z.input<typeof directorySchema>
+
+/**
+ * GET /api/v1/sellers — the public seller directory: active businesses and individual sellers with
+ * at least one public listing, filterable by text, seller type, district and verification, sorted by
+ * active listings (default), name, newest or rating. 24 per page.
+ */
+export function directory(query: SellerDirectoryQuery = {}): Promise<Paginated<SellerStripItem>> {
+  return call('sellers.directory', async () => {
+    const input = parseInput(directorySchema, query)
+    const db = await getDb()
+    const index = dbIndex(db)
+    const businesses = db.businesses
+      .filter((b) => b.status === 'active')
+      .map((b) => ({ ...businessSummary(b, db), ...activeCounts(db, { kind: 'business', id: b.id }) }))
+    const individuals = db.users
+      .filter((u) => u.status === 'active' && isIndividualSeller(u, db))
+      .map((u) => ({ ...individualSummary(u, db), ...activeCounts(db, { kind: 'individual', id: u.id }) }))
+      .filter((s) => s.activeCars + s.activeParts > 0)
+    const text = input.q?.toLowerCase()
+    const list = [...businesses, ...individuals].filter((s) => {
+      if (input.type === 'individual' && s.kind !== 'individual') return false
+      if (input.type && input.type !== 'individual' && s.businessType !== input.type) return false
+      if (input.verified && !s.verified) return false
+      if (input.district && index.locationById.get(s.locationId)?.districtSlug !== input.district)
+        return false
+      if (text && !`${s.name} ${s.district ?? ''}`.toLowerCase().includes(text)) return false
+      return true
+    })
+    const sort = input.sort ?? 'listings'
+    list.sort((a, b) => {
+      if (sort === 'name') return a.name.localeCompare(b.name, 'en')
+      if (sort === 'newest') return b.joinedAt.localeCompare(a.joinedAt) || a.name.localeCompare(b.name, 'en')
+      if (sort === 'rating')
+        return (b.rating?.avg ?? 0) - (a.rating?.avg ?? 0) || a.name.localeCompare(b.name, 'en')
+      return b.activeCars + b.activeParts - (a.activeCars + a.activeParts) || a.name.localeCompare(b.name, 'en')
+    })
+    return paged(paginate(list, input.page ?? 1, input.pageSize ?? 24))
   })
 }
 

@@ -20,6 +20,7 @@ export const coreRw: Translation<CoreDict> = {
     verifiedSeller: 'Ugurisha wemejwe',
     search: 'Shakisha',
   },
+  market: {"title":"Isoko","browse":"Reba byose","search":"Shaka imodoka, ibikoresho cyangwa nimero OEM","verified":"Abagurisha bemejwe","matches":"Amatangazo {count}","empty":"Nta matangazo ahuye n’ibyo ushaka.","clear":"Kuraho amahitamo","more":"Andi mahitamo","order":"Tondeka amatangazo","newest":"Ibiheruka mbere","price_asc":"Ibihendutse mbere","price_desc":"Ibihenze mbere","buyer":"Ibikorwa by’umuguzi","shortlist":"Amatangazo wabitse","welcome":"Murakaza neza, {name}","resume":"Komeza kureba","account":"Igenamiterere rya konti","explore":"Sura isoko","manage":"Gucunga amatangazo","activity":"Ibikorwa by’ubuguzi","staff":"Igenzura","team":"Abakozi n’uburenganzira","workspace":"Ibikorwa","business":"Ubucuruzi","platform":"Urubuga","attention":"Ibikurikira","pending":"Bitegereje icyemezo","overview":"Incamake","stock":"Ibigiye gushira","reported":"Amatangazo yarezwe","review":"Reba ibitegereje igenzura","details":"Reba ibisobanuro","allTeams":"Abagize itsinda","suspended":"Bahagaritswe","open":"Fungura","personal":"Konti yawe","notify":"Imenyesha rirakora","cars":"Amatangazo y’imodoka","parts":"Ibikoresho bihari","vehicles":"Imodoka","spares":"Ibikoresho","view":"Reba amatangazo","profile":"Umwirondoro rusange","recent":"Ibyo uherutse kureba","tasks":"Imirimo","drafts":"Inyandiko z’amatangazo","pendingListings":"Amatangazo yo kugenzura","summary":"Incamake","alert":"Ibisaba kwitabwaho","settings":"Igenamiterere","saved":"Ibyabitswe","selling":"Kugurisha","searchPages":"Shaka ipaji","noResults":"Nta paji ibonetse","profileTab":"Umwirondoro","instance":"Konti ya demo"},
   nav: {
     home: 'Ahabanza',
     cars: 'Imodoka',
@@ -253,7 +254,34 @@ export const coreRw: Translation<CoreDict> = {
       dealer: "Umucuruzi w'imodoka", // TODO(native-review)
       parts_shop: "Iduka ry'ibikoresho", // TODO(native-review)
       moderator: 'Umugenzuzi', // TODO(native-review)
-      admin: 'Umuyobozi', // TODO(native-review)
+      admin: 'Umuyobozi',
+      owner: 'Nyir’urubuga', // TODO(native-review)
+    },
+    adminCapability: {
+      listings_moderate: 'Gusuzuma amatangazo', // TODO(native-review)
+      reports_resolve: 'Gukemura raporo', // TODO(native-review)
+      verification_decide: 'Gufata icyemezo ku igenzura', // TODO(native-review)
+      verification_documents: "Gufungura inyandiko z'igenzura", // TODO(native-review)
+      users_manage: 'Guhagarika no gusubizaho abakoresha', // TODO(native-review)
+      businesses_manage: 'Guhagarika no gusubizaho ubucuruzi', // TODO(native-review)
+      catalogue_edit: "Guhindura kataloge y'imodoka n'ibikoresho", // TODO(native-review)
+      promotions_manage: 'Kwemeza kwamamaza', // TODO(native-review)
+      localization_edit: 'Guhindura ubusobanuro', // TODO(native-review)
+      settings_edit: "Guhindura igenamiterere ry'urubuga", // TODO(native-review)
+      audit_view: "Gusoma igitabo cy'ibikorwa", // TODO(native-review)
+    },
+    adminCapabilityHint: {
+      listings_moderate: 'Kwemeza, gusubiza cyangwa kwanga amatangazo no kugenzura ibyapa.', // TODO(native-review)
+      reports_resolve: 'Gukuraho raporo, gukura itangazo ku isoko no kuburira ugurisha.', // TODO(native-review)
+      verification_decide: "Kwemeza cyangwa kwanga igenzura ry'umwirondoro n'ubucuruzi.", // TODO(native-review)
+      verification_documents: 'Gufungura inyandiko zibitswe mu ibanga ukoresheje umurongo umara igihe gito.', // TODO(native-review)
+      users_manage: "Guhagarika cyangwa gusubizaho konti z'abaguzi n'abagurisha.", // TODO(native-review)
+      businesses_manage: "Guhagarika cyangwa gusubizaho abacuruzi, amaduka n'abarangura.", // TODO(native-review)
+      catalogue_edit: "Kongeramo no guhindura ubwoko bw'imodoka, moderi n'ibikoresho.", // TODO(native-review)
+      promotions_manage: 'Kwemeza cyangwa kwanga ubusabe bwo kwamamazwa.', // TODO(native-review)
+      localization_edit: "Guhindura amagambo y'urubuga mu Cyongereza no mu Kinyarwanda.", // TODO(native-review)
+      settings_edit: "Guhindura uburyo bw'igenzura, igihe itangazo rimara n'igipimo cy'ububiko.", // TODO(native-review)
+      audit_view: 'Kureba uwahinduye iki, ryari n’impamvu.', // TODO(native-review)
     },
     businessType: {
       dealer: "Umucuruzi w'imodoka", // TODO(native-review)
@@ -447,8 +475,7 @@ export const coreRw: Translation<CoreDict> = {
     whatsappMessage: 'Muraho, nshishikajwe na {title} ({ref}) kuri AUTOCROSS. Iracyahari?', // TODO(native-review)
     demoCall: 'Igerageza: hamagara {number}', // TODO(native-review)
     demoWhatsapp: 'Igerageza: WhatsApp {number}', // TODO(native-review)
-    demoNote:
-      "Mu igerageza amahuza ntafunguka, bityo nimero z'igerageza ntizihamagarwa.", // TODO(native-review)
+    demoNote: "Mu igerageza amahuza ntafunguka, bityo nimero z'igerageza ntizihamagarwa.", // TODO(native-review)
     channelHidden: 'Uyu mucuruzi ntakira amaterefone', // TODO(native-review)
     noPublicChannels: 'Uyu mucuruzi nta nimero yatangaje.', // TODO(native-review)
     recorded: 'Ugurisha azabona ko wamuvugishije.', // TODO(native-review)
@@ -467,7 +494,7 @@ export const coreRw: Translation<CoreDict> = {
   },
   validation: {
     required: 'Birakenewe', // TODO(native-review)
-    phone: "Andika nimero ya telefoni yo mu Rwanda, urugero 078 123 4567", // TODO(native-review)
+    phone: 'Andika nimero ya telefoni yo mu Rwanda, urugero 078 123 4567', // TODO(native-review)
     email: 'Andika imeri nyayo', // TODO(native-review)
     otp: "Andika kode y'imibare 6", // TODO(native-review)
     otpWrong: 'Iyo kode si yo. Mu igerageza koresha {code}.', // TODO(native-review)
@@ -478,7 +505,10 @@ export const coreRw: Translation<CoreDict> = {
     yearRange: 'Andika umwaka uri hagati ya {min} na {max}', // TODO(native-review)
     fileType: 'Koresha JPG, PNG, WebP cyangwa AVIF', // TODO(native-review)
     fileSize: 'Buri foto igomba kuba MB 8 cyangwa munsi', // TODO(native-review)
-    photoCountMin: { one: 'Shyiraho nibura ifoto {count}', other: 'Shyiraho nibura amafoto {count}' }, // TODO(native-review)
+    photoCountMin: {
+      one: 'Shyiraho nibura ifoto {count}',
+      other: 'Shyiraho nibura amafoto {count}',
+    }, // TODO(native-review)
     photoCountMax: { one: 'Nturenze ifoto {count}', other: 'Nturenze amafoto {count}' }, // TODO(native-review)
   },
   notifications: {
@@ -544,7 +574,7 @@ export const coreRw: Translation<CoreDict> = {
     safety: 'Umutekano', // TODO(native-review)
     terms: 'Amategeko', // TODO(native-review)
     privacy: "Ibanga ry'amakuru", // TODO(native-review)
-    credits: "Abafotoye amafoto", // TODO(native-review)
+    credits: 'Abafotoye amafoto', // TODO(native-review)
     rights: '© {year} {brand}',
     madeIn: "Byakorewe abaguzi n'abagurisha bo mu Rwanda", // TODO(native-review)
   },

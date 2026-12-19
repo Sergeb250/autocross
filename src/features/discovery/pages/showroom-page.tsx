@@ -226,7 +226,7 @@ export default function ShowroomPage() {
           <div
             role="tablist"
             aria-label={t('filters.body')}
-            className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pt-2 md:mx-0 md:px-0 md:pt-8"
+            className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pt-2 md:mx-0 md:px-0 md:pt-8"
           >
             {(['all', ...bodies] as const).map((value) => {
               const active = body === value
@@ -323,7 +323,7 @@ export default function ShowroomPage() {
           {/* thumbnail strip */}
           <ul
             aria-label={t('discovery.showroom.thumbnails')}
-            className="no-scrollbar -mx-5 mt-6 flex gap-3 overflow-x-auto px-5 py-1 md:mx-0 md:px-0 lg:mt-10 lg:justify-center"
+            className="no-scrollbar -mx-4 mt-6 flex gap-3 overflow-x-auto px-4 py-1 md:mx-0 md:px-0 lg:mt-10 lg:justify-center"
           >
             {cars.map((car, i) => {
               const active = car.id === current.id

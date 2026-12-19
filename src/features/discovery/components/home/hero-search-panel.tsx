@@ -1,7 +1,8 @@
-import { ChevronRightIcon, SearchIcon } from 'lucide-react'
-import { useId, useState, type FormEvent } from 'react'
+import { ArrowRightIcon } from 'lucide-react'
+import * as React from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -20,15 +21,21 @@ const ANY = '__any'
 const PRICE_STEPS = [10_000_000, 20_000_000, 30_000_000, 50_000_000, 80_000_000] as const
 
 /**
- * Desktop split-hero search (BRIEF §9): make, model, body type and a price ceiling with a live
- * "Show 58 cars" count from the same query the results page will run.
+ * The cars quick filters behind the Home filter button: make, model, body type and a price
+ * ceiling, with a live "Show 58 cars" count from the same query the results page will run.
  */
-export function HeroSearchPanel({ className }: { className?: string }) {
+export function HeroSearchPanel({
+  className,
+  initialQuery,
+}: {
+  className?: string
+  initialQuery?: string
+}) {
   const t = useT()
   const format = useFormat()
   const navigate = useNavigate()
-  const qId = useId()
-  const [state, setState] = useState<CarUrlState>({})
+  const id = React.useId()
+  const [state, setState] = React.useState<CarUrlState>({ q: initialQuery })
   const query = carQueryOf(state)
   const facets = useCarFacets(query)
   const count = useCarCount(query)
@@ -37,47 +44,35 @@ export function HeroSearchPanel({ className }: { className?: string }) {
   const makes = facets.data?.make ?? []
   const models = (facets.data?.model ?? []).filter((m) => !state.make || m.makeSlug === state.make)
   const bodies = facets.data?.body ?? []
-
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    navigate(`/cars${carSearchString(state)}`)
-  }
-
   const total = count.data
-  const field = 'flex min-w-0 flex-col gap-1.5'
-  const label = 'text-small font-semibold text-ink-2'
+
+  const field = (key: string, label: string, control: React.ReactNode) => (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <Label htmlFor={`${id}-${key}`} className="text-sm font-medium text-ink-2">
+        {label}
+      </Label>
+      {control}
+    </div>
+  )
 
   return (
     <form
-      onSubmit={onSubmit}
-      role="search"
+      onSubmit={(event) => {
+        event.preventDefault()
+        navigate(`/cars${carSearchString(state)}`)
+      }}
       aria-label={t('discovery.home.panel.label')}
-      className={cn('rounded-sheet border border-line bg-surface p-5 shadow-card', className)}
+      className={cn('flex flex-col gap-5', className)}
     >
-      <div className="flex h-12 items-center gap-3 rounded-tile border border-line bg-surface-2 px-4 transition-colors focus-within:border-gold">
-        <SearchIcon aria-hidden className="size-4.5 shrink-0 text-muted" strokeWidth={1.75} />
-        <label htmlFor={qId} className="sr-only">
-          {t('discovery.home.searchLabel')}
-        </label>
-        <input
-          id={qId}
-          type="search"
-          value={state.q ?? ''}
-          onChange={(e) => patch({ q: e.target.value || undefined })}
-          placeholder={t('discovery.home.searchCars')}
-          autoComplete="off"
-          className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-muted"
-        />
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <div className={field}>
-          <span className={label}>{t('filters.make')}</span>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {field(
+          'make',
+          t('filters.make'),
           <Select
             value={state.make ?? ANY}
             onValueChange={(v) => patch({ make: v === ANY ? undefined : v, model: undefined })}
           >
-            <SelectTrigger aria-label={t('filters.make')}>
+            <SelectTrigger id={`${id}-make`} className="h-11">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -88,16 +83,17 @@ export function HeroSearchPanel({ className }: { className?: string }) {
                 </SelectItem>
               ))}
             </SelectContent>
-          </Select>
-        </div>
-        <div className={field}>
-          <span className={label}>{t('filters.model')}</span>
+          </Select>,
+        )}
+        {field(
+          'model',
+          t('filters.model'),
           <Select
             value={state.model ?? ANY}
             onValueChange={(v) => patch({ model: v === ANY ? undefined : v })}
             disabled={!state.make}
           >
-            <SelectTrigger aria-label={t('filters.model')}>
+            <SelectTrigger id={`${id}-model`} className="h-11">
               <SelectValue placeholder={t('filters.chooseMakeFirst')} />
             </SelectTrigger>
             <SelectContent>
@@ -110,15 +106,16 @@ export function HeroSearchPanel({ className }: { className?: string }) {
                 </SelectItem>
               ))}
             </SelectContent>
-          </Select>
-        </div>
-        <div className={field}>
-          <span className={label}>{t('filters.body')}</span>
+          </Select>,
+        )}
+        {field(
+          'body',
+          t('filters.body'),
           <Select
             value={state.body?.[0] ?? ANY}
             onValueChange={(v) => patch({ body: v === ANY ? undefined : [v as BodyType] })}
           >
-            <SelectTrigger aria-label={t('filters.body')}>
+            <SelectTrigger id={`${id}-body`} className="h-11">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -132,15 +129,16 @@ export function HeroSearchPanel({ className }: { className?: string }) {
                 </SelectItem>
               ))}
             </SelectContent>
-          </Select>
-        </div>
-        <div className={field}>
-          <span className={label}>{t('discovery.home.panel.maxPrice')}</span>
+          </Select>,
+        )}
+        {field(
+          'price',
+          t('discovery.home.panel.maxPrice'),
           <Select
             value={state.priceMax ? String(state.priceMax) : ANY}
             onValueChange={(v) => patch({ priceMax: v === ANY ? undefined : Number(v) })}
           >
-            <SelectTrigger aria-label={t('discovery.home.panel.maxPrice')}>
+            <SelectTrigger id={`${id}-price`} className="h-11">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -153,15 +151,15 @@ export function HeroSearchPanel({ className }: { className?: string }) {
                 </SelectItem>
               ))}
             </SelectContent>
-          </Select>
-        </div>
+          </Select>,
+        )}
       </div>
 
-      <Button type="submit" size="lg" className="mt-5 w-full" disabled={total === 0}>
-        <span className="tabular-nums" aria-live="polite">
+      <Button type="submit" size="xl" className="w-full" disabled={total === 0}>
+        <span className="truncate tabular-nums" aria-live="polite">
           {total === undefined ? t('filters.showResults') : t('filters.showCars', { count: total })}
         </span>
-        <ChevronRightIcon aria-hidden strokeWidth={1.75} />
+        <ArrowRightIcon aria-hidden="true" strokeWidth={2} />
       </Button>
     </form>
   )

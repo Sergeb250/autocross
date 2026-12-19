@@ -151,6 +151,7 @@ export const AUDIT_ACTIONS = [
   'verification.rejected',
   'verification.document_opened',
   'user.suspended',
+  'user.role_changed',
   'user.reinstated',
   'business.suspended',
   'business.reinstated',
@@ -163,6 +164,12 @@ export const AUDIT_ACTIONS = [
   'review.published',
   'review.hidden',
   'role.viewed_as',
+  // owner: staff access, permissions and sensitive settings
+  'staff.invited',
+  'staff.permissions_changed',
+  'settings.sensitive_updated',
+  // staff opened a listing's VIN and plate number
+  'listing.private_viewed',
 ] as const
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
 
@@ -223,10 +230,25 @@ export interface AdminSettings {
   moderationMode: ModerationMode
   listingExpiryDays: number
   staleStockDays: number
-  /** demo exchange rate used only to compare and filter RWF and USD prices */
+  /** demo exchange rate used only to compare and filter RWF and USD prices (owner only) */
   fxRwfPerUsd: number
   termsVersion: string
+  /** lifetime of a signed link to a private verification document, in minutes (owner only) */
+  documentLinkMinutes: number
+  /** days between an account deletion request and the deletion (owner only) */
+  deletionGraceDays: number
+  /** staff must confirm a one-time code before sensitive actions (owner only) */
+  staffTwoStepRequired: boolean
 }
+
+/** Settings only the platform owner may change (the rest are admin settings). */
+export const SENSITIVE_SETTINGS = [
+  'fxRwfPerUsd',
+  'documentLinkMinutes',
+  'deletionGraceDays',
+  'staffTwoStepRequired',
+] as const satisfies readonly (keyof AdminSettings)[]
+export type SensitiveSetting = (typeof SENSITIVE_SETTINGS)[number]
 
 export type ImageLicense = 'Public domain' | 'CC0' | 'CC BY' | 'CC BY-SA'
 

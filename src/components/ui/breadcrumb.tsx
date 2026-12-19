@@ -19,7 +19,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<'ol'>) {
     <ol
       data-slot="breadcrumb-list"
       className={cn(
-        'flex flex-wrap items-center gap-1 text-small font-medium break-words text-muted',
+        'flex flex-wrap items-center gap-1.5 text-sm font-semibold break-words text-ink-3',
         className,
       )}
       {...props}
@@ -50,9 +50,9 @@ function BreadcrumbLink({
     <Comp
       data-slot="breadcrumb-link"
       className={cn(
-        'relative rounded-xs text-muted underline-offset-4 transition-colors duration-150 ease-out',
+        'relative rounded-xs text-ink-3 underline-offset-4 transition-colors duration-100 ease-linear',
         'after:absolute after:-inset-x-1 after:-inset-y-3.25',
-        'hover:text-gold-ink hover:underline active:text-gold-ink',
+        'hover:text-ink-2',
         className,
       )}
       {...props}
@@ -77,7 +77,7 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
       data-slot="breadcrumb-separator"
       role="presentation"
       aria-hidden="true"
-      className={cn('flex text-muted [&>svg]:size-4', className)}
+      className={cn('flex text-gray-300 [&>svg]:size-4', className)}
       {...props}
     >
       {children ?? <ChevronRightIcon strokeWidth={1.75} />}

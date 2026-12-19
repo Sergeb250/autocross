@@ -27,7 +27,7 @@ function SelectTrigger({
   children,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
-  /** md: 48px form field (default); sm: 40px for toolbars such as sort */
+  /** md: 40px form field (default); sm: 36px for toolbars such as sort */
   size?: 'sm' | 'md'
 }) {
   return (
@@ -37,11 +37,11 @@ function SelectTrigger({
       className={cn(
         fieldClassName,
         'group/select-trigger flex items-center justify-between gap-2 text-left whitespace-nowrap',
-        'data-[size=md]:h-12 data-[size=md]:px-4',
-        'data-[size=sm]:h-10 data-[size=sm]:rounded-btn data-[size=sm]:px-3',
-        'data-[placeholder]:text-muted data-[state=open]:border-line',
+        'data-[size=md]:h-10 data-[size=md]:px-3',
+        'data-[size=sm]:h-9 data-[size=sm]:px-3 data-[size=sm]:text-sm',
+        'data-[placeholder]:text-muted data-[state=open]:border-focus-ring data-[state=open]:ring-1 data-[state=open]:ring-focus-ring',
         '*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2',
-        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
         className,
       )}
       {...props}
@@ -51,7 +51,7 @@ function SelectTrigger({
         <ChevronDownIcon
           strokeWidth={1.75}
           aria-hidden="true"
-          className="text-muted transition-transform duration-200 ease-out group-data-[state=open]/select-trigger:rotate-180"
+          className="text-gray-400 transition-transform duration-150 ease-out group-data-[state=open]/select-trigger:rotate-180"
         />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
@@ -72,7 +72,7 @@ function SelectContent({
         data-slot="select-content"
         className={cn(
           'relative z-50 max-h-(--radix-select-content-available-height) min-w-40 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto',
-          'rounded-tile border border-line bg-surface text-ink shadow-float',
+          'rounded-lg bg-surface py-1 text-ink shadow-lg ring-1 ring-black/8',
           'duration-200 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
           'data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
@@ -86,7 +86,7 @@ function SelectContent({
         <SelectScrollUpButton />
         <SelectPrimitive.Viewport
           className={cn(
-            'p-1',
+            'px-1.5',
             position === 'popper' &&
               'h-(--radix-select-trigger-height) w-full min-w-(--radix-select-trigger-width) scroll-my-1',
           )}
@@ -103,7 +103,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn('px-3 pt-3 pb-1.5 text-badge tracking-badge text-muted uppercase', className)}
+      className={cn('px-2.5 pt-2 pb-1 text-xs font-semibold text-muted', className)}
       {...props}
     />
   )
@@ -118,12 +118,12 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        'relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-btn py-2.5 pr-10 pl-3 text-body text-ink select-none focus-ring-inset',
-        'transition-colors duration-150 ease-out',
-        'data-[highlighted]:bg-gold-soft active:bg-gold-press',
-        'data-[state=checked]:font-bold data-[state=checked]:text-gold-ink',
+        'relative my-px flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-md py-2 pr-9 pl-2.5 text-md font-medium text-ink select-none focus-ring-inset',
+        'transition-colors duration-100 ease-linear',
+        'data-[highlighted]:bg-surface-2 active:bg-surface-3',
+        'data-[state=checked]:bg-surface-2',
         'data-[disabled]:pointer-events-none data-[disabled]:text-muted data-[disabled]:opacity-60',
-        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5 [&_svg:not([class*='text-'])]:text-muted",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 [&_svg:not([class*='text-'])]:text-gray-400",
         '*:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2',
         className,
       )}
@@ -131,10 +131,10 @@ function SelectItem({
     >
       <span
         data-slot="select-item-indicator"
-        className="absolute right-3 flex size-4.5 items-center justify-center"
+        className="absolute right-2.5 flex size-5 items-center justify-center"
       >
         <SelectPrimitive.ItemIndicator>
-          <CheckIcon strokeWidth={1.75} aria-hidden="true" className="text-gold-ink" />
+          <CheckIcon strokeWidth={2} aria-hidden="true" className="text-gold-600" />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

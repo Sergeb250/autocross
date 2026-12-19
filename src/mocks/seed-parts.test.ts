@@ -3,6 +3,7 @@ import { DEMO_ACCOUNTS, DEMO_NOW_MS } from '@/config/demo'
 import { type PartListing, type SeedDb } from '@/types'
 import { IMAGE_MANIFEST } from './image-manifest'
 import { createSeed } from './index'
+import { partPhotoAssets, partSubcategorySlug } from './media'
 import { DAY, count, indexBy } from './seed-test-utils'
 
 let seed: SeedDb
@@ -259,11 +260,14 @@ describe('parts', () => {
     expect(ericParts.every((p) => !p.businessId && p.condition === 'used')).toBe(true)
   })
 
-  it('attaches 1 to 3 category photos with a rotating first photo', () => {
+  it('attaches 1 to 3 photos of the part type only, with a rotating first photo', () => {
     const firsts = new Set<string>()
     for (const [index, part] of seed.parts.entries()) {
-      const key = `part-${part.categoryId.replace(/^cat-/, '')}`
-      const assets = IMAGE_MANIFEST[key] ?? []
+      const key = `part-${partSubcategorySlug(part)}`
+      const assets = partPhotoAssets(part, IMAGE_MANIFEST)
+      // a photo is used only when it shows the listing's own subcategory
+      const allowed = new Set(assets.map((a) => a.url))
+      expect(part.media.every((m) => allowed.has(m.url))).toBe(true)
       expect(part.media.length).toBeGreaterThanOrEqual(Math.min(1, assets.length))
       expect(part.media.length).toBeLessThanOrEqual(3)
       expect(new Set(part.media.map((m) => m.url)).size).toBe(part.media.length)

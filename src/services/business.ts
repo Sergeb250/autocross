@@ -85,6 +85,8 @@ export function getBusiness(id: ID): Promise<ApiResponse<BusinessView>> {
 }
 
 export interface BusinessPatch {
+  phone?: string
+  whatsapp?: string
   description?: { en?: string; rw?: string }
   address?: string
   locationId?: ID
@@ -107,6 +109,8 @@ export function updateBusiness(id: ID, patch: BusinessPatch): Promise<ApiRespons
     const business = businessOr404(db, businessId)
     requireManager(actor, businessId)
     const next: Business = { ...business }
+    if (value.phone) next.phone = value.phone
+    if (value.whatsapp) next.whatsapp = value.whatsapp
     if (value.description !== undefined) {
       next.description = {
         ...(value.description.en ? { en: value.description.en } : {}),

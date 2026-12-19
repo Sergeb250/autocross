@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10.8" height="3.6" viewBox="0 0 10.8 3.6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Reflection" d="M10.8 2.74661C10.8 4.26352 8.38234 3.29593 5.4 3.29593C2.41766 3.29593 0 4.26352 0 2.74661C0 1.2297 2.41766 0 5.4 0C8.38234 0 10.8 1.2297 10.8 2.74661Z" fill="url(#paint0_linear_0_114)" fill-opacity="0.4"/>
+<defs>
+<linearGradient id="paint0_linear_0_114" x1="5.4" y1="0" x2="5.4" y2="3.6" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0.1"/>
+</linearGradient>
+</defs>
+</svg>

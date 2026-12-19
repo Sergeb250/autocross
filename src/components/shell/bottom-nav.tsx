@@ -64,7 +64,7 @@ function BottomNav({ className }: { className?: string }) {
       data-slot="bottom-nav"
       className={cn(
         'fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 md:hidden',
-        'rounded-sheet border border-line/70 bg-surface/80 shadow-float backdrop-blur-xl',
+        'rounded-2xl border border-line/80 bg-surface/85 shadow-lg backdrop-blur-xl',
         className,
       )}
     >
@@ -87,24 +87,28 @@ function BottomNav({ className }: { className?: string }) {
                 }
                 className={cn(
                   'group/item flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-tile px-1',
-                  'text-badge font-medium tracking-normal normal-case',
-                  'transition-colors duration-200 ease-out active:bg-gold-soft/70',
-                  current ? 'font-bold text-gold-ink' : 'text-ink-2 hover:text-ink',
+                  'text-[11px] leading-4 font-medium xs:text-xs',
+                  'transition-colors duration-100 ease-linear active:bg-surface-2',
+                  current ? 'font-semibold text-ink' : 'text-ink-3 hover:text-ink',
                 )}
               >
                 <span className="flex h-10 items-center justify-center">
                   {item.sell ? (
                     <span
                       className={cn(
-                        'flex size-10 items-center justify-center rounded-full border border-gold bg-surface text-gold-ink shadow-card',
-                        'transition-colors duration-200 ease-out group-hover/item:bg-gold-soft group-active/item:bg-gold-press',
-                        current && 'bg-gold-soft',
+                        'flex size-10 items-center justify-center rounded-full bg-solid text-white shadow-xs-skeuomorphic',
+                        'transition-colors duration-100 ease-linear group-hover/item:bg-solid-hover',
+                        current && 'ring-2 ring-gold-400 ring-offset-2 ring-offset-surface',
                       )}
                     >
-                      <Icon aria-hidden="true" strokeWidth={1.75} className="size-5" />
+                      <Icon aria-hidden="true" strokeWidth={2} className="size-5" />
                     </span>
                   ) : (
-                    <Icon aria-hidden="true" strokeWidth={current ? 2 : 1.75} className="size-5" />
+                    <Icon
+                      aria-hidden="true"
+                      strokeWidth={2}
+                      className={cn('size-5', current ? 'text-gold-600' : 'text-gray-400')}
+                    />
                   )}
                 </span>
                 <span className="max-w-full truncate">

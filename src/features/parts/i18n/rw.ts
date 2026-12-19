@@ -3,11 +3,31 @@ import type { partsEn } from './en'
 
 /** Kinyarwanda copy. Mark every string that is not one of the brief's exact terms with TODO(native-review). */
 export const partsRw: Translation<typeof partsEn> = {
+  directory: {
+    title: 'Abacuruzi',
+    intro: 'Shaka abacuruza imodoka n’ibikoresho byazo n’abantu ku giti cyabo mu Rwanda.',
+    search: 'Shaka izina cyangwa akarere',
+    type: 'Ubwoko bw’umucuruzi',
+    allTypes: 'Abacuruzi bose',
+    districts: 'Uturere twose',
+    verified: 'Abagenzuwe gusa',
+    listings: 'Amatangazo menshi',
+    name: 'Izina',
+    rating: 'Amanota menshi',
+    newest: 'Abashya',
+    empty: 'Nta mucuruzi uhuye n’ibyo washakishije',
+    tryAgain: 'Gerageza irindi zina cyangwa ukureho ibyo wahisemo.',
+  },
   meta: {
     parts: "Ibikoresho by'imodoka",
     partDetail: "Ibisobanuro by'igikoresho", // TODO(native-review)
     seller: 'Ugurisha', // TODO(native-review)
     notFound: 'Ntibyabonetse', // TODO(native-review)
+  },
+  photo: {
+    representative: "Ifoto y'icyitegererezo", // TODO(native-review)
+    representativeHint:
+      "Ifoto y'ubu bwoko bw'igikoresho, si iy'igikoresho kigurishwa. Saba ugurisha amafoto y'igikoresho nyirizina.", // TODO(native-review)
   },
   list: {
     title: "Ibikoresho by'imodoka",

@@ -10,6 +10,7 @@ import { FormBlock } from './dev-ui/form-block'
 import { NavigationBlock } from './dev-ui/navigation-block'
 import { OverlaysBlock } from './dev-ui/overlays-block'
 import { BrandBlock, ShellBlock } from './dev-ui/shell-block'
+import { UntitledReference } from './dev-ui/untitled-reference'
 import { TokensBlock } from './dev-ui/tokens-block'
 import { ActionsBlock } from './dev-ui/actions-block'
 import { CardsBlock } from './dev-ui/cards-block'
@@ -48,13 +49,13 @@ const SECTIONS: Section[] = [
   {
     id: 'foundations',
     title: 'Foundations',
-    description:
-      'White and gold only (D-001): colour, radius, shadow and type tokens from src/index.css. Tailwind’s default scales are cleared, so nothing else compiles.',
-    blocks: [TokensBlock],
+    description: 'Untitled UI PRO v8.0 variables and components with AUTOCROSS brand tokens.',
+    blocks: [TokensBlock, UntitledReference],
     links: [
       { id: 'colour', label: 'Colour' },
       { id: 'shape', label: 'Shape' },
       { id: 'type', label: 'Type' },
+      { id: 'figma-reference', label: 'Figma library' },
     ],
   },
   {
@@ -127,13 +128,16 @@ export default function DevUiPage() {
           <p className="text-badge tracking-badge text-gold-ink uppercase">Development only</p>
           <h1 className="text-display-responsive text-ink">Design system</h1>
           <p className="max-w-3xl text-body text-ink-2 md:text-h3 md:font-medium">
-            Every token and shared component of AUTOCROSS in every state. Press Tab to walk the
-            focus ring through the page.
+            Press Tab to check keyboard focus, or open the{' '}
+            <a href="/dev/untitled-ui" className="text-gold-ink underline">
+              Untitled UI variable and component reference
+            </a>
+            .
           </p>
         </div>
         <nav
           aria-label="Sections"
-          className="-mx-5 no-scrollbar overflow-x-auto px-5 md:mx-0 md:px-0"
+          className="-mx-4 no-scrollbar overflow-x-auto px-4 md:mx-0 md:px-0"
         >
           <ul className="flex w-max gap-2 md:w-auto md:flex-wrap">
             {SECTIONS.flatMap((section) => section.links).map((link) => (

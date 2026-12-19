@@ -1,10 +1,11 @@
+import { Badge } from '@/components/ui/badge'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 interface FeaturedBadgeProps {
   /**
-   * pill: white pill with a gold dot ("● Featured · 2019"), on photos and featured cards
-   * tab: the gold ribbon tab in the top-left corner of a featured grid card (ref 05 "TOP")
+   * pill: Untitled brand badge with a gold dot ("● Featured · 2019"), for featured cards
+   * tab: the same badge raised over a photo (xs shadow), for the corner of featured listing cards
    */
   variant?: 'pill' | 'tab'
   /** adds " · 2019" to the pill */
@@ -12,35 +13,20 @@ interface FeaturedBadgeProps {
   className?: string
 }
 
-/** FeaturedBadge: marks listings with an active featured placement. */
+/** FeaturedBadge: marks listings with an active featured placement (champagne gold accent). */
 function FeaturedBadge({ variant = 'pill', year, className }: FeaturedBadgeProps) {
   const t = useT()
-  if (variant === 'tab') {
-    return (
-      <span
-        data-slot="featured-badge"
-        data-variant="tab"
-        className={cn(
-          'inline-flex h-6 items-center rounded-br-btn bg-gold px-3 text-badge tracking-badge text-ink uppercase',
-          className,
-        )}
-      >
-        {t('common.featured')}
-      </span>
-    )
-  }
   return (
-    <span
+    <Badge
       data-slot="featured-badge"
-      data-variant="pill"
-      className={cn(
-        'inline-flex h-7 items-center gap-2 rounded-full bg-surface px-3 text-small font-semibold whitespace-nowrap text-ink shadow-card',
-        className,
-      )}
+      data-variant={variant}
+      variant="brand"
+      size={variant === 'tab' ? 'sm' : 'md'}
+      dot
+      className={cn(variant === 'tab' && 'bg-gold-50 shadow-xs', className)}
     >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-gold" />
-      {year ? t('listing.card.featuredYear', { year }) : t('common.featured')}
-    </span>
+      {year && variant === 'pill' ? t('listing.card.featuredYear', { year }) : t('common.featured')}
+    </Badge>
   )
 }
 

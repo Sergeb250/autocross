@@ -384,6 +384,9 @@ describe('activity', () => {
       staleStockDays: 7,
       fxRwfPerUsd: 1450,
       termsVersion: TERMS_VERSION,
+      documentLinkMinutes: 5,
+      deletionGraceDays: 30,
+      staffTwoStepRequired: true,
     })
     const credited = new Set(seed.imageCredits.map((c) => c.id))
     if (Object.keys(IMAGE_MANIFEST).length > 0) {

@@ -16,7 +16,8 @@ import {
 } from '@/components/ui/dialog'
 import { StableText } from '@/components/ui/stable-label'
 import { BRAND } from '@/config/brand'
-import { useT } from '@/lib/i18n'
+import { useFavoriteIds, useSuggestions } from '@/services/queries'
+import { useT, useLocale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { AccountMenu, type ShellUser } from './account-menu'
 import { DistrictSelector } from './district-selector'
@@ -40,10 +41,11 @@ export interface TopNavProps {
 }
 
 const LINKS = [
+  { to: '/marketplace', key: 'market.title', className: 'hidden lg:inline-flex' },
   { to: '/cars', key: 'nav.cars', className: '' },
   { to: '/parts', key: 'nav.parts', className: '' },
   // tablet (768–1023) has no room for the third link; Showroom is also reachable from Home
-  { to: '/showroom', key: 'nav.showroom', className: 'hidden lg:inline-flex' },
+  { to: '/showroom', key: 'nav.showroom', className: 'hidden 2xl:inline-flex' },
 ] as const
 
 /**
@@ -55,13 +57,24 @@ const LINKS = [
  */
 function TopNav({
   renderSearchSuggestions,
-  favoritesCount,
+  favoritesCount: given,
   unreadNotifications,
   notificationsContent,
   user,
   accountMenuItems,
 }: TopNavProps) {
   const t = useT()
+  const favorites = useFavoriteIds()
+  const favoritesCount = given ?? favorites.data?.length
+  const suggest: RenderSearchSuggestions = (ctx) => (
+    <Suggestions
+      {...ctx}
+      close={() => {
+        ctx.close()
+        setSearchOpen(false)
+      }}
+    />
+  )
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
@@ -75,21 +88,24 @@ function TopNav({
       data-slot="top-nav"
       className="sticky top-0 z-40 hidden h-18 border-b border-line bg-surface md:block"
     >
-      <div className="container-app flex h-full items-center gap-4 lg:gap-6">
+      <div className="container-app flex h-full items-center gap-3 xl:gap-4">
         <Wordmark size="sm" className="xl:hidden" />
         <Wordmark size="md" className="hidden xl:inline-flex" />
 
-        <nav aria-label={t('nav.mainNavigation')} className="flex h-full items-stretch gap-5">
+        <nav
+          aria-label={t('nav.mainNavigation')}
+          className="flex h-full items-stretch gap-3 xl:gap-5"
+        >
           {LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
                 cn(
-                  'relative inline-flex items-center rounded-xs text-body font-semibold whitespace-nowrap text-ink-2',
-                  'transition-colors duration-200 ease-out hover:text-ink',
-                  'after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-gold after:opacity-0 after:transition-opacity',
-                  isActive && 'font-bold text-gold-ink after:opacity-100 hover:text-gold-ink',
+                  'relative inline-flex items-center rounded-xs text-md font-semibold whitespace-nowrap text-ink-3',
+                  'transition-colors duration-100 ease-linear hover:text-ink',
+                  'after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-gold-500 after:opacity-0 after:transition-opacity',
+                  isActive && 'text-ink after:opacity-100',
                   link.className,
                 )
               }
@@ -99,13 +115,12 @@ function TopNav({
           ))}
         </nav>
 
-        <DistrictSelector compact className="hidden lg:inline-flex xl:hidden" />
-        <DistrictSelector className="hidden xl:inline-flex" />
+        <DistrictSelector compact className="hidden lg:inline-flex" />
 
         <div className="flex min-w-0 flex-1 justify-center">
           <NavSearch
             key={searchKey}
-            renderSuggestions={renderSearchSuggestions}
+            renderSuggestions={renderSearchSuggestions ?? suggest}
             compact
             className="hidden max-w-[520px] xl:block"
           />
@@ -115,7 +130,7 @@ function TopNav({
           <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
             <DialogTrigger asChild>
               <IconCircle label={t('shell.search.open')} className="xl:hidden">
-                <SearchIcon strokeWidth={1.75} />
+                <SearchIcon strokeWidth={2} />
               </IconCircle>
             </DialogTrigger>
             <DialogContent className="top-24 max-w-xl translate-y-0">
@@ -126,7 +141,7 @@ function TopNav({
               <NavSearch
                 key={searchKey}
                 autoFocus
-                renderSuggestions={renderSearchSuggestions}
+                renderSuggestions={renderSearchSuggestions ?? suggest}
                 onSubmitted={() => setSearchOpen(false)}
               />
             </DialogContent>
@@ -138,7 +153,7 @@ function TopNav({
             onClick={() => requireAuth('sell', () => navigate('/sell'))}
             className="mr-1 max-lg:w-10 max-lg:px-0"
           >
-            <PlusIcon strokeWidth={1.75} aria-hidden="true" />
+            <PlusIcon strokeWidth={2} aria-hidden="true" />
             <span aria-hidden="true" className="max-lg:hidden">
               {t('nav.sell')}
             </span>
@@ -153,8 +168,8 @@ function TopNav({
             }
             count={favoritesCount}
           >
-            <Link to="/favorites">
-              <HeartIcon strokeWidth={1.75} />
+            <Link to="/account/favorites">
+              <HeartIcon strokeWidth={2} />
             </Link>
           </IconCircle>
 
@@ -172,3 +187,33 @@ function TopNav({
 }
 
 export { TopNav }
+
+function Suggestions({ query, scope, close }: Parameters<RenderSearchSuggestions>[0]) {
+  const t = useT(),
+    results = useSuggestions(query, scope, useLocale())
+  if (results.isPending) return <p className="p-3 text-sm text-ink-3">{t('common.loading')}</p>
+  if (!results.data) return <p>{t('errors.loadFailed')}</p>
+  const { models, parts, sellers } = results.data
+  const list = [...models, ...parts, ...sellers]
+  if (!list.length) return <p className="p-3 text-sm text-ink-3">{t('filters.noMatches')}</p>
+  return (
+    <>
+      {list.map((item) => (
+        <Link
+          onClick={close}
+          key={item.kind + item.id}
+          className="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-ink hover:bg-surface-2"
+          to={item.href}
+        >
+          <span>
+            {item.label}
+            {item.sublabel && (
+              <small className="block text-sm font-normal text-ink-3">{item.sublabel}</small>
+            )}
+          </span>
+          {item.count}
+        </Link>
+      ))}
+    </>
+  )
+}

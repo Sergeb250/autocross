@@ -1,5 +1,5 @@
 /**
- * 24 users covering every role. The six DEMO_ACCOUNTS ids come from src/config/demo.ts.
+ * 25 users covering every role. The seven DEMO_ACCOUNTS ids come from src/config/demo.ts.
  * Phones are fictional (+250 78/79/72/73 and 7 digits) and unique across users and businesses.
  */
 import { DEMO_ACCOUNTS } from '@/config/demo'
@@ -25,7 +25,7 @@ interface UserRow {
 }
 
 const ROWS: UserRow[] = [
-  // the six demo accounts
+  // the seven demo accounts
   {
     id: DEMO_ACCOUNTS.buyer,
     name: 'Aline Uwase',
@@ -89,6 +89,16 @@ const ROWS: UserRow[] = [
     email: true,
     signIn: 'email_password',
     n: 6,
+  },
+  {
+    id: DEMO_ACCOUNTS.owner,
+    name: 'Samira Kayitesi',
+    role: 'owner',
+    lang: 'en',
+    where: ['Gasabo', 'Kacyiru'],
+    createdAt: '2025-03-01',
+    email: true,
+    n: 25,
   },
   // dealer owners
   {

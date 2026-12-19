@@ -36,7 +36,8 @@ import { buildVehicles } from './vehicles'
 
 export const SEED_NAME = 'autocross-seed-v1'
 
-export function createSeed(): SeedDb {
+// The small fixture keeps the original moderation and account scenarios reproducible.
+export function createSeed(publishedPerCatalogue = 0): SeedDb {
   const root = createRng(SEED_NAME)
 
   const locations = buildLocations()
@@ -49,8 +50,8 @@ export function createSeed(): SeedDb {
   const reviews = buildReviews()
 
   // listings, then the counters that come from the daily stats
-  const baseCars = buildCars(root.fork('cars'))
-  const baseParts = buildParts(root.fork('parts'))
+  const baseCars = buildCars(root.fork('cars'), publishedPerCatalogue)
+  const baseParts = buildParts(root.fork('parts'), publishedPerCatalogue)
   const { stats, totals } = buildDailyStats(root.fork('stats'), baseCars, baseParts)
 
   // photos come from the manifest, which the image pipeline regenerates: read it here, per call
@@ -118,4 +119,8 @@ export function createSeed(): SeedDb {
     settings: buildSettings(),
     imageCredits: [...IMAGE_CREDITS],
   }
+}
+
+export function createMarketplaceSeed() {
+  return createSeed(500)
 }

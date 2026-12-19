@@ -12,6 +12,9 @@ export const pagesRw: Translation<typeof pagesEn> = {
     privacy: "Ibanga ry'amakuru", // TODO(native-review)
     credits: 'Abafotoye amafoto', // TODO(native-review)
     notFound: 'Iyi paji ntiyabonetse', // TODO(native-review)
+    trust: 'Icyizere n’igenzura', // TODO(native-review)
+    listingPolicy: 'Amategeko y’amatangazo', // TODO(native-review)
+    cookies: 'Cookies n’ububiko bwa mudasobwa', // TODO(native-review)
   },
   common: {
     updated: 'Byavuguruwe {date}', // TODO(native-review)
@@ -46,6 +49,19 @@ export const pagesRw: Translation<typeof pagesEn> = {
     privacy: {
       title: 'Amakuru bwite aguma ari ibanga', // TODO(native-review)
       body: 'Abagurisha baduha VIN na pulaki kugira ngo abagenzuzi basuzume itangazo. Abaguzi ntibabibona ku rubuga; saba ugurisha akwereke impapuro muhuye.', // TODO(native-review)
+    },
+    demo: {
+      title: 'Ibyerekeye iri gerageza', // TODO(native-review)
+      body: 'Iri ni igerageza rikora rya AUTOCROSS. Nta na kimwe kiri hano ari ukugurisha nyakuri.', // TODO(native-review)
+      points: {
+        catalogue:
+          'Imodoka 500 n’ibikoresho 500 ni amatangazo y’icyitegererezo yakozwe hifashishijwe moderi nyazo n’amafoto afite uruhushya rwisanzuye. Amafoto y’ibikoresho yerekana ubwoko bw’igikoresho, si icyo bagurisha nyirizina.', // TODO(native-review)
+        people:
+          'Abagurisha, ubucuruzi, ibiciro, nimero za telefoni, ibitekerezo, ububiko, ibihuye n’imodoka n’ibikorwa ni ingero gusa. Ntibihagarariye abantu cyangwa ibigo nyabyo.', // TODO(native-review)
+        contact: 'Utubuto two guhamagara na WhatsApp twerekana nimero mu itangazo aho guhamagara.', // TODO(native-review)
+        storage:
+          'Ibyo ukora hano (ibyo wakunze, ibitarangiye, ibyemezo) biguma muri iyi mudasobwa. Serivisi nyakuri ikenera seriveri yo kwinjira, kubika, kugenzura no kohereza ubutumwa.', // TODO(native-review)
+      },
     },
     ctaCars: 'Reba imodoka', // TODO(native-review)
     ctaParts: "Reba ibikoresho by'imodoka", // TODO(native-review)
@@ -258,6 +274,116 @@ export const pagesRw: Translation<typeof pagesEn> = {
     source: 'Inkomoko', // TODO(native-review)
     derived: "Yakomotse ku ifoto y'umwimerere ku ruhushya rumwe", // TODO(native-review)
     empty: 'Nta mafoto arashyirwaho.', // TODO(native-review)
+  },
+  trust: {
+    eyebrow: 'Icyizere', // TODO(native-review)
+    title: 'Uko icyizere gikora kuri AUTOCROSS', // TODO(native-review)
+    intro:
+      'Icyo ikimenyetso "cyemejwe" bisobanura, ibyo abagenzuzi basuzuma mbere y’uko itangazo rijya ahagaragara, n’uko amakuru y’ibanga arindwa.', // TODO(native-review)
+    sections: {
+      verified: {
+        title: 'Icyo "cyemejwe" bisobanura', // TODO(native-review)
+        body: 'Ikimenyetso cyemejwe gisobanura ko itsinda ryacu ryagenzuye ugurisha: indangamuntu na nimero ya telefoni ku bagurisha ku giti cyabo, n’icyemezo cy’ubucuruzi, TIN na nimero ya telefoni ku bacuruzi b’imodoka n’amaduka y’ibikoresho. Ikimenyetso kigaragaza neza ibyagenzuwe.', // TODO(native-review)
+      },
+      notInspected: {
+        title: 'Icyo bitavuze', // TODO(native-review)
+        body: 'AUTOCROSS ntisuzuma, ntigerageza kandi ntitunga imodoka n’ibikoresho bitangazwa. Ugurisha wemejwe ashobora gutangaza imodoka ifite ibibazo, bityo suzuma imodoka cyangwa igikoresho ubwawe mbere yo kwishyura.', // TODO(native-review)
+      },
+      review: {
+        title: 'Isuzuma ry’amatangazo', // TODO(native-review)
+        body: 'Amatangazo asuzumwa mbere yo kujya ahagaragara. Abagenzuzi barareba ko amafoto ahuye n’itangazo, ko igiciro gishoboka, ko nimero y’icyapa ihari kandi ihuye n’amafoto, no ko nimero zo guhamagara zikora. Nta muntu wemeza itangazo rye bwite.', // TODO(native-review)
+      },
+      plate: {
+        title: 'Igenzura ry’icyapa na VIN', // TODO(native-review)
+        body: 'Abagurisha batanga VIN na nimero y’icyapa bya buri modoka. Abagenzuzi bagereranya icyapa n’amafoto, bagasubiza itangazo bavuga impamvu iyo bidahuye. VIN n’icyapa ntibigaragazwa ku mugaragaro.', // TODO(native-review)
+      },
+      documents: {
+        title: 'Inyandiko z’ibanga', // TODO(native-review)
+        body: 'Inyandiko z’igenzura zibikwa mu ibanga. Abakozi babyemerewe bonyine ni bo bazifungura, bakoresheje umurongo urangira nyuma y’iminota mike, kandi buri gufungura kwandikwa.', // TODO(native-review)
+      },
+      fitment: {
+        title: 'Guhuza kw’ibikoresho n’ububiko', // TODO(native-review)
+        body: 'Igikoresho kigaragazwa nk’igihuye n’imodoka yawe gusa iyo hari inyandiko ibyemeza, kandi isoko ryayo rivugwa: kataloge y’uruganda, umucuruzi wemejwe cyangwa ugurisha. Ububiko butavuguruwe igihe kinini bugaragaza "Baza ugurisha niba bigihari".', // TODO(native-review)
+      },
+      reports: {
+        title: 'Raporo n’igenzura', // TODO(native-review)
+        body: 'Umuntu wese winjiye ashobora kurega itangazo rimwe. Abagenzuzi bakuraho raporo, basaba ugurisha gukosora itangazo, baburira ugurisha cyangwa bakuraho itangazo.', // TODO(native-review)
+      },
+      audit: {
+        title: 'Buri cyemezo kirandikwa', // TODO(native-review)
+        body: 'Kwemeza, gusubiza, gukuraho, guhagarika, guhindura inshingano n’igenamiterere byandikwa mu gitabo cy’ibikorwa hamwe n’uwabikoze, igihe n’impamvu.', // TODO(native-review)
+      },
+    },
+  },
+  listingPolicy: {
+    eyebrow: 'Abagurisha', // TODO(native-review)
+    title: 'Amategeko y’amatangazo', // TODO(native-review)
+    intro: 'Amategeko buri tangazo ry’imodoka n’iry’igikoresho rikurikiza. Amatangazo ayarenga arasubizwa, akangwa cyangwa agakurwaho.', // TODO(native-review)
+    sections: {
+      what: {
+        title: 'Ibyo ushobora gutangaza', // TODO(native-review)
+        body: 'Imodoka n’ibikoresho utunze cyangwa wemerewe kugurisha, biri mu Rwanda. Abacuruzi, amaduka n’abarangura batangaza bakoresheje ubucuruzi bwabo bwemejwe; abantu ku giti cyabo batangaza mu mazina yabo.', // TODO(native-review)
+      },
+      accurate: {
+        title: 'Amakuru y’ukuri', // TODO(native-review)
+        body: 'Tanga ubwoko, moderi, umwaka, ibirometero n’imimerere by’ukuri, nimero za OEM uko zanditse, imodoka uzi ko bihuye, n’inenge uzi. Ibiciro biri mu RWF cyangwa USD kandi bigomba kuba igiciro nyacyo.', // TODO(native-review)
+      },
+      photos: {
+        title: 'Amafoto', // TODO(native-review)
+        body: 'Koresha amafoto yawe bwite y’icyo ugurisha: kuva kuri 4 kugeza kuri 20 ku modoka, nibura imwe ku gikoresho. JPG, PNG, WebP cyangwa AVIF kugeza kuri MB 8 buri imwe. Nta kimenyetso cy’urundi rubuga, nta nimero za telefoni ku mafoto, nta maso y’abantu.', // TODO(native-review)
+      },
+      private: {
+        title: 'Amakuru y’ibanga', // TODO(native-review)
+        body: 'Buri modoka ikenera VIN na nimero y’icyapa. Bikoreshwa mu isuzuma gusa kandi ntibigaragazwa ku mugaragaro. Hitamo uburyo abaguzi bashobora kukuvugisha.', // TODO(native-review)
+      },
+      prohibited: {
+        title: 'Ibitemewe', // TODO(native-review)
+        body: 'Imodoka cyangwa ibikoresho byibwe, imodoka zivugwa ko zarangije gasutamo kandi atari byo, ibikoresho by’impimbano bivugwa ko ari umwimerere, amatangazo asubiramo, gusaba ingwate mbere yo kureba, n’ibiciro bishuka.', // TODO(native-review)
+      },
+      review: {
+        title: 'Isuzuma, igihe n’ivugurura', // TODO(native-review)
+        body: 'Amatangazo mashya n’ayahinduwe ajya mu isuzuma. Itangazo risubijwe rizana impamvu; rikosore wongere urisubize. Amatangazo yatangajwe arangira nyuma y’igihe cyagenwe kandi ashobora kuvugururwa uhereye ku mbonerahamwe yawe.', // TODO(native-review)
+      },
+      stock: {
+        title: 'Ububiko bw’ibikoresho', // TODO(native-review)
+        body: 'Vugurura umubare w’ibiri mu bubiko. Iyo ububiko butemejwe igihe kirenze icyagenwe, abaguzi basabwa kukubaza niba bigihari.', // TODO(native-review)
+      },
+      featured: {
+        title: 'Kwamamazwa', // TODO(native-review)
+        body: 'Abagurisha bashobora gusaba ko itangazo ryatangajwe ryamamazwa. Amatangazo yamamazwa ahora agaragazwa, kandi umuyobozi yemeza buri busabe.', // TODO(native-review)
+      },
+      enforcement: {
+        title: 'Ingamba', // TODO(native-review)
+        body: 'Kurenga aya mategeko bishobora gutuma itangazo risubizwa cyangwa rikurwaho, uburirwa, cyangwa konti igahagarikwa. Niba utemeranya n’icyemezo, vugana n’ubufasha utanga nimero y’itangazo.', // TODO(native-review)
+      },
+    },
+  },
+  cookies: {
+    eyebrow: 'Ibanga', // TODO(native-review)
+    title: 'Cookies n’ububiko bwa mudasobwa', // TODO(native-review)
+    intro: 'Ibyo iri gerageza ribika muri mudasobwa yawe, impamvu, n’uko wabisiba.', // TODO(native-review)
+    sections: {
+      what: {
+        title: 'Ibyo tubika', // TODO(native-review)
+        body: 'Iri gerageza ribika ururimi rwawe, kwemera amategeko, ibyo wakunze, ubushakashatsi wabitse, amatangazo warebye vuba, ibitarangiye n’amafoto washyizeho muri mudasobwa yawe (local storage na IndexedDB). Ntirishyiraho cookies zo kwamamaza cyangwa zo gukurikirana.', // TODO(native-review)
+      },
+      why: {
+        title: 'Impamvu', // TODO(native-review)
+        body: 'Kugira ngo ushobore kureba nta konti ufite kandi ibyo wahisemo bikomeze kuboneka ugarutse.', // TODO(native-review)
+      },
+      thirdParty: {
+        title: 'Nta bagukurikirana bo hanze', // TODO(native-review)
+        body: 'Muri iri gerageza nta bipimo by’imikoreshereze, nta kwamamaza kandi nta mbuga nkoranyambaga bigukurikirana.', // TODO(native-review)
+      },
+      clear: {
+        title: 'Uko wabisiba', // TODO(native-review)
+        body: 'Koresha "Subiramo igerageza" muri Konti › Ibikoresho by’igerageza, cyangwa usibe amakuru y’uru rubuga mu igenamiterere rya mudasobwa yawe.', // TODO(native-review)
+      },
+      production: {
+        title: 'Mu serivisi nyakuri', // TODO(native-review)
+        body: 'Serivisi nyakuri ya AUTOCROSS yakongeraho cookies z’ingenzi zo kwinjira. Ibipimo byose bitari ngombwa byashyirwa hano kandi bigafungwa kugeza ubyemeye.', // TODO(native-review)
+      },
+    },
   },
   notFound: {
     code: '404',

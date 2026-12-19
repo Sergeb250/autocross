@@ -57,4 +57,5 @@ export interface DemoAccounts {
   parts_shop: string
   moderator: string
   admin: string
+  owner: string
 }

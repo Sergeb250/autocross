@@ -23,7 +23,8 @@ interface FeaturedCardProps {
 /**
  * FeaturedCard (ref 03, left phone): Featured badge with a gold dot, heart, the GhostTitle behind
  * the car, the framed photo on the Podium (D-006), title, "RWF 68,500,000 · 2.8L Diesel · 4×4"
- * and the round ↗ link (white with a gold border, D-001). The whole card opens the listing.
+ * and the black ↗ circle (D-021). A 16px Untitled card with the warm glow behind the car; the
+ * whole card opens the listing.
  */
 function FeaturedCard({
   car,
@@ -49,14 +50,14 @@ function FeaturedCard({
     <article
       data-slot="featured-card"
       className={cn(
-        'group/card relative isolate flex min-w-0 flex-col overflow-hidden rounded-sheet border border-line bg-surface bg-glow shadow-card',
-        'transition-shadow duration-200 ease-out hover:shadow-float',
-        'has-[[data-slot=card-link]:focus-visible]:outline-2 has-[[data-slot=card-link]:focus-visible]:outline-offset-2 has-[[data-slot=card-link]:focus-visible]:outline-gold',
+        'group/card relative isolate flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface bg-glow shadow-xs',
+        'transition-shadow duration-150 ease-out hover:shadow-md',
+        'has-[[data-slot=card-link]:focus-visible]:outline-2 has-[[data-slot=card-link]:focus-visible]:outline-offset-2 has-[[data-slot=card-link]:focus-visible]:outline-focus-ring',
         className,
       )}
     >
-      <div className="relative z-10 flex items-start justify-between p-4 pb-0">
-        <FeaturedBadge year={car.year} />
+      <div className="relative z-10 flex items-start justify-between gap-3 p-4 pb-0">
+        <FeaturedBadge year={car.year} className="bg-surface shadow-xs" />
         <FavoriteButton listingType="car" listingId={car.id} variant="circle" compact />
       </div>
       <div className={cn('relative px-5', size === 'hero' ? 'pt-6 md:px-10' : 'pt-3')}>
@@ -73,13 +74,18 @@ function FeaturedCard({
             priority={priority}
             resolveSrc={resolveSrc}
             fallback={{ make: car.vehicle?.make.name, model: car.vehicle?.model.name }}
-            className="aspect-[16/10] rounded-tile border-4 border-surface shadow-card"
+            className="aspect-[16/10] rounded-lg border-4 border-surface shadow-sm"
           />
         </Podium>
       </div>
       <div className="flex items-end justify-between gap-4 p-5 pt-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className={cn('truncate text-ink', size === 'hero' ? 'text-h2' : 'text-h3')}>
+          <h3
+            className={cn(
+              'truncate font-semibold text-ink',
+              size === 'hero' ? 'text-display-xs' : 'text-lg',
+            )}
+          >
             <Link
               to={carHref(car)}
               data-slot="card-link"
@@ -88,16 +94,16 @@ function FeaturedCard({
               {heading}
             </Link>
           </h3>
-          <p className="truncate text-small text-muted tabular-nums">{meta}</p>
+          <p className="truncate text-sm text-ink-3 tabular-nums">{meta}</p>
         </div>
         <span
           aria-hidden="true"
           className={cn(
-            'flex size-13 shrink-0 items-center justify-center rounded-full border border-gold bg-surface text-gold-ink shadow-card',
-            'transition-[background-color,transform] duration-200 ease-out group-hover/card:bg-gold-soft group-active/card:bg-gold-press motion-safe:group-hover/card:-translate-y-0.5',
+            'flex size-12 shrink-0 items-center justify-center rounded-full bg-solid text-white shadow-xs-skeuomorphic',
+            'transition-[background-color,transform] duration-150 ease-out group-hover/card:bg-solid-hover motion-safe:group-hover/card:-translate-y-0.5',
           )}
         >
-          <ArrowUpRightIcon strokeWidth={1.75} className="size-5" />
+          <ArrowUpRightIcon strokeWidth={2} className="size-5" />
         </span>
       </div>
     </article>

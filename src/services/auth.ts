@@ -24,7 +24,7 @@ import type {
   RecoveryRequest,
   TermsAcceptanceResult,
 } from './seller-types'
-import { getSession, setSession } from './session'
+import { getActor, requireRole, getSession, setSession } from './session'
 import type { SessionInfo } from './types'
 
 /**
@@ -104,6 +104,49 @@ function newBuyer(
   }
 }
 
+/** Keep the buyer's existing identity, favorites and history when they opt in to selling. */
+export function enableSelling(contact?: {
+  phone: string
+  code: string
+}): Promise<ApiResponse<SessionInfo>> {
+  return call('auth.enableSelling', async () => {
+    const db = await getDb()
+    const { user } = requireRole(getActor(db), ['buyer'])
+    if (user.role !== 'buyer' && user.role !== 'individual_seller')
+      throw fail.forbidden('Invalid account role.')
+    let phone = user.phone
+    if (!phone) {
+      const verified = parseInput(otpVerifySchema, contact)
+      checkCode(verified.code)
+      if (userByPhone(db, verified.phone))
+        throw fail.conflict('An account already uses this phone number.', { reason: 'phone_taken' })
+      phone = verified.phone
+    }
+    const seller: User = {
+      ...user,
+      phone,
+      role: 'individual_seller',
+      publicChannels: user.publicChannels ?? ['call'],
+    }
+    if (user.role === 'buyer')
+      write((w) => {
+        w.upsert('users', seller)
+        w.appendAudit(
+          auditEntry({
+            actorUserId: user.id,
+            targetType: 'user',
+            targetId: user.id,
+            action: 'user.role_changed',
+            meta: { from: 'buyer', to: seller.role },
+            at: nowIso(),
+          }),
+        )
+      })
+    signIn(seller)
+    return ok(sessionInfoOf(await getDb()))
+  })
+}
+
 const demoRoleSchema = roleSchema
 
 /**
@@ -120,6 +163,9 @@ export function loginDemo(role: Role): Promise<ApiResponse<SessionInfo>> {
     const db = await getDb()
     const user = dbIndex(db).userById.get(DEMO_ACCOUNTS[value])
     if (!user) throw fail.notFound('Demo account')
+    assertActive(user)
+    if (user.role !== value && !(value === 'buyer' && user.role === 'individual_seller'))
+      throw fail.forbidden('This demo account no longer has that role.')
     signIn(user, value)
     return ok(sessionInfoOf(await getDb()))
   })
@@ -140,6 +186,9 @@ export function viewAs(role: Role): Promise<ApiResponse<SessionInfo>> {
     const db = await getDb()
     const user = dbIndex(db).userById.get(DEMO_ACCOUNTS[value])
     if (!user) throw fail.notFound('Demo account')
+    assertActive(user)
+    if (user.role !== value && !(value === 'buyer' && user.role === 'individual_seller'))
+      throw fail.forbidden('This demo account no longer has that role.')
     signIn(user, value)
     write((w) =>
       w.appendAudit(

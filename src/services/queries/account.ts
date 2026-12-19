@@ -20,6 +20,12 @@ export function useSession() {
   })
 }
 
+export function useEnableSelling() {
+  return useServiceMutation((input?: { phone: string; code: string }) =>
+    auth.enableSelling(input).then((r) => r.data),
+  )
+}
+
 export function useLoginDemo() {
   return useServiceMutation((role: Role) => auth.loginDemo(role).then((r) => r.data))
 }

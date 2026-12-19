@@ -26,7 +26,7 @@ function CheckList({ label, options, value, onValueChange, className }: CheckLis
     >
       {options.map((option) => (
         <li key={option.value}>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-btn px-2 text-body text-ink transition-colors duration-150 ease-out hover:bg-surface-2">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm font-medium text-ink-2 transition-colors duration-100 ease-linear hover:bg-surface-2">
             <Checkbox
               checked={value.includes(option.value)}
               onCheckedChange={(next) =>
@@ -37,9 +37,9 @@ function CheckList({ label, options, value, onValueChange, className }: CheckLis
                 )
               }
             />
-            <span className="flex-1">{option.label}</span>
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{option.label}</span>
             {option.count !== undefined ? (
-              <span className="text-small text-muted tabular-nums">{option.count}</span>
+              <span className="text-sm text-ink-3 tabular-nums">{option.count}</span>
             ) : null}
           </label>
         </li>

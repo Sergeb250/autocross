@@ -1,6 +1,8 @@
+import { LogInIcon } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { useAuthGate, type AuthIntent } from '@/components/auth/auth-gate'
+import { FeaturedIcon } from '@/components/data'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -19,17 +21,19 @@ import {
 } from '@/components/ui/drawer'
 import { isSeller } from '@/lib/permissions'
 import { useT } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 import { useLoginDemo, useVerifyOtp } from '@/services/queries'
 import type { SessionInfo } from '@/services/types'
+import { LINK_HIT_AREA } from '../lib/styles'
 import { useIsDesktop } from '../lib/use-media-query'
 import { DemoLogin, OrDivider } from './demo-login'
 import { PhoneOtpForm } from './phone-otp-form'
 
 /**
  * Login sheet for the auth gate (BRIEF §9): favorites, saved searches, reports and selling open it
- * for visitors through useRequireAuth(). A Drawer below 768px, a Dialog from 768px. Phone + OTP
- * (demo code shown) or a one-tap demo login: Buyer, or Individual seller for the 'sell' intent.
- * On success it calls complete(), which runs the action that asked for the login.
+ * for visitors through useRequireAuth(). An Untitled modal from 768px, a bottom sheet below.
+ * Phone + OTP (demo code shown) or a one-tap demo login: Buyer, or Individual seller for the
+ * 'sell' intent. On success it calls complete(), which runs the action that asked for the login.
  *
  * Render it once (public layout): <LoginSheet />. It takes no props; it reads useAuthGate.
  */
@@ -49,8 +53,9 @@ export default function LoginSheet() {
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
+        <DialogContent className="max-w-[27.5rem]">
+          <DialogHeader className="gap-1">
+            <FeaturedIcon icon={LogInIcon} theme="modern" size="lg" className="mb-3" />
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
@@ -63,11 +68,14 @@ export default function LoginSheet() {
   return (
     <Drawer open={open} onOpenChange={onOpenChange} repositionInputs={false}>
       <DrawerContent>
-        <DrawerHeader>
+        <DrawerHeader className="items-center gap-1 pt-5">
+          <FeaturedIcon icon={LogInIcon} theme="modern" size="lg" className="mb-3" />
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerDescription>{description}</DrawerDescription>
         </DrawerHeader>
-        <DrawerBody className="pb-6">{open ? <LoginSheetBody intent={intent} /> : null}</DrawerBody>
+        <DrawerBody className="pt-2 pb-6">
+          {open ? <LoginSheetBody intent={intent} /> : null}
+        </DrawerBody>
       </DrawerContent>
     </Drawer>
   )
@@ -105,18 +113,18 @@ function LoginSheetBody({ intent }: { intent: AuthIntent }) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <PhoneOtpForm autoFocus submitLabel={t('auth.verify')} onVerify={verify} />
       <OrDivider />
       <DemoLogin as={wantsSeller ? 'seller' : 'buyer'} onSuccess={finish} />
-      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-line pt-4">
-        <Button variant="text" size="sm" onClick={() => goTo('/login')}>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-line pt-5">
+        <Button variant="link" className={cn('font-semibold', LINK_HIT_AREA)} onClick={() => goTo('/login')}>
           {t('account.loginSheet.otherWays')}
         </Button>
-        <span aria-hidden="true" className="text-muted">
+        <span aria-hidden="true" className="text-gray-300">
           ·
         </span>
-        <Button variant="text" size="sm" onClick={() => goTo('/register')}>
+        <Button variant="link" className={cn('font-semibold', LINK_HIT_AREA)} onClick={() => goTo('/register')}>
           {t('account.loginSheet.createAccount')}
         </Button>
       </div>

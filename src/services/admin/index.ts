@@ -1,10 +1,13 @@
 /**
  * Admin and moderation services (BRIEF §5, §9 /admin), one module per admin area:
  *   import * as admin from '@/services/admin'; admin.review.decide(ref, { decision: 'approve' })
- * Every call requires a moderator or admin; admin-only areas also check
- * lib/permissions canAccessAdminSection (moderators: review, reports, verification). Every action
- * writes an audit entry. Screens use the hooks in src/services/queries/admin.ts.
+ * Every call requires a staff member who may open the section (shared.ts staffContext: role
+ * defaults plus owner grants); every write also checks the capability it needs (owner revocations
+ * apply) and writes an audit entry with the actor, target, reason and time. Owner pages (access,
+ * permissions, sensitive settings, security log) are owner only. Screens use the hooks in
+ * src/services/queries/admin.ts.
  */
+export * as access from './access'
 export * as dashboard from './dashboard'
 export * as review from './review'
 export * as reports from './reports'
@@ -19,6 +22,7 @@ export * as settings from './settings'
 export * as reviews from './reviews'
 export type * from './types'
 export { MODERATION_PRESET_KEYS } from './types'
+export { SECURITY_ACTIONS } from './audit'
 export type { DecideInput } from './review'
 export type { ResolveReportInput } from './reports'
 export type { DecideVerificationInput } from './verification'
@@ -33,4 +37,5 @@ export type {
 } from './catalogue'
 export type { TranslationQuery, UpdateTranslationInput } from './localization'
 export type { AuditQuery } from './audit'
-export type { SettingsInput } from './settings'
+export type { SensitiveSettingInput, SettingsInput } from './settings'
+export type { InviteStaffInput, SetPermissionsInput } from './access'

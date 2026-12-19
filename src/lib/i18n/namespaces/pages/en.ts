@@ -11,6 +11,9 @@ export const pagesEn = {
     privacy: 'Privacy',
     credits: 'Image credits',
     notFound: 'Page not found',
+    trust: 'Trust and verification',
+    listingPolicy: 'Listing rules',
+    cookies: 'Cookies and storage',
   },
   common: {
     updated: 'Updated {date}',
@@ -48,6 +51,19 @@ export const pagesEn = {
     },
     ctaCars: 'Browse cars',
     ctaParts: 'Browse spare parts',
+    demo: {
+      title: 'About this demo',
+      body: 'This is a working demonstration of AUTOCROSS. Nothing on it is a real offer.',
+      points: {
+        catalogue:
+          'The 500 cars and 500 spare parts are generated sample listings built on real models and freely licensed photos. Part photos show the type of part, not the item for sale.',
+        people:
+          'Sellers, businesses, prices, phone numbers, reviews, stock, fitment declarations and activity are illustrative. They do not represent real people or companies.',
+        contact: 'Call and WhatsApp buttons show the number in a notice instead of dialling.',
+        storage:
+          'What you do here (favorites, drafts, decisions) stays in this browser. A live service needs a real backend for sign-in, storage, verification and messaging.',
+      },
+    },
   },
   contact: {
     eyebrow: 'Contact',
@@ -257,6 +273,116 @@ export const pagesEn = {
     source: 'Source',
     derived: 'Derived from the original under the same licence',
     empty: 'No credited images yet.',
+  },
+  trust: {
+    eyebrow: 'Trust',
+    title: 'How trust works on AUTOCROSS',
+    intro:
+      'What a verified badge means, what reviewers check before a listing goes live, and how private details stay private.',
+    sections: {
+      verified: {
+        title: 'What "verified" means',
+        body: 'A verified badge means our team checked the seller: an ID and a phone number for individual sellers, and the business registration, TIN and phone number for dealers and parts shops. The badge always says exactly what was checked.',
+      },
+      notInspected: {
+        title: 'What it does not mean',
+        body: 'AUTOCROSS does not inspect, test or own the cars and parts listed. A verified seller can still list a car with problems, so check every car and part in person before you pay.',
+      },
+      review: {
+        title: 'Listing review',
+        body: 'Listings are reviewed before they go live. Reviewers check that the photos match the listing, the price is plausible, the plate number is present and matches the photos, and the contact details work. Nobody can approve their own listing.',
+      },
+      plate: {
+        title: 'Plate and VIN checks',
+        body: 'Sellers give the VIN and plate number of every car. Reviewers compare the plate with the photos and return the listing with a reason when they differ. The VIN and plate are never shown to the public.',
+      },
+      documents: {
+        title: 'Private documents',
+        body: 'Verification documents are stored privately. Only authorised staff can open them, through a link that expires after a few minutes, and every opening is recorded.',
+      },
+      fitment: {
+        title: 'Part compatibility and stock',
+        body: 'A part is shown as fitting your vehicle only when there is a fitment record for it, and the source is named: manufacturer catalogue, verified supplier or seller-provided. Stock that has not been updated for a while shows "Confirm availability with seller".',
+      },
+      reports: {
+        title: 'Reports and moderation',
+        body: 'Anyone signed in can report a listing once. Moderators dismiss the report, ask the seller to fix the listing, warn the seller or take the listing down.',
+      },
+      audit: {
+        title: 'Every decision is recorded',
+        body: 'Approvals, returns, take-downs, suspensions, role changes and setting changes are written to an audit log with who did it, when and why.',
+      },
+    },
+  },
+  listingPolicy: {
+    eyebrow: 'Sellers',
+    title: 'Listing rules',
+    intro: 'The rules every car and spare-part listing follows. Listings that break them are returned, rejected or taken down.',
+    sections: {
+      what: {
+        title: 'What you can list',
+        body: 'Cars and spare parts that you own or are authorised to sell, located in Rwanda. Dealers, parts shops and wholesalers list under their verified business; individuals list under their own name.',
+      },
+      accurate: {
+        title: 'Accurate details',
+        body: 'Give the real make, model, year, mileage and condition, OEM and part numbers exactly as printed, the compatible vehicles you know, and any known defects. Prices are in RWF or USD and must be the real asking price.',
+      },
+      photos: {
+        title: 'Photos',
+        body: 'Use your own photos of the item: 4 to 20 for a car, at least one for a part (add the part-number label when you can). JPG, PNG, WebP or AVIF up to 8 MB each. No other website’s watermark, no phone numbers in photos, and no faces.',
+      },
+      private: {
+        title: 'Private details',
+        body: 'Every car needs its VIN and plate number. They are used for review only and are never shown publicly. Choose which contact channels buyers can see.',
+      },
+      prohibited: {
+        title: 'Not allowed',
+        body: 'Stolen vehicles or parts, cars presented as customs-cleared when they are not, counterfeit parts sold as genuine, duplicate listings, deposit requests before viewing, and misleading prices.',
+      },
+      review: {
+        title: 'Review, expiry and renewal',
+        body: 'New and edited listings go to review. A returned listing comes back with the reason; fix it and submit again. Published listings expire after the listing period and can be renewed from your dashboard.',
+      },
+      stock: {
+        title: 'Spare-part stock',
+        body: 'Keep quantities up to date. When stock has not been confirmed for longer than the stale-stock period, buyers are asked to confirm availability with you.',
+      },
+      featured: {
+        title: 'Featured placement',
+        body: 'Sellers can request featured placement for a published listing. Featured listings are always labelled, and an admin approves each request.',
+      },
+      enforcement: {
+        title: 'Enforcement',
+        body: 'Breaking these rules can lead to a returned or removed listing, a warning, or a suspended account. To disagree with a decision, contact support with the listing reference.',
+      },
+    },
+  },
+  cookies: {
+    eyebrow: 'Privacy',
+    title: 'Cookies and local storage',
+    intro: 'What this demo stores in your browser, why, and how to clear it.',
+    sections: {
+      what: {
+        title: 'What we store',
+        body: 'This demo keeps your language, your agreement to the terms, favorites, saved searches, recently viewed listings, drafts and uploaded photos in your browser (local storage and IndexedDB). It does not set advertising or tracking cookies.',
+      },
+      why: {
+        title: 'Why',
+        body: 'So you can browse without an account and your choices are still there when you come back.',
+      },
+      thirdParty: {
+        title: 'No third-party trackers',
+        body: 'There are no analytics, advertising or social media trackers in this demo.',
+      },
+      clear: {
+        title: 'How to clear it',
+        body: 'Use Reset demo in Account › Demo tools, or clear this site’s data in your browser settings.',
+      },
+      production: {
+        title: 'In a live service',
+        body: 'A live AUTOCROSS service would add essential cookies for signing in. Any optional analytics would be listed here and switched off until you agree.',
+      },
+    },
   },
   notFound: {
     code: '404',

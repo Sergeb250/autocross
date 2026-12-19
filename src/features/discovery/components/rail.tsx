@@ -1,11 +1,14 @@
-import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import * as React from 'react'
 import { Link } from 'react-router'
 import { IconCircle } from '@/components/brand/icon-circle'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-/** Section heading with an optional eyebrow, a muted line and a "See all" link on the right. */
+/**
+ * Untitled UI section header for marketplace pages: a gold eyebrow, a display-xs (display-sm
+ * from 768px) title, gray-600 supporting text and an action on the right.
+ */
 export function SectionHeading({
   id,
   title,
@@ -22,31 +25,42 @@ export function SectionHeading({
   className?: string
 }) {
   return (
-    <div className={cn('mb-4 flex items-end justify-between gap-4 md:mb-6', className)}>
-      <div className="min-w-0">
+    <div
+      className={cn(
+        'mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 md:mb-8',
+        className,
+      )}
+    >
+      <div className="flex min-w-0 flex-col">
         {eyebrow ? (
-          <p className="mb-1 text-badge text-gold-ink uppercase tabular-nums">{eyebrow}</p>
+          <p className="mb-2 text-sm font-semibold text-gold-ink tabular-nums md:mb-3">{eyebrow}</p>
         ) : null}
-        <h2 id={id} className="text-h2 text-ink md:text-h1">
+        <h2 id={id} className="text-display-xs font-semibold text-ink md:text-display-sm">
           {title}
         </h2>
-        {description ? <p className="mt-1 text-body text-muted">{description}</p> : null}
+        {description ? (
+          <p className="mt-1 max-w-2xl text-md text-ink-3 md:mt-2">{description}</p>
+        ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   )
 }
 
-/** "See all" text link with a chevron. */
+/** "See all →": a gold link with a 44px hit area. */
 export function SeeAllLink({ to, children }: { to: string; children?: React.ReactNode }) {
   const t = useT()
   return (
     <Link
       to={to}
-      className="inline-flex h-11 items-center gap-1 rounded-full px-3 text-small font-bold text-gold-ink transition-colors duration-200 ease-out hover:bg-gold-soft active:bg-gold-press"
+      className="group/see relative inline-flex h-10 items-center gap-1.5 rounded-md text-sm font-semibold text-gold-ink transition-colors duration-100 ease-linear after:absolute after:-inset-1 hover:text-gold-700"
     >
       {children ?? t('common.seeAll')}
-      <ChevronRightIcon aria-hidden className="size-4" strokeWidth={1.75} />
+      <ArrowRightIcon
+        aria-hidden="true"
+        strokeWidth={2}
+        className="size-4 transition-transform duration-150 ease-out group-hover/see:translate-x-0.5"
+      />
     </Link>
   )
 }
@@ -104,7 +118,7 @@ export function Rail({
         ref={ref}
         aria-label={label}
         onScroll={update}
-        className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pt-1 pb-4 md:mx-0 md:scroll-px-0 md:gap-5 md:px-0"
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-5 pt-1 pb-3 md:mx-0 md:scroll-px-0 md:gap-6 md:px-0"
       >
         {items.map((child, index) => (
           <li key={index} className={cn('flex shrink-0 snap-start', itemClassName)}>
@@ -116,21 +130,21 @@ export function Rail({
         label={t('common.previous')}
         onClick={() => scroll(-1)}
         className={cn(
-          'absolute top-[38%] -left-5 z-20 hidden -translate-y-1/2 md:inline-flex',
+          'absolute top-[38%] -left-5 z-20 hidden -translate-y-1/2 shadow-md md:inline-flex',
           edges.start && 'md:hidden',
         )}
       >
-        <ChevronLeftIcon strokeWidth={1.75} />
+        <ChevronLeftIcon strokeWidth={2} />
       </IconCircle>
       <IconCircle
         label={t('common.next')}
         onClick={() => scroll(1)}
         className={cn(
-          'absolute top-[38%] -right-5 z-20 hidden -translate-y-1/2 md:inline-flex',
+          'absolute top-[38%] -right-5 z-20 hidden -translate-y-1/2 shadow-md md:inline-flex',
           edges.end && 'md:hidden',
         )}
       >
-        <ChevronRightIcon strokeWidth={1.75} />
+        <ChevronRightIcon strokeWidth={2} />
       </IconCircle>
     </div>
   )

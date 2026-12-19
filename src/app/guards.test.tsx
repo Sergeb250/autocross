@@ -14,6 +14,7 @@ const ROLES: Role[] = [
   'parts_shop',
   'moderator',
   'admin',
+  'owner',
 ]
 
 describe('canRoleSee', () => {
@@ -29,8 +30,13 @@ describe('canRoleSee', () => {
       expect(canRoleSee(role, '/dashboard/inventory')).toBe(SELLER_ROLES.includes(role))
   })
 
-  it('gives moderators review, reports and verification only, admins everything', () => {
-    for (const path of ['/admin/review', '/admin/reports', '/admin/verification']) {
+  it('gives moderators review, plate checks, reports and verification only, admins everything but owner pages', () => {
+    for (const path of [
+      '/admin/review',
+      '/admin/returns',
+      '/admin/reports',
+      '/admin/verification',
+    ]) {
       expect(canRoleSee('moderator', path)).toBe(true)
     }
     for (const path of [
@@ -46,10 +52,24 @@ describe('canRoleSee', () => {
     for (const role of ROLES.filter((r) => !STAFF_ROLES.includes(r))) {
       expect(canRoleSee(role, '/admin/review')).toBe(false)
     }
+    for (const path of [
+      '/admin/access',
+      '/admin/permissions',
+      '/admin/sensitive-settings',
+      '/admin/security-log',
+    ]) {
+      expect(canRoleSee('admin', path)).toBe(false)
+      expect(canRoleSee('moderator', path)).toBe(false)
+      expect(canRoleSee('owner', path)).toBe(true)
+    }
+    // sub-pages of an owner page stay owner-only
+    expect(canRoleSee('admin', '/admin/access/staff')).toBe(false)
+    expect(canRoleSee('admin', '/ADMIN/Permissions')).toBe(false)
+    expect(canRoleSee('buyer', '/Dashboard/stock')).toBe(false)
   })
 
   it('agrees with the admin sections of lib/permissions', () => {
-    for (const role of ['moderator', 'admin'] as const) {
+    for (const role of ['moderator', 'admin', 'owner'] as const) {
       for (const section of adminSectionsFor(role)) {
         const path = section === 'dashboard' ? '/admin' : `/admin/${section}`
         expect(canRoleSee(role, path)).toBe(true)
@@ -84,6 +104,7 @@ function renderAt(path: string, role: Role, allow: Role[]) {
           }
         />
         <Route path="/login" element={<p>login page</p>} />
+        <Route path="/account" element={<p>account page</p>} />
         <Route path="/" element={<p>home page</p>} />
       </Routes>
     </MemoryRouter>,
@@ -108,8 +129,8 @@ describe('RequireRole', () => {
     expect(screen.getByText('login page')).toBeInTheDocument()
   })
 
-  it('sends a buyer home', () => {
+  it('sends a buyer to their account home', () => {
     renderAt('/dashboard', 'buyer', SELLER_ROLES)
-    expect(screen.getByText('home page')).toBeInTheDocument()
+    expect(screen.getByText('account page')).toBeInTheDocument()
   })
 })

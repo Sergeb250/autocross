@@ -27,9 +27,9 @@ export const sellEn = {
       cta: 'Log in to sell',
     },
     buyer: {
-      title: 'Switch to a seller account',
-      body: 'Buyer accounts cannot list in this demo. Continue as the demo individual seller to try the full selling flow.',
-      cta: 'Continue as seller',
+      title: 'Sell with this account',
+      body: 'Keep your favorites and saved searches. Buyers will be able to call your public number on published listings.',
+      cta: 'Enable selling',
     },
     staff: 'Moderators and admins cannot list. Switch role from the account menu to try selling.',
     tips: {

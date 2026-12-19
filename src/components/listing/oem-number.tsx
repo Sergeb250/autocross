@@ -20,7 +20,9 @@ function OemNumber({ number, label = true, className }: OemNumberProps) {
 
   React.useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  const copy = async () => {
+  const copy = async (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
     try {
       await navigator.clipboard.writeText(number)
       setCopied(true)
@@ -35,27 +37,25 @@ function OemNumber({ number, label = true, className }: OemNumberProps) {
   return (
     <span
       data-slot="oem-number"
-      className={cn('inline-flex min-w-0 items-center gap-1.5', className)}
+      className={cn('inline-flex max-w-full min-w-0 items-center gap-1.5', className)}
     >
       {label ? (
-        <span className="text-badge tracking-badge text-muted uppercase">
-          {t('listing.part.oem')}
-        </span>
+        <span className="shrink-0 text-xs font-medium text-ink-3">{t('listing.part.oem')}</span>
       ) : null}
-      <span className="truncate font-mono text-mono text-ink">{number}</span>
+      <span className="truncate font-mono text-sm text-ink">{number}</span>
       <button
         type="button"
         onClick={copy}
         aria-label={t('listing.part.copyNumber', { number })}
         className={cn(
-          'relative inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted',
-          'transition-colors duration-200 ease-out after:absolute after:-inset-2',
-          'hover:bg-gold-soft hover:text-gold-ink active:bg-gold-press',
-          copied && 'text-gold-ink',
+          'relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-gray-400',
+          'transition-colors duration-100 ease-linear after:absolute after:-inset-2',
+          'hover:bg-surface-2 hover:text-gray-500 active:bg-surface-3',
+          copied && 'text-success-600 hover:text-success-600',
         )}
       >
         {copied ? (
-          <CheckIcon aria-hidden="true" strokeWidth={1.75} className="size-4" />
+          <CheckIcon aria-hidden="true" strokeWidth={2} className="size-4" />
         ) : (
           <CopyIcon aria-hidden="true" strokeWidth={1.75} className="size-4" />
         )}

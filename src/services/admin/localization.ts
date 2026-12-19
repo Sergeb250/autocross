@@ -173,7 +173,7 @@ function placeholders(text: string): Set<string> {
 export function update(input: UpdateTranslationInput): Promise<ApiResponse<TranslationRow>> {
   return call('admin.localization.update', async () => {
     const value = parseInput(updateSchema, input)
-    const { actor } = await staffContext('localization')
+    const { actor } = await staffContext('localization', 'localization.edit')
     const row = (await baseRows()).find((r) => r.key === value.key)
     if (!row) throw fail.notFound('Translation key')
     if (value.value !== null) {

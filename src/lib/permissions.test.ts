@@ -7,6 +7,8 @@ import {
   canManageBusiness,
   canViewBusinessPrivate,
   canViewPrivateFields,
+  effectiveCapabilities,
+  hasCapability,
   ownsListing,
   type PermissionActor,
 } from './permissions'
@@ -63,8 +65,19 @@ describe('ownership guards', () => {
   })
 
   it('admin sections by role', () => {
-    expect(adminSectionsFor('moderator')).toEqual(['review', 'reports', 'verification'])
-    expect(adminSectionsFor('admin')).toHaveLength(11)
+    expect(adminSectionsFor('moderator')).toEqual(['review', 'returns', 'reports', 'verification'])
+    expect(adminSectionsFor('admin')).toHaveLength(12)
+    expect(adminSectionsFor('owner')).toHaveLength(16)
+    expect(canAccessAdminSection('admin', 'sensitive-settings')).toBe(false)
+  })
+
+  it('applies owner grants and revocations on top of the role defaults', () => {
+    expect(hasCapability('moderator', 'audit.view')).toBe(false)
+    expect(hasCapability('moderator', 'audit.view', { granted: ['audit.view'], revoked: [] })).toBe(true)
+    expect(hasCapability('admin', 'catalogue.edit', { granted: [], revoked: ['catalogue.edit'] })).toBe(false)
+    expect(hasCapability('owner', 'catalogue.edit', { granted: [], revoked: ['catalogue.edit'] })).toBe(true)
+    expect(effectiveCapabilities('dealer')).toEqual([])
+    expect(effectiveCapabilities('admin')).toHaveLength(11)
     expect(canAccessAdminSection('moderator', 'settings')).toBe(false)
     expect(adminSectionsFor('dealer')).toEqual([])
   })

@@ -295,18 +295,44 @@ function pickServiceHistory(
       ])
 }
 
-export function buildCars(rng: Rng): CarListing[] {
+function marketplacePlans(rng: Rng, target: number): CarPlan[] {
+  const plans = [...CAR_PLAN]
+  const models = [...MODEL_SPEC_BY_ID.values()].filter(
+    (m) => !m.catalogueOnly && PRICE_MODELS[m.id],
+  )
+  const dealers = ['kac', 'kim', 'kih', 'mus', 'rub'] as const
+  let count = plans.filter((p) => !p.status || p.status === 'published').length
+  while (count < target) {
+    const model = rng.pick(models)
+    const year = rng.int(
+      Math.max(2010, model.startYear),
+      Math.min(DEMO_YEAR, model.endYear ?? DEMO_YEAR),
+    )
+    plans.push({
+      seller: rng.pick(dealers),
+      model: model.id,
+      v: rng.pick(model.variants).key,
+      year,
+      fresh: year >= DEMO_YEAR - 1 && rng.bool(0.45),
+    })
+    count++
+  }
+  return plans
+}
+
+export function buildCars(rng: Rng, target = 0): CarListing[] {
+  const plans = marketplacePlans(rng.fork('market'), target)
   const businesses = new Map(buildBusinesses().map((b) => [b.id, b]))
   // Eric writes in both languages; the rest follow the 60 / 24 / 16 split
   const fixedLanguages: Record<number, 'both'> = {}
-  CAR_PLAN.forEach((plan, i) => {
+  plans.forEach((plan, i) => {
     if (plan.seller === 'eric') fixedLanguages[i] = 'both'
   })
-  const languages = languageChoices(rng.fork('languages'), CAR_PLAN.length, fixedLanguages)
+  const languages = languageChoices(rng.fork('languages'), plans.length, fixedLanguages)
   const usedPlates = new Set<string>()
   const usedVins = new Set<string>()
 
-  return CAR_PLAN.map((plan, index): CarListing => {
+  return plans.map((plan, index): CarListing => {
     const r = rng.fork(`car-${index}`)
     const seller = CAR_SELLERS[plan.seller]
     const sellerUserId = plan.by ? USR[STAFF[plan.by]] : USR[seller.user]

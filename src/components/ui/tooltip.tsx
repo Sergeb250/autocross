@@ -38,7 +38,7 @@ function TooltipContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          'z-50 w-fit max-w-64 origin-(--radix-tooltip-content-transform-origin) rounded-btn border border-line bg-surface px-3 py-2 text-small text-balance text-ink shadow-float',
+          'z-50 w-fit max-w-64 origin-(--radix-tooltip-content-transform-origin) rounded-btn bg-gray-950 px-3 py-2 text-xs font-semibold text-balance text-white shadow-lg',
           'duration-150 ease-out animate-in fade-in-0 zoom-in-95',
           'data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1',
           'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',

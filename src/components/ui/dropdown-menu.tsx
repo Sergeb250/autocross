@@ -8,18 +8,18 @@ import { cn } from '@/lib/utils'
  * gold-soft highlight, gold-ink checks, line separators and badge-style group labels.
  */
 const menuPanelClassName = cn(
-  'z-50 min-w-48 overflow-x-hidden overflow-y-auto rounded-tile border border-line bg-surface p-1 text-ink shadow-float',
+  'z-50 min-w-48 overflow-x-hidden overflow-y-auto rounded-lg bg-surface py-1 text-ink shadow-lg ring-1 ring-black/8',
   'duration-200 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
   'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
   'data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
 )
 
 const menuItemClassName = cn(
-  'relative flex min-h-11 cursor-pointer items-center gap-3 rounded-btn px-3 py-2.5 text-body text-ink select-none focus-ring-inset',
-  'transition-colors duration-150 ease-out',
-  'data-[highlighted]:bg-gold-soft active:bg-gold-press',
+  'relative mx-1.5 my-px flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm font-semibold text-ink-2 select-none focus-ring-inset',
+  'transition-colors duration-100 ease-linear',
+  'data-[highlighted]:bg-surface-2 data-[highlighted]:text-ink active:bg-surface-3',
   'data-[disabled]:pointer-events-none data-[disabled]:text-muted data-[disabled]:opacity-60',
-  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5 [&_svg:not([class*='text-'])]:text-muted",
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-gray-400",
 )
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
@@ -82,7 +82,7 @@ function DropdownMenuItem({
       className={cn(
         menuItemClassName,
         'data-[inset]:pl-10',
-        'data-[variant=destructive]:text-danger data-[variant=destructive]:data-[highlighted]:bg-danger-soft data-[variant=destructive]:active:bg-danger-soft data-[variant=destructive]:*:[svg]:text-danger!',
+        'data-[variant=destructive]:text-danger-700 data-[variant=destructive]:data-[highlighted]:bg-danger-50 data-[variant=destructive]:active:bg-danger-50 data-[variant=destructive]:*:[svg]:text-danger-500!',
         className,
       )}
       {...props}
@@ -101,15 +101,15 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       className={cn(
         menuItemClassName,
-        'pl-10 data-[state=checked]:font-bold data-[state=checked]:text-gold-ink',
+        'pl-9 data-[state=checked]:text-ink',
         className,
       )}
       checked={checked}
       {...props}
     >
-      <span className="pointer-events-none absolute left-3 flex size-4.5 items-center justify-center">
+      <span className="pointer-events-none absolute left-2.5 flex size-4.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon strokeWidth={1.75} aria-hidden="true" className="text-gold-ink" />
+          <CheckIcon strokeWidth={2} aria-hidden="true" className="text-gold-600" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -133,14 +133,14 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       className={cn(
         menuItemClassName,
-        'pl-10 data-[state=checked]:font-bold data-[state=checked]:text-gold-ink',
+        'pl-9 data-[state=checked]:text-ink',
         className,
       )}
       {...props}
     >
-      <span className="pointer-events-none absolute left-3 flex size-4.5 items-center justify-center">
+      <span className="pointer-events-none absolute left-2.5 flex size-4.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <span className="block size-2 rounded-full bg-gold-ink" />
+          <span className="block size-2 rounded-full bg-gold-600" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -160,7 +160,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        'px-3 pt-3 pb-1.5 text-badge tracking-badge text-muted uppercase data-[inset]:pl-10',
+        'px-4 pt-2 pb-1 text-xs font-semibold text-muted data-[inset]:pl-10',
         className,
       )}
       {...props}
@@ -175,7 +175,7 @@ function DropdownMenuSeparator({
   return (
     <DropdownMenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn('-mx-1 my-1 h-px bg-line', className)}
+      className={cn('my-1 h-px bg-line', className)}
       {...props}
     />
   )
@@ -185,7 +185,7 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<'spa
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn('ml-auto pl-4 text-small text-muted', className)}
+      className={cn('ml-auto rounded-xs px-1 py-px text-xs font-medium text-muted ring-1 ring-line ring-inset', className)}
       {...props}
     />
   )
@@ -209,7 +209,7 @@ function DropdownMenuSubTrigger({
       data-inset={inset}
       className={cn(
         menuItemClassName,
-        'data-[inset]:pl-10 data-[state=open]:bg-gold-soft',
+        'data-[inset]:pl-10 data-[state=open]:bg-surface-2',
         className,
       )}
       {...props}

@@ -31,7 +31,7 @@ function Wordmark({ size = 'md', link = true, className }: WordmarkProps) {
   const mark = (
     <span
       className={cn(
-        'inline-flex items-baseline gap-[0.12em] font-extrabold tracking-wordmark text-ink uppercase',
+        'inline-flex items-baseline gap-[0.12em] font-brand font-extrabold tracking-wordmark text-ink uppercase',
         s.text,
       )}
     >

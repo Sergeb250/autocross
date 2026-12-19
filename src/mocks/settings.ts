@@ -9,5 +9,8 @@ export function buildSettings(): AdminSettings {
     staleStockDays: 7,
     fxRwfPerUsd: 1450,
     termsVersion: TERMS_VERSION,
+    documentLinkMinutes: 5,
+    deletionGraceDays: 30,
+    staffTwoStepRequired: true,
   }
 }

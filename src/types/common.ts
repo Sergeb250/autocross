@@ -36,11 +36,12 @@ export const ROLES = [
   'parts_shop',
   'moderator',
   'admin',
+  'owner',
 ] as const
 export type Role = (typeof ROLES)[number]
 
 export type SellerRole = Extract<Role, 'individual_seller' | 'dealer' | 'parts_shop'>
-export type StaffRole = Extract<Role, 'moderator' | 'admin'>
+export type StaffRole = Extract<Role, 'moderator' | 'admin' | 'owner'>
 
 export type ListingType = 'car' | 'part'
 

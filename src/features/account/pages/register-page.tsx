@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { UserPlusIcon } from 'lucide-react'
 import * as React from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -19,13 +20,15 @@ import { Input } from '@/components/ui/input'
 import { normalizeRwandaPhone } from '@/lib/contact'
 import { useI18n, type TFunction } from '@/lib/i18n'
 import { usePageTitle } from '@/lib/use-page-title'
+import { cn } from '@/lib/utils'
 import { apiErrorKey, isApiError } from '@/services/api'
 import { useRegister } from '@/services/queries'
 import type { Locale } from '@/types'
 import { LanguageChoice } from '../components/language-choice'
-import { AuthPageShell } from '../components/page-shell'
+import { AuthFooterLine, AuthPageShell } from '../components/page-shell'
 import { PhoneInput } from '../components/phone-input'
 import { safeNextPath } from '../lib/next-path'
+import { LINK_HIT_AREA } from '../lib/styles'
 
 function createSchema(t: TFunction) {
   return z
@@ -59,8 +62,6 @@ type Values = {
   preferredLanguage: Locale
   consent: boolean
 }
-
-const linkClass = 'font-bold text-gold-ink underline decoration-gold underline-offset-4'
 
 /** /register: display name, phone or e-mail, preferred language, consent to Terms and Privacy. */
 export default function RegisterPage() {
@@ -102,22 +103,23 @@ export default function RegisterPage() {
 
   const rootError = form.formState.errors.root?.message
   const nextQuery = nextParam ? `?next=${encodeURIComponent(next)}` : ''
+  const linkClass = cn('font-semibold', LINK_HIT_AREA)
 
   return (
     <AuthPageShell
+      icon={UserPlusIcon}
       title={t('account.register.title')}
-      intro={t('account.register.intro')}
+      description={t('account.register.intro')}
       footer={
-        <p>
-          {t('account.register.haveAccount')}{' '}
-          <Link to={`/login${nextQuery}`} className={linkClass}>
-            {t('nav.login')}
-          </Link>
-        </p>
+        <AuthFooterLine
+          text={t('account.register.haveAccount')}
+          to={`/login${nextQuery}`}
+          label={t('account.register.login')}
+        />
       }
     >
       <Form {...form}>
-        <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-5">
+        <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-6">
           <FormField
             control={form.control}
             name="name"
@@ -125,16 +127,20 @@ export default function RegisterPage() {
               <FormItem>
                 <FormLabel>{t('account.register.name')}</FormLabel>
                 <FormControl>
-                  <Input autoComplete="name" {...field} />
+                  <Input inputSize="lg" autoComplete="name" {...field} />
                 </FormControl>
                 <FormDescription>{t('account.register.nameHint')}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <fieldset className="flex flex-col gap-4">
-            <legend className="mb-3 text-small text-ink-2">
-              {t('account.register.contactHint')}
+
+          <fieldset className="flex min-w-0 flex-col gap-5">
+            <legend className="mb-4 flex flex-col gap-0.5">
+              <span className="text-sm font-semibold text-ink">
+                {t('account.register.contactLegend')}
+              </span>
+              <span className="text-sm text-ink-3">{t('account.register.contactHint')}</span>
             </legend>
             <FormField
               control={form.control}
@@ -156,19 +162,27 @@ export default function RegisterPage() {
                 <FormItem>
                   <FormLabel>{t('account.register.email')}</FormLabel>
                   <FormControl>
-                    <Input type="email" autoComplete="email" inputMode="email" {...field} />
+                    <Input
+                      type="email"
+                      inputSize="lg"
+                      autoComplete="email"
+                      inputMode="email"
+                      placeholder={t('account.login.emailPlaceholder')}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </fieldset>
+
           <FormField
             control={form.control}
             name="preferredLanguage"
             render={({ field }) => (
-              <FormItem>
-                <p id="register-language" className="text-small font-semibold text-ink-2">
+              <FormItem className="gap-2">
+                <p id="register-language" className="text-sm font-medium text-ink-2">
                   {t('account.register.language')}
                 </p>
                 <LanguageChoice
@@ -181,11 +195,12 @@ export default function RegisterPage() {
               </FormItem>
             )}
           />
+
           <FormField
             control={form.control}
             name="consent"
             render={({ field }) => (
-              <FormItem className="rounded-tile bg-surface-2 p-4">
+              <FormItem className="gap-2">
                 <div className="flex items-start gap-3">
                   <FormControl>
                     <Checkbox
@@ -194,30 +209,40 @@ export default function RegisterPage() {
                       className="mt-0.5"
                     />
                   </FormControl>
-                  <FormLabel className="text-body font-semibold text-ink">
+                  <FormLabel className="text-sm font-medium text-ink-2">
                     {t('account.register.consent')}
                   </FormLabel>
                 </div>
-                <p className="flex flex-wrap gap-x-4 gap-y-1 pl-8 text-small">
-                  <Link to="/terms" target="_blank" rel="noopener" className={linkClass}>
-                    {t('account.register.readTerms')}
-                  </Link>
-                  <Link to="/privacy" target="_blank" rel="noopener" className={linkClass}>
-                    {t('account.register.readPrivacy')}
-                  </Link>
+                <p className="flex flex-wrap gap-x-5 gap-y-2 pl-8 text-sm">
+                  <Button asChild variant="link" className={linkClass}>
+                    <Link to="/terms" target="_blank" rel="noopener">
+                      {t('account.register.readTerms')}
+                      <span className="sr-only"> ({t('account.gate.terms.newTab')})</span>
+                    </Link>
+                  </Button>
+                  <Button asChild variant="link" className={linkClass}>
+                    <Link to="/privacy" target="_blank" rel="noopener">
+                      {t('account.register.readPrivacy')}
+                      <span className="sr-only"> ({t('account.gate.terms.newTab')})</span>
+                    </Link>
+                  </Button>
                 </p>
                 <FormMessage className="pl-8" />
               </FormItem>
             )}
           />
+
           {rootError ? (
-            <p role="alert" className="text-small font-medium text-danger">
+            <p role="alert" className="text-sm font-medium text-danger">
               {rootError}
             </p>
           ) : null}
-          <Button type="submit" size="lg" loading={register.isPending} className="w-full">
-            {t('account.register.submit')}
-          </Button>
+          <div className="flex flex-col gap-3">
+            <Button type="submit" size="lg" loading={register.isPending} className="w-full">
+              {t('account.register.submit')}
+            </Button>
+            <p className="text-center text-sm text-ink-3">{t('account.register.demoNote')}</p>
+          </div>
         </form>
       </Form>
     </AuthPageShell>

@@ -20,6 +20,8 @@ interface RangeSelectProps {
   toLabel: string
   /** list the options newest first (years) */
   descending?: boolean
+  /** md: 40px fields (desktop panel, default); lg: 44px fields (phone sheet) */
+  size?: 'md' | 'lg'
   disabled?: boolean
   className?: string
 }
@@ -39,6 +41,7 @@ function RangeSelect({
   fromLabel,
   toLabel,
   descending = false,
+  size = 'md',
   disabled,
   className,
 }: RangeSelectProps) {
@@ -64,7 +67,10 @@ function RangeSelect({
         onChange(side === 'min' ? { min: number, max } : { min, max: number })
       }}
     >
-      <SelectTrigger aria-label={label} className="h-11 min-w-0 flex-1">
+      <SelectTrigger
+        aria-label={label}
+        className={cn('min-w-0 flex-1 tabular-nums', size === 'lg' ? 'h-11' : 'h-10')}
+      >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
@@ -85,7 +91,7 @@ function RangeSelect({
   )
 
   return (
-    <div data-slot="range-select" className={cn('flex gap-2', className)}>
+    <div data-slot="range-select" className={cn('grid grid-cols-2 gap-2', className)}>
       {field('min', min, fromLabel, t('common.from'))}
       {field('max', max, toLabel, t('common.to'))}
     </div>

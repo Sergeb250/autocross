@@ -25,11 +25,14 @@ import type {
 /**
  * Verification cases (BRIEF §9 /admin "Verification"): moderators and admins (section
  * "verification"). Documents are private and open only through a simulated signed link that
- * expires after 5 minutes; every opening is audited. Approval sets the subject's verification
+ * expires after the owner's documentLinkMinutes (5 by default) and needs the
+ * 'verification.documents' capability; every opening is audited. Decisions need
+ * 'verification.decide'. Approval sets the subject's verification
  * (status, scope kind and check date), which is the public scope text ("Business registration
  * checked with RDB on …"). Staff never decide on a case about themselves or their own business.
  */
 
+/** Default lifetime of a signed document link (the owner can change it: documentLinkMinutes). */
 export const SIGNED_LINK_TTL_MS = 5 * MINUTE
 
 const CASE_STATUSES = [
@@ -153,8 +156,9 @@ const openSchema = z.object({ caseId: idSchema, index: z.number().int().min(0).m
 
 /**
  * POST /api/v1/admin/verification-cases/:id/documents/:index/signed-link — a simulated signed
- * link "/signed/<caseId>/<fileName>?expires=<epoch seconds>" valid for 5 minutes. Writes the
- * audit entry 'verification.document_opened' (meta: index, fileName).
+ * link "/signed/<caseId>/<fileName>?expires=<epoch seconds>" valid for documentLinkMinutes
+ * (sensitive setting). Writes the audit entry 'verification.document_opened' (meta: index,
+ * fileName, minutes).
  */
 export function openDocument(
   caseId: string,
@@ -162,18 +166,20 @@ export function openDocument(
 ): Promise<ApiResponse<SignedDocumentLink>> {
   return call('admin.verification.openDocument', async () => {
     const value = parseInput(openSchema, { caseId, index })
-    const { db, actor } = await staffContext('verification')
+    const { db, actor } = await staffContext('verification', 'verification.documents')
     const kase = db.verificationCases.find((c) => c.id === value.caseId)
     if (!kase) throw fail.notFound('Verification case')
     const document = kase.documents[value.index]
     if (!document) throw fail.notFound('Document')
+    const minutes = db.settings.documentLinkMinutes > 0 ? db.settings.documentLinkMinutes : 5
     const issued = nowMs()
-    const expires = issued + SIGNED_LINK_TTL_MS
+    const expires = issued + minutes * MINUTE
     const link: SignedDocumentLink = {
       url: `/signed/${encodeURIComponent(kase.id)}/${encodeURIComponent(document.fileName)}?expires=${Math.floor(expires / 1000)}`,
       expiresAt: new Date(expires).toISOString(),
       label: document.label,
       fileName: document.fileName,
+      minutes,
     }
     write((w) =>
       w.appendAudit(
@@ -182,7 +188,7 @@ export function openDocument(
           action: 'verification.document_opened',
           targetType: 'verification_case',
           targetId: kase.id,
-          meta: { index: value.index, fileName: document.fileName },
+          meta: { index: value.index, fileName: document.fileName, minutes },
           at: new Date(issued).toISOString(),
         }),
       ),
@@ -230,7 +236,7 @@ export function decide(
   return call('admin.verification.decide', async () => {
     const id = parseInput(idSchema, caseId)
     const value = parseInput(decideSchema, input)
-    const { db, actor } = await staffContext('verification')
+    const { db, actor } = await staffContext('verification', 'verification.decide')
     const kase = db.verificationCases.find((c) => c.id === id)
     if (!kase) throw fail.notFound('Verification case')
     if (!OPEN.has(kase.status)) {

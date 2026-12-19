@@ -39,7 +39,7 @@ export function FeaturedCarousel({
     >
       <CarouselContent
         viewportClassName={cn(
-          size === 'hero' ? 'rounded-sheet py-2' : '-mx-5 px-5 py-2 md:mx-0 md:px-0',
+          size === 'hero' ? 'rounded-sheet py-2' : '-mx-4 px-4 py-2 md:mx-0 md:px-0',
         )}
       >
         {cars.map((car, index) => (

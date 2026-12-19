@@ -24,8 +24,12 @@ interface PageHeaderProps {
   actions?: React.ReactNode
   /** trail above the title; the last crumb is the current page */
   breadcrumb?: Crumb[]
-  /** small uppercase line above the title, e.g. "Updated 1 Nov 2026" */
+  /** short line above the title in gold, e.g. "Updated 1 Nov 2026" (Untitled "subheading") */
   eyebrow?: React.ReactNode
+  /** a 1px gray-200 rule under the header (Untitled page header with divider) */
+  divider?: boolean
+  /** tabs or a filter bar under the title row */
+  below?: React.ReactNode
   /**
    * The header is a desktop component: below 768px it is hidden and the page shows a
    * MobileHeader instead. Pass true to keep it on phones too (pages without a MobileHeader).
@@ -35,13 +39,19 @@ interface PageHeaderProps {
   className?: string
 }
 
-/** Desktop page header: breadcrumb, H1 title, description and actions on one baseline. */
+/**
+ * Page header (Untitled UI): breadcrumb, title (display-xs on phones, display-sm from 768px),
+ * supporting text in gray-600 and actions on the right, with an optional divider and a slot for
+ * tabs below.
+ */
 function PageHeader({
   title,
   description,
   actions,
   breadcrumb,
   eyebrow,
+  divider = false,
+  below,
   showOnMobile = false,
   titleId,
   className,
@@ -50,7 +60,8 @@ function PageHeader({
     <header
       data-slot="page-header"
       className={cn(
-        'flex-col gap-4 pt-8 pb-6 md:pt-10 md:pb-8',
+        'flex-col gap-4 pt-8 pb-8 md:gap-5 md:pb-6',
+        divider && 'border-b border-line pb-5 md:pb-5',
         showOnMobile ? 'flex' : 'hidden md:flex',
         className,
       )}
@@ -78,22 +89,22 @@ function PageHeader({
           </BreadcrumbList>
         </Breadcrumb>
       ) : null}
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
-        <div className="flex min-w-0 flex-col gap-2">
-          {eyebrow ? (
-            <p className="text-badge tracking-badge text-muted uppercase">{eyebrow}</p>
-          ) : null}
-          <h1 id={titleId} className="text-h1 text-balance text-ink">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-8">
+        <div className="flex min-w-0 flex-col gap-1">
+          {eyebrow ? <p className="text-sm font-semibold text-gold-ink">{eyebrow}</p> : null}
+          <h1
+            id={titleId}
+            className="text-display-xs font-semibold text-balance text-ink md:text-display-sm"
+          >
             {title}
           </h1>
-          {description ? (
-            <div className="max-w-2xl text-body text-ink-2 md:text-h3 md:font-medium">
-              {description}
-            </div>
-          ) : null}
+          {description ? <div className="max-w-3xl text-md text-ink-3">{description}</div> : null}
         </div>
-        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div> : null}
+        {actions ? (
+          <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>
+        ) : null}
       </div>
+      {below}
     </header>
   )
 }

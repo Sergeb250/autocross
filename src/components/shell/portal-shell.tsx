@@ -1,9 +1,11 @@
-import { ArrowUpRightIcon, MenuIcon, type LucideIcon } from 'lucide-react'
+import { MenuIcon, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router'
-import { IconCircle } from '@/components/brand/icon-circle'
+import { Link, NavLink, useLocation } from 'react-router'
 import { LanguageSwitch } from '@/components/brand/language-switch'
 import { Wordmark } from '@/components/brand/wordmark'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { StableText } from '@/components/ui/stable-label'
 import { useT, type TKey } from '@/lib/i18n'
@@ -21,6 +23,8 @@ export interface PortalNavItem {
   end?: boolean
   /** key into PortalShellProps.counts for a count badge ("review": 4) */
   countKey?: string
+  /** heading of the group this link belongs to; consecutive links with the same section group */
+  section?: TKey
 }
 
 export interface PortalShellProps {
@@ -40,6 +44,32 @@ export interface PortalShellProps {
   children: ReactNode
 }
 
+/** Groups consecutive nav items by their `section`. */
+function groupNav(nav: PortalNavItem[]) {
+  const groups: { section?: TKey; items: PortalNavItem[] }[] = []
+  for (const item of nav) {
+    const last = groups[groups.length - 1]
+    if (last && last.section === item.section) last.items.push(item)
+    else groups.push({ section: item.section, items: [item] })
+  }
+  return groups
+}
+
+// Original Untitled UI dashboard exports retain their intrinsic SVG dimensions.
+const navAssets: Record<string, string> = {
+  '/dashboard': 'BarChartSquare02',
+  '/admin': 'BarChartSquare02',
+  '/dashboard/inventory': 'Rows01',
+  '/admin/catalogue': 'Rows01',
+  '/admin/review': 'CheckDone01',
+  '/dashboard/performance': 'PieChart03',
+  '/admin/users': 'Users01',
+  '/dashboard/team': 'Users01',
+  '/admin/access': 'Users01',
+  '/account/settings': 'Settings01',
+  '/admin/settings': 'Settings01',
+  '/help': 'LifeBuoy01',
+}
 function PortalNav({
   nav,
   counts,
@@ -51,53 +81,71 @@ function PortalNav({
 }) {
   const t = useT()
   return (
-    <ul className="flex flex-col gap-1">
-      {nav.map((item) => {
-        const Icon = item.icon
-        const count = item.countKey ? counts?.[item.countKey] : undefined
-        return (
-          <li key={item.to}>
-            <NavLink
-              to={item.to}
-              end={item.end}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  'group/portal-link flex h-11 items-center gap-3 rounded-btn border px-3 text-body font-semibold',
-                  'transition-colors duration-150 ease-out',
-                  isActive
-                    ? 'border-gold bg-gold-soft font-bold text-gold-ink'
-                    : 'border-transparent text-ink-2 hover:bg-surface-2 hover:text-ink active:bg-gold-soft',
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon
-                    aria-hidden="true"
-                    strokeWidth={1.75}
-                    className={cn('size-5 shrink-0', isActive ? 'text-gold-ink' : 'text-muted')}
-                  />
-                  <span className="min-w-0 flex-1 truncate">
-                    <StableText>{t(item.label)}</StableText>
-                  </span>
-                  {count ? (
-                    <span
-                      className={cn(
-                        'flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-badge font-bold tabular-nums',
-                        isActive ? 'bg-surface text-gold-ink' : 'bg-surface-2 text-ink-2',
-                      )}
-                    >
-                      {count > 99 ? '99+' : count}
-                    </span>
-                  ) : null}
-                </>
-              )}
-            </NavLink>
-          </li>
-        )
-      })}
-    </ul>
+    <div className="flex flex-col gap-5">
+      {groupNav(nav).map((group, index) => (
+        <div key={group.section ?? `group-${index}`} className="flex flex-col gap-1">
+          {group.section ? (
+            <p className="px-3 pb-1 text-xs font-semibold text-muted">{t(group.section)}</p>
+          ) : null}
+          <ul className="flex flex-col gap-0.5">
+            {group.items.map((item) => {
+              const Icon = item.icon
+              const asset = navAssets[item.to]
+              const count = item.countKey ? counts?.[item.countKey] : undefined
+              return (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    onClick={onNavigate}
+                    className={({ isActive }) =>
+                      cn(
+                        'group/portal-link relative flex h-9 items-center gap-3 rounded-md px-2 text-sm font-semibold',
+                        'transition-colors duration-100 ease-linear',
+                        isActive
+                          ? 'bg-surface-2 text-ink'
+                          : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+                      )
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {asset ? (
+                          <img alt="" className="shrink-0" src={`/untitled-ui/${asset}.svg`} />
+                        ) : (
+                          <Icon
+                            aria-hidden="true"
+                            strokeWidth={2}
+                            className={cn(
+                              'size-5 shrink-0 transition-colors',
+                              isActive
+                                ? 'text-gold-600'
+                                : 'text-gray-400 group-hover/portal-link:text-gray-500',
+                            )}
+                          />
+                        )}
+                        <span className="min-w-0 flex-1 truncate">
+                          <StableText>{t(item.label)}</StableText>
+                        </span>
+                        {count ? (
+                          <Badge
+                            variant={isActive ? 'brand' : 'gray'}
+                            size="sm"
+                            className="tabular-nums"
+                          >
+                            {count > 99 ? '99+' : count}
+                          </Badge>
+                        ) : null}
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -107,19 +155,31 @@ function MarketplaceLink({ onNavigate }: { onNavigate?: () => void }) {
     <Link
       to="/"
       onClick={onNavigate}
-      className="flex h-11 items-center gap-3 rounded-btn px-3 text-body font-semibold text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-gold-ink"
+      className="flex h-9 items-center gap-3 rounded-md px-2 text-sm font-semibold text-ink-2 transition-colors duration-100 ease-linear hover:bg-surface-2 hover:text-ink"
     >
-      <ArrowUpRightIcon aria-hidden="true" strokeWidth={1.75} className="size-5 text-muted" />
+      <img alt="" src="/untitled-ui/HomeLine.svg" />
       {t('shell.portal.viewSite')}
     </Link>
   )
 }
 
+function PortalBrand({ title }: { title: string }) {
+  return (
+    <div className="flex flex-col items-start gap-2 px-1">
+      <Wordmark size="sm" className="self-start" />
+      <Badge variant="brand" size="sm" shape="badge">
+        {title}
+      </Badge>
+    </div>
+  )
+}
+
 /**
- * Seller dashboard and admin portal frame. Desktop (≥1024): a 264px white sidebar (wordmark,
- * portal name, switcher slot, links with optional count badges, link back to the marketplace)
- * next to a top bar with the primary action, bell, avatar menu and language. Phones and tablets:
- * a top bar with a menu circle that opens the same links in a sheet.
+ * Seller, admin and owner portal frame (Untitled UI sidebar navigation). Desktop (≥1024): a 280px
+ * white sidebar with the wordmark, portal badge, optional switcher, sectioned links with count
+ * badges and a gold icon on the current page, and a link back to the marketplace; a mobile top bar
+ * carries the primary action, notifications, language and the account menu. Phones and tablets: the
+ * same links in a slide-out sheet.
  */
 function PortalShell({
   title,
@@ -136,65 +196,115 @@ function PortalShell({
   const t = useT()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
+  const { pathname } = useLocation()
+  const overview = pathname === '/dashboard' || pathname === '/admin'
+  const [search, setSearch] = useState('')
+  const filtered = nav.filter((item) =>
+    t(item.label).toLowerCase().includes(search.trim().toLowerCase()),
+  )
 
   return (
-    <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+    <div
+      className={cn(
+        'min-h-dvh lg:grid lg:grid-cols-[var(--portal-sidebar)_minmax(0,1fr)]',
+        overview ? 'bg-surface-2' : 'bg-surface',
+      )}
+    >
       <SkipLink />
       <NavigationProgress />
 
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-surface lg:flex">
-        <div className="flex h-18 shrink-0 flex-col justify-center px-6">
-          <Wordmark size="sm" className="self-start" />
-          <p className="text-badge tracking-badge text-muted uppercase">{title}</p>
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface lg:flex">
+        <div className="flex flex-col gap-5 px-5 pt-5">
+          <PortalBrand title={title} />
+          <label className="relative flex items-center">
+            <img
+              alt=""
+              src="/untitled-ui/SearchLg.svg"
+              className="pointer-events-none absolute left-3"
+            />
+            <Input
+              type="search"
+              inputSize="sm"
+              aria-label={t('ui.filters.search')}
+              placeholder={t('ui.filters.search')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </label>
+          {primaryAction}
+          {switcher ? <div>{switcher}</div> : null}
         </div>
-        {switcher ? <div className="px-4 pb-4">{switcher}</div> : null}
-        <nav aria-label={title} className="flex-1 px-3 pt-2 pb-6">
-          <PortalNav nav={nav} counts={counts} />
+        <nav aria-label={title} className="mt-6 min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+          {filtered.length ? (
+            <PortalNav nav={filtered} counts={counts} onNavigate={() => setSearch('')} />
+          ) : (
+            <p className="text-sm text-ink-3">{t('filters.noMatches')}</p>
+          )}
         </nav>
-        <div className="border-t border-line px-3 py-3">
+        <div className="border-t border-line px-4 py-4">
           <MarketplaceLink />
+          <Link
+            className="flex h-9 items-center gap-3 rounded-md px-2 text-sm font-semibold text-ink-2 hover:bg-surface-2"
+            to="/help"
+          >
+            <img alt="" src="/untitled-ui/LifeBuoy01.svg" />
+            {t('shell.accountNav.help')}
+          </Link>
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-card border border-line p-2">
+            <AccountMenu user={user} extraItems={accountMenuItems} />
+            <LanguageSwitch variant="compact" />
+            <NotificationsBell
+              unread={unreadNotifications}
+              content={notificationsContent}
+              compact
+            />
+          </div>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface px-5 md:px-6 lg:h-18 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 md:px-8 lg:hidden">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <IconCircle label={t('a11y.openMenu')} compact className="lg:hidden">
-                <MenuIcon strokeWidth={1.75} />
-              </IconCircle>
+              <Button
+                variant="tertiary"
+                size="icon"
+                aria-label={t('a11y.openMenu')}
+                className="-ml-2 lg:hidden"
+              >
+                <MenuIcon strokeWidth={2} />
+              </Button>
             </SheetTrigger>
-            <SheetContent side="left" aria-describedby={undefined} className="max-w-xs">
+            <SheetContent side="left" aria-describedby={undefined} className="max-w-[18rem]">
               <SheetHeader>
-                <Wordmark size="sm" className="self-start" />
-                <SheetTitle className="text-badge tracking-badge text-muted uppercase">
-                  {title}
-                </SheetTitle>
+                <SheetTitle className="sr-only">{title}</SheetTitle>
+                <PortalBrand title={title} />
               </SheetHeader>
               {switcher ? <div className="px-4 pb-4">{switcher}</div> : null}
-              <nav aria-label={title} className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+              <nav aria-label={title} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
                 <PortalNav nav={nav} counts={counts} onNavigate={closeMenu} />
               </nav>
-              <div className="border-t border-line px-3 py-3 pb-safe">
+              <div className="flex flex-col gap-2 border-t border-line px-4 py-3 pb-safe">
+                <LanguageSwitch variant="full" className="self-start" />
                 <MarketplaceLink onNavigate={closeMenu} />
               </div>
             </SheetContent>
           </Sheet>
-          <div className="flex min-w-0 flex-col lg:hidden">
-            <Wordmark size="sm" className="self-start" />
-            <span className="truncate text-badge tracking-badge text-muted uppercase">{title}</span>
+          <div className="flex min-w-0 items-center lg:hidden">
+            <Wordmark size="sm" className="self-center" />
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             {primaryAction}
             <NotificationsBell
               unread={unreadNotifications}
               content={notificationsContent}
               compact
             />
-            <AccountMenu user={user} extraItems={accountMenuItems} />
-            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line md:block" />
             <LanguageSwitch variant="compact" className="hidden md:inline-flex" />
+            <span aria-hidden="true" className="hidden h-6 w-px bg-line md:block" />
+            <AccountMenu user={user} extraItems={accountMenuItems} />
           </div>
         </header>
 
@@ -204,4 +314,4 @@ function PortalShell({
   )
 }
 
-export { PortalShell }
+export { PortalNav, PortalShell }

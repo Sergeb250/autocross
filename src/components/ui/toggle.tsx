@@ -11,20 +11,20 @@ import { cn } from '@/lib/utils'
  */
 const toggleVariants = cva(
   [
-    'relative inline-flex shrink-0 items-center justify-center gap-2 rounded-full border whitespace-nowrap select-none',
-    'border-line bg-surface text-body font-semibold text-ink-2',
-    'transition-[color,background-color,border-color] duration-200 ease-out',
-    'hover:border-gold hover:text-ink active:bg-gold-soft',
-    'data-[state=on]:border-gold data-[state=on]:bg-gold-soft data-[state=on]:font-bold data-[state=on]:text-gold-ink data-[state=on]:active:bg-gold-press',
-    'aria-invalid:border-danger',
-    'disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-muted disabled:opacity-70',
-    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+    'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-btn border whitespace-nowrap select-none',
+    'border-line-strong bg-surface text-sm font-semibold text-ink-2 shadow-xs',
+    'transition-[color,background-color,border-color] duration-100 ease-linear',
+    'hover:bg-surface-2 hover:text-ink active:bg-surface-3',
+    'data-[state=on]:border-solid data-[state=on]:bg-solid data-[state=on]:text-white data-[state=on]:hover:bg-solid-hover',
+    'aria-invalid:border-danger-300',
+    'disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-muted disabled:shadow-none',
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5 data-[state=on]:[&_svg]:text-white",
   ],
   {
     variants: {
       size: {
-        sm: 'h-10 px-4 after:absolute after:inset-x-0 after:-inset-y-0.5',
-        md: 'h-11 px-5',
+        sm: 'h-9 px-3 after:absolute after:inset-x-0 after:-inset-y-1',
+        md: 'h-10 px-3.5 after:absolute after:inset-x-0 after:-inset-y-0.5',
         icon: 'size-10 after:absolute after:-inset-0.5',
       },
     },

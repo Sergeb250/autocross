@@ -1,13 +1,17 @@
-import { useT } from '@/lib/i18n'
-import { usePageTitle } from '@/lib/use-page-title'
-
-/** Route shell registered by the lead in Phase 1. The owning workstream builds the screen here. */
+import { PortalPage } from '@/components/data/portal'
+import { useAdminBusinesses, useReinstateBusiness, useSuspendBusiness } from '@/services/queries'
+import { Directory } from '../directory'
 export default function BusinessesPage() {
-  const t = useT()
-  usePageTitle(t('admin.meta.businesses'))
+  const query = useAdminBusinesses(),
+    suspend = useSuspendBusiness(),
+    restore = useReinstateBusiness()
   return (
-    <main className="container-app py-10">
-      <h1 className="text-h1">{t('admin.meta.businesses')}</h1>
-    </main>
+    <PortalPage title="admin.meta.businesses" queries={[query]}>
+      <Directory
+        rows={query.data ?? []}
+        suspend={suspend.mutateAsync}
+        restore={restore.mutateAsync}
+      />
+    </PortalPage>
   )
 }

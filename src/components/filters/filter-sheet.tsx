@@ -48,7 +48,8 @@ interface FilterSheetProps {
 }
 
 /**
- * FilterSheet: the phone /cars filters (BRIEF §9, ref 02) in a vaul Drawer: make → model →
+ * FilterSheet: the phone /cars filters (BRIEF §9, ref 02) in a vaul Drawer, grouped by gray-200
+ * rules in the Untitled style: make → model →
  * generation → trim, condition, histogram price (RWF/USD), year, mileage, fuel, transmission,
  * engine, body type, drive, district, seller type, verified only and sort. Changes stay in a
  * draft; the sticky footer has Reset and a live "Show 128 cars" (useCarCount on the draft).
@@ -89,7 +90,9 @@ function FilterSheet({
 
 function ChipRow({ children, scroll = false }: { children: React.ReactNode; scroll?: boolean }) {
   return scroll ? (
-    <div className="-mx-6 no-scrollbar flex gap-2 overflow-x-auto px-6 py-0.5">{children}</div>
+    <div className="-mx-4 no-scrollbar flex gap-2 overflow-x-auto px-4 py-1 md:-mx-6 md:px-6">
+      {children}
+    </div>
   ) : (
     <div className="flex flex-wrap gap-2">{children}</div>
   )
@@ -118,7 +121,7 @@ function FilterSheetBody({
         <DrawerTitle>{t('filters.sheetTitle')}</DrawerTitle>
         <DrawerDescription className="sr-only">{t('filters.title')}</DrawerDescription>
       </DrawerHeader>
-      <DrawerBody className="flex flex-col gap-7 pb-6">
+      <DrawerBody className="flex flex-col divide-y divide-line pb-6 *:py-5 *:first:pt-1">
         <FilterSection title={t('filters.make')}>
           <ChipRow scroll>
             <Chip
@@ -259,6 +262,7 @@ function FilterSheetBody({
             options={yearOptions(facets?.year)}
             format={String}
             descending
+            size="lg"
             min={draft.yearMin}
             max={draft.yearMax}
             fromLabel={t('filters.yearFrom')}
@@ -271,6 +275,7 @@ function FilterSheetBody({
           <RangeSelect
             options={MILEAGE_STEPS}
             format={format.km}
+            size="lg"
             min={draft.mileageMin}
             max={draft.mileageMax}
             fromLabel={t('filters.mileageFrom')}
@@ -315,6 +320,7 @@ function FilterSheetBody({
           <RangeSelect
             options={ENGINE_STEPS}
             format={format.cc}
+            size="lg"
             min={draft.engineMin}
             max={draft.engineMax}
             fromLabel={t('filters.engineFrom')}
@@ -389,8 +395,8 @@ function FilterSheetBody({
           </ChipRow>
         </FilterSection>
 
-        <label className="flex min-h-11 items-center justify-between gap-3">
-          <span className="text-body font-semibold text-ink">{t('filters.verifiedOnly')}</span>
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
+          <span className="text-sm font-semibold text-ink-2">{t('filters.verifiedOnly')}</span>
           <Switch
             checked={draft.verifiedOnly ?? false}
             onCheckedChange={(on) => patch({ verifiedOnly: on || undefined })}
@@ -412,19 +418,21 @@ function FilterSheetBody({
           </ChipRow>
         </FilterSection>
       </DrawerBody>
-      <DrawerFooter className="flex-row gap-3 bg-surface">
+      <DrawerFooter className="flex-row gap-3 bg-surface pb-[calc(16px+env(safe-area-inset-bottom))]">
         <Button variant="secondary" size="lg" onClick={() => setDraft(resetCarFilters(draft))}>
           {t('filters.reset')}
         </Button>
         <Button
           size="lg"
-          className="flex-1"
+          className="min-w-0 flex-1"
           loading={data.countLoading && data.count === undefined}
           onClick={() => onApply(draft)}
         >
-          {data.count !== undefined
-            ? t('filters.showCars', { count: data.count })
-            : t('filters.showResults')}
+          <span className="truncate tabular-nums">
+            {data.count !== undefined
+              ? t('filters.showCars', { count: data.count })
+              : t('filters.showResults')}
+          </span>
         </Button>
       </DrawerFooter>
     </>

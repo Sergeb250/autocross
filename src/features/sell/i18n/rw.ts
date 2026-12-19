@@ -34,9 +34,9 @@ export const sellRw: Translation<typeof sellEn> = {
       cta: 'Injira ugurishe', // TODO(native-review)
     },
     buyer: {
-      title: "Hindukira kuri konti y'ugurisha", // TODO(native-review)
-      body: "Konti z'abaguzi ntizishobora gushyiraho amatangazo muri iyi demo. Komeza nk'ugurisha wa demo.", // TODO(native-review)
-      cta: "Komeza nk'ugurisha", // TODO(native-review)
+      title: 'Gurisha ukoresheje iyi konti', // TODO(native-review)
+      body: 'Ibyo wakunze n’ishakisha wabitse bizagumaho. Abaguzi bazashobora kuguhamagara kuri nimero igaragara ku matangazo yawe.', // TODO(native-review)
+      cta: 'Tangira kugurisha', // TODO(native-review)
     },
     staff:
       "Abagenzuzi n'abayobozi ntibashobora gushyiraho amatangazo. Hindura uruhare muri menu ya konti.", // TODO(native-review)

@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils'
  */
 const toastClassNames = {
   toast: cn(
-    'group/toast flex w-(--width) items-center gap-3 rounded-tile border border-line bg-surface p-4 font-sans text-body text-ink shadow-float',
+    'group/toast flex w-(--width) items-center gap-3 rounded-card border border-line bg-surface p-4 font-sans text-sm text-ink shadow-lg',
     'has-data-description:items-start',
     // toasts stacked behind the front one keep only their frame
     'data-[expanded=false]:data-[front=false]:*:opacity-0',
@@ -29,18 +29,18 @@ const toastClassNames = {
   icon: 'relative flex size-5 shrink-0 items-center justify-center group-has-data-description/toast:mt-px [&_svg]:size-5',
   content: 'flex min-w-0 flex-1 flex-col gap-0.5',
   title: 'font-semibold text-ink',
-  description: 'text-small text-ink-2',
+  description: 'text-sm text-ink-3',
   actionButton: cn(
-    'relative inline-flex h-9 shrink-0 cursor-pointer items-center self-center rounded-full border border-gold bg-surface px-4 text-small font-semibold whitespace-nowrap text-gold-ink shadow-card',
-    'transition-colors duration-200 ease-out after:absolute after:-inset-1 hover:bg-gold-soft active:bg-gold-press',
+    'relative inline-flex h-9 shrink-0 cursor-pointer items-center self-center rounded-btn bg-solid px-3 text-sm font-semibold whitespace-nowrap text-white shadow-xs-skeuomorphic',
+    'transition-colors duration-100 ease-linear after:absolute after:-inset-1 hover:bg-solid-hover',
   ),
   cancelButton: cn(
-    'relative inline-flex h-9 shrink-0 cursor-pointer items-center self-center rounded-full border border-line bg-surface px-4 text-small font-semibold whitespace-nowrap text-ink',
-    'transition-colors duration-200 ease-out after:absolute after:-inset-1 hover:border-gold active:bg-gold-soft',
+    'relative inline-flex h-9 shrink-0 cursor-pointer items-center self-center rounded-btn bg-surface px-3 text-sm font-semibold whitespace-nowrap text-ink-2 shadow-xs-skeuomorphic ring-1 ring-line-strong ring-inset',
+    'transition-colors duration-100 ease-linear after:absolute after:-inset-1 hover:bg-surface-2',
   ),
   closeButton: cn(
-    'relative order-last -my-1 -mr-1 flex size-8 shrink-0 cursor-pointer items-center justify-center self-start rounded-full text-muted',
-    'transition-colors duration-200 ease-out after:absolute after:-inset-1.5 hover:bg-surface-2 hover:text-ink active:bg-gold-soft',
+    'relative order-last -my-1 -mr-1 flex size-8 shrink-0 cursor-pointer items-center justify-center self-start rounded-btn text-gray-400',
+    'transition-colors duration-100 ease-linear after:absolute after:-inset-1.5 hover:bg-surface-2 hover:text-gray-500',
   ),
 }
 
@@ -52,11 +52,11 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
       className="toaster group"
       customAriaLabel={t('nav.notifications')}
       icons={{
-        success: <CircleCheckIcon strokeWidth={1.75} className="text-success" />,
-        info: <InfoIcon strokeWidth={1.75} className="text-gold-ink" />,
-        warning: <TriangleAlertIcon strokeWidth={1.75} className="text-warning" />,
-        error: <CircleXIcon strokeWidth={1.75} className="text-danger" />,
-        loading: <LoaderCircleIcon strokeWidth={1.75} className="animate-spin text-gold-ink" />,
+        success: <CircleCheckIcon strokeWidth={2} className="text-success-600" />,
+        info: <InfoIcon strokeWidth={2} className="text-gold-600" />,
+        warning: <TriangleAlertIcon strokeWidth={2} className="text-warning-600" />,
+        error: <CircleXIcon strokeWidth={2} className="text-danger-600" />,
+        loading: <LoaderCircleIcon strokeWidth={2} className="animate-spin text-ink-3" />,
         close: <XIcon strokeWidth={1.75} className="size-4" />,
       }}
       toastOptions={{

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { ErrorState } from '@/components/feedback/error-state'
 import { ListingImage } from '@/components/media'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -34,6 +34,7 @@ import {
 } from '../components/fields'
 import { newFitmentRow, type FitmentRowValue } from '../components/fitment-row-value'
 import { FitmentRows } from '../components/fitment-rows'
+import { BusinessField } from '../components/business-field'
 import { PhotoStep } from '../components/photo-step'
 import { SellerGate } from '../components/seller-gate'
 import { useWizard } from '../components/use-wizard'
@@ -57,6 +58,7 @@ const RETURNS: readonly ReturnPolicy[] = [
 ]
 
 interface PartValues extends Record<string, unknown> {
+  businessId?: string
   categoryId: string
   subcategoryId: string
   nameEn: string
@@ -161,10 +163,11 @@ function PartWizard({ editId }: { editId?: string }) {
   const locale = useLocale()
   const format = useFormat()
   const role = useAppStore((s) => s.session.role)
+  const [params] = useSearchParams()
   const w = useWizard<PartValues>({
     listingType: 'part',
     ...(editId ? { listingId: editId } : {}),
-    initial: INITIAL,
+    initial: { ...INITIAL, businessId: editId ? '' : (params.get('business') ?? '') },
     canSave: role !== 'visitor',
   })
   const v = w.values
@@ -369,7 +372,10 @@ function PartWizard({ editId }: { editId?: string }) {
       const draftOpt = w.draftId ? { draftId: w.draftId } : {}
       const saved = editId
         ? await update.mutateAsync({ id: editId, patch: input, ...draftOpt })
-        : await create.mutateAsync({ input, ...draftOpt })
+        : await create.mutateAsync({
+            input: v.businessId ? { ...input, businessId: v.businessId } : input,
+            ...draftOpt,
+          })
       let status = saved.status
       if (status === 'draft' || status === 'changes_requested' || status === 'expired') {
         status = (await submit.mutateAsync({ listingType: 'part', listingId: saved.id })).status
@@ -435,6 +441,12 @@ function PartWizard({ editId }: { editId?: string }) {
       {w.step === 0 ? (
         <>
           <StepTitle title={t('sell.steps.identity')} />
+          {!editId && (
+            <BusinessField
+              value={v.businessId ?? ''}
+              onChange={(businessId) => w.patch({ businessId })}
+            />
+          )}
           <FieldGrid>
             <SelectField
               label={t('sell.part.category')}

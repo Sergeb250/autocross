@@ -6,9 +6,13 @@
  *   cover). Listings of the same model reuse the same photos, so the gallery never repeats an
  *   image and never shows another model. How many photos a car gets depends on what freely
  *   licensed photos exist for that generation (decision D-018).
- * - Parts: 1 to 3 photos of the part category (the image key "part-<top category slug>"), with the
- *   first photo rotated between listings. They are illustrative category photos, and the alt text
- *   says so.
+ * - Parts: 1 to 3 representative photos of the part's own type, never of another product. A
+ *   photo is used only when it shows the listing's subcategory: first the photos stored under the
+ *   subcategory key ("part-<subcategory slug>", e.g. "part-headlamps"), otherwise the older
+ *   category photos that PART_PHOTO_SUBCATEGORIES says show that subcategory. A part with no
+ *   matching photo gets no media, so the UI shows its ImageWell (BRIEF §8 fallback) instead of a
+ *   wrong picture. The first photo rotates between listings; the alt text says the photo is
+ *   representative.
  *
  * An empty manifest gives listings without media.
  */
@@ -50,15 +54,69 @@ export function carMedia(car: CarListing, modelId: ID, manifest: Manifest): Medi
   })
 }
 
+/**
+ * Category photos (keyed by top category) and the subcategories each one truly shows. A photo
+ * that is not listed here is never used for a part of another type: a headlamp never gets an
+ * alternator, an air filter never gets an oil filter.
+ */
+export const PART_PHOTO_SUBCATEGORIES: Record<string, readonly string[]> = {
+  'part-engine-01': ['spark-plugs'],
+  'part-engine-02': ['spark-plugs'],
+  'part-engine-03': ['spark-plugs'],
+  'part-filters-01': ['oil-filters'],
+  'part-filters-02': ['oil-filters'],
+  'part-filters-03': ['oil-filters'],
+  'part-filters-04': ['oil-filters'],
+  'part-brakes-01': ['brake-discs', 'brake-calipers'],
+  'part-brakes-02': ['brake-pads'],
+  'part-brakes-03': ['brake-discs', 'brake-calipers'],
+  'part-suspension-steering-01': ['tie-rod-ends'],
+  'part-suspension-steering-02': ['tie-rod-ends'],
+  'part-electrical-lighting-01': ['alternators'],
+  'part-electrical-lighting-02': ['alternators'],
+  'part-electrical-lighting-03': ['alternators'],
+  'part-cooling-01': ['radiators'],
+  'part-cooling-02': ['radiators'],
+  'part-cooling-03': ['radiators'],
+  'part-transmission-clutch-01': ['clutch-cylinders'],
+  'part-transmission-clutch-02': ['clutch-kits'],
+  'part-body-mirrors-01': ['side-mirrors'],
+  'part-body-mirrors-02': ['side-mirrors'],
+  'part-body-mirrors-03': ['side-mirrors'],
+  'part-tyres-wheels-01': ['alloy-wheels', 'tyres'],
+  'part-tyres-wheels-02': ['alloy-wheels', 'tyres'],
+  'part-batteries-01': ['car-batteries'],
+  'part-batteries-02': ['car-batteries'],
+}
+
+/** "cat-filters-air-filters" in "cat-filters" → "air-filters" */
+export function partSubcategorySlug(part: Pick<PartListing, 'categoryId' | 'subcategoryId'>): string | undefined {
+  const sub = part.subcategoryId
+  if (!sub || !sub.startsWith(`${part.categoryId}-`)) return undefined
+  return sub.slice(part.categoryId.length + 1)
+}
+
+/** The photos that show this part's type, in curator order (may be empty). */
+export function partPhotoAssets(
+  part: Pick<PartListing, 'categoryId' | 'subcategoryId'>,
+  manifest: Manifest,
+): ImageAsset[] {
+  const sub = partSubcategorySlug(part)
+  if (!sub) return []
+  const own = manifest[`part-${sub}`]
+  if (own && own.length > 0) return own
+  const category = manifest[`part-${part.categoryId.replace(/^cat-/, '')}`] ?? []
+  return category.filter((asset) => PART_PHOTO_SUBCATEGORIES[asset.id]?.includes(sub))
+}
+
 export function partMedia(part: PartListing, index: number, manifest: Manifest): Media[] {
-  const topSlug = part.categoryId.replace(/^cat-/, '')
-  const assets = manifest[`part-${topSlug}`]
-  if (!assets || assets.length === 0) return []
+  const assets = partPhotoAssets(part, manifest)
+  if (assets.length === 0) return []
   const count = 1 + (index % Math.min(3, assets.length))
   const start = index % assets.length
   const picked: ImageAsset[] = []
   for (let i = 0; i < count; i++) picked.push(assets[(start + i) % assets.length]!)
   return picked.map((asset, order) =>
-    toMedia(part.id, asset, order, `${asset.subject}, illustrative photo`),
+    toMedia(part.id, asset, order, `${asset.subject}, representative photo`),
   )
 }

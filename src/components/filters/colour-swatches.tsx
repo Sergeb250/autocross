@@ -27,8 +27,8 @@ interface ColourSwatchesProps {
 }
 
 /**
- * ColourSwatches: round colour buttons (ref 05). Selected swatches get a gold ring with a 2px gap
- * and a check mark. Each swatch is a toggle with aria-pressed and a 44px target.
+ * ColourSwatches: round colour buttons (ref 05). Selected swatches get a gold-500 ring with a 2px
+ * gap and a check mark. Each swatch is a toggle with aria-pressed and a 44px target.
  */
 function ColourSwatches({
   options,
@@ -75,17 +75,17 @@ function ColourSwatches({
               className={cn(
                 'flex items-center justify-center rounded-full transition-[box-shadow,transform] duration-200 ease-out',
                 size === 'md' ? 'size-8' : 'size-7',
-                option.light && 'border border-line',
-                'group-hover/swatch:ring-2 group-hover/swatch:ring-gold-soft group-hover/swatch:ring-offset-2 group-hover/swatch:ring-offset-surface',
+                option.light ? 'border border-line-strong' : 'border border-black/10',
+                'group-hover/swatch:ring-2 group-hover/swatch:ring-gray-200 group-hover/swatch:ring-offset-2 group-hover/swatch:ring-offset-surface',
                 'group-active/swatch:scale-95',
                 selected &&
-                  'ring-2 ring-gold ring-offset-2 ring-offset-surface group-hover/swatch:ring-gold',
+                  'ring-2 ring-gold-500 ring-offset-2 ring-offset-surface group-hover/swatch:ring-gold-500',
               )}
             >
               {selected ? (
                 <CheckIcon
                   strokeWidth={2.5}
-                  className={cn('size-4', option.light ? 'text-ink' : 'text-white')}
+                  className={cn('size-4', option.light ? 'text-gray-900' : 'text-white')}
                 />
               ) : null}
             </span>

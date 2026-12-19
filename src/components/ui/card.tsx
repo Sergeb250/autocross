@@ -1,13 +1,13 @@
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
-/** Card: white, radius 22, hairline border, card shadow, 20px padding. */
+/** Card (Untitled UI): white, 12px corners, 1px gray-200 border, xs shadow, 20px padding (24 from md). */
 function Card({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card"
       className={cn(
-        'flex flex-col gap-5 rounded-card border border-line bg-surface p-5 text-ink shadow-card',
+        'flex flex-col gap-5 rounded-card border border-line bg-surface p-5 text-ink shadow-xs md:p-6',
         className,
       )}
       {...props}
@@ -29,14 +29,14 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="card-title" className={cn('text-h3 text-ink', className)} {...props} />
+  return <div data-slot="card-title" className={cn('text-lg font-semibold text-ink', className)} {...props} />
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-description"
-      className={cn('text-small text-muted', className)}
+      className={cn('text-sm text-ink-3', className)}
       {...props}
     />
   )

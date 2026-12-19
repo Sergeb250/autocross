@@ -30,7 +30,7 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        'fixed inset-0 z-50 bg-scrim',
+        'fixed inset-0 z-50 bg-scrim backdrop-blur-[6px]',
         'duration-200 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
         className,
       )}
@@ -54,7 +54,7 @@ function AlertDialogContent({
         data-size={size}
         className={cn(
           'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2.5rem)] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto',
-          'rounded-sheet bg-surface p-6 text-ink shadow-float data-[size=default]:max-w-lg data-[size=sm]:max-w-sm',
+          'rounded-card bg-surface p-4 text-ink shadow-xl data-[size=default]:max-w-lg data-[size=sm]:max-w-sm sm:rounded-sheet sm:p-6',
           'duration-200 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
           className,
@@ -70,7 +70,7 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>)
     <div
       data-slot="alert-dialog-header"
       className={cn(
-        'grid gap-2 text-left has-data-[slot=alert-dialog-media]:gap-3',
+        'grid gap-1 text-left has-data-[slot=alert-dialog-media]:gap-3',
         'group-data-[size=sm]/alert-dialog-content:place-items-center group-data-[size=sm]/alert-dialog-content:text-center',
         className,
       )}
@@ -84,7 +84,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>)
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        'flex flex-col-reverse gap-3 *:w-full md:flex-row md:justify-end md:*:w-auto',
+        'flex flex-col-reverse gap-3 pt-2 *:w-full md:flex-row md:justify-end md:*:w-auto',
         'group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 group-data-[size=sm]/alert-dialog-content:*:w-full',
         className,
       )}
@@ -100,7 +100,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn('text-h2 text-ink', className)}
+      className={cn('text-lg font-semibold text-ink', className)}
       {...props}
     />
   )
@@ -113,19 +113,19 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn('text-body text-ink-2', className)}
+      className={cn('text-sm text-ink-3', className)}
       {...props}
     />
   )
 }
 
-/** Optional icon well above the title: gold-soft circle with a gold-ink icon. */
+/** Optional featured icon above the title (Untitled "light" featured icon, gray by default). */
 function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="alert-dialog-media"
       className={cn(
-        "mb-1 inline-flex size-12 items-center justify-center rounded-full bg-gold-soft text-gold-ink *:[svg:not([class*='size-'])]:size-6",
+        "mb-1 inline-flex size-12 items-center justify-center rounded-full bg-surface-3 text-ink-3 *:[svg:not([class*='size-'])]:size-6",
         className,
       )}
       {...props}

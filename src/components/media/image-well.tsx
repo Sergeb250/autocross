@@ -17,9 +17,9 @@ interface ImageWellProps {
 }
 
 /**
- * ImageWell: the honest fallback for a listing without a usable photo (BRIEF §4): a warm white
- * surface-2 well with the make and model in muted text. No pictograms, no placeholder art.
- * Size it with className (aspect ratio, radius); it fills its box.
+ * ImageWell: the honest fallback for a listing without a usable photo (BRIEF §4): a gray-50 well
+ * with the make and model (or the part name) in gray text and "No photo yet" under it. No
+ * pictograms, no placeholder art. Size it with className (aspect ratio, radius); it fills its box.
  */
 function ImageWell({
   make,
@@ -36,29 +36,31 @@ function ImageWell({
     : (label ?? t('listing.card.noPhoto'))
   const a11y: React.ComponentProps<'div'> = decorative
     ? { 'aria-hidden': true }
-    : { role: 'img', 'aria-label': name }
+    : { role: 'img', 'aria-label': `${name}. ${t('listing.card.noPhoto')}` }
 
   return (
     <div
       data-slot="image-well"
       {...a11y}
       className={cn(
-        'flex size-full flex-col items-center justify-center gap-1 overflow-hidden bg-surface-2 p-4 text-center select-none',
+        'flex size-full flex-col items-center justify-center gap-1 overflow-hidden bg-surface-2 p-3 text-center select-none',
         className,
       )}
     >
       {hasVehicle ? (
         <>
           {make ? (
-            <span className="text-badge tracking-badge text-muted uppercase">{make}</span>
+            <span className={cn('font-medium text-ink-3', size === 'sm' ? 'text-xs' : 'text-sm')}>
+              {make}
+            </span>
           ) : null}
           {model ? (
             <span
               className={cn(
-                'line-clamp-2 font-bold text-muted',
-                size === 'sm' && 'text-small',
-                size === 'md' && 'text-h3',
-                size === 'lg' && 'text-h2',
+                'line-clamp-2 font-semibold text-muted',
+                size === 'sm' && 'text-sm',
+                size === 'md' && 'text-lg',
+                size === 'lg' && 'text-display-xs',
               )}
             >
               {model}
@@ -68,13 +70,16 @@ function ImageWell({
       ) : (
         <span
           className={cn(
-            'line-clamp-3 font-semibold text-muted',
-            size === 'lg' ? 'text-body' : 'text-small',
+            'line-clamp-3 font-semibold [overflow-wrap:anywhere] text-muted',
+            size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-lg' : 'text-sm',
           )}
         >
           {name}
         </span>
       )}
+      {size !== 'sm' && (hasVehicle || label) ? (
+        <span className="text-xs text-ink-3">{t('listing.card.noPhoto')}</span>
+      ) : null}
     </div>
   )
 }

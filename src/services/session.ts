@@ -75,13 +75,15 @@ export function requireRole(actor: Actor, roles: readonly Role[]): SignedInActor
 
 export function requireSeller(actor: Actor): SignedInActor {
   const signedIn = requireUser(actor)
-  if (!isSeller(signedIn.role)) throw fail.forbidden('Only sellers can do this.', { reason: 'role' })
+  if (!isSeller(signedIn.role) || !isSeller(signedIn.user.role))
+    throw fail.forbidden('Only sellers can do this.', { reason: 'role' })
   return signedIn
 }
 
 export function requireStaff(actor: Actor): SignedInActor {
   const signedIn = requireUser(actor)
-  if (!isStaff(signedIn.role)) throw fail.forbidden('Only moderators and admins can do this.', { reason: 'role' })
+  if (!isStaff(signedIn.role) || !isStaff(signedIn.user.role))
+    throw fail.forbidden('Only moderators and admins can do this.', { reason: 'role' })
   return signedIn
 }
 

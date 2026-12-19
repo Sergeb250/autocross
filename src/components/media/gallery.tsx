@@ -24,7 +24,7 @@ interface GalleryProps {
   resolveSrc?: (url: string) => string | undefined
   /**
    * hero: edge to edge, no frame (phone detail page, over the glow)
-   * framed: radius 22 frame with a hairline border (desktop detail, part detail)
+   * framed: 12px frame with a hairline border (desktop detail, part detail)
    */
   variant?: 'hero' | 'framed'
   /** thumbnail strip under the photos from 1024px (default true) */
@@ -33,6 +33,13 @@ interface GalleryProps {
   priority?: boolean
   /** photo frame aspect ratio classes, default "aspect-[4/3]" */
   aspectClassName?: string
+  /** "contain" for part photos on gray (default "cover") */
+  fit?: 'cover' | 'contain'
+  /**
+   * A label over the current photo (bottom left), e.g. "Representative photo" for library photos
+   * of a part category. A function gets the current photo and returns the label or null.
+   */
+  note?: React.ReactNode | ((media: Media) => React.ReactNode)
   className?: string
   /** called with the current photo index (0-based) */
   onIndexChange?: (index: number) => void
@@ -59,11 +66,15 @@ function useSelectedIndex(api: CarouselApi): number {
   )
 }
 
+/** Small white label over a photo (counter, notes). */
+const PHOTO_LABEL =
+  'pointer-events-none absolute z-10 inline-flex min-h-6 items-center rounded-md bg-surface/95 px-2 py-0.5 text-xs font-semibold text-ink-2 shadow-xs ring-1 ring-black/8 ring-inset'
+
 /**
  * Gallery (BRIEF §9): a swipeable Embla carousel of the listing photos with Exterior | Interior |
  * Engine tabs (only for kinds present, and only when there are at least two), a "3/12" counter,
  * previous / next buttons from 768px and a thumbnail strip from 1024px. Arrow keys move between
- * photos when the carousel has focus; tabs and thumbnails are buttons.
+ * photos when the carousel has focus; tabs and thumbnails are buttons. No photos: the ImageWell.
  */
 function Gallery({
   media,
@@ -74,6 +85,8 @@ function Gallery({
   thumbnails = true,
   priority = false,
   aspectClassName = 'aspect-[4/3]',
+  fit = 'cover',
+  note,
   className,
   onIndexChange,
 }: GalleryProps) {
@@ -85,7 +98,7 @@ function Gallery({
   const total = slides.length
   const frame = cn(
     'relative overflow-hidden bg-surface-2',
-    variant === 'framed' && 'rounded-card border border-line',
+    variant === 'framed' && 'rounded-xl border border-line',
     aspectClassName,
   )
 
@@ -105,6 +118,8 @@ function Gallery({
 
   const activeGroup = slides[selected]?.group
   const showTabs = tabs.length >= 2
+  const current = slides[selected]?.media
+  const noteText = current ? (typeof note === 'function' ? note(current) : note) : null
 
   return (
     <div data-slot="gallery" className={cn('flex min-w-0 flex-col gap-3', className)}>
@@ -112,7 +127,7 @@ function Gallery({
         setApi={setApi}
         opts={{ loop: false, align: 'start' }}
         aria-label={t('listing.gallery.label', { title })}
-        className={cn('group/gallery', variant === 'framed' && 'rounded-card')}
+        className={cn('group/gallery', variant === 'framed' && 'rounded-xl')}
         tabIndex={0}
       >
         <CarouselContent viewportClassName={frame} className="-ml-0 h-full">
@@ -129,8 +144,10 @@ function Gallery({
                 priority={priority && index === 0}
                 resolveSrc={resolveSrc}
                 fallback={fallback}
+                fit={fit}
                 wellSize="lg"
                 className="size-full"
+                imgClassName={fit === 'contain' ? 'p-4 mix-blend-multiply' : undefined}
               />
             </CarouselItem>
           ))}
@@ -141,10 +158,15 @@ function Gallery({
             <CarouselNext className="hidden md:flex" />
           </>
         ) : null}
+        {noteText ? (
+          <span data-slot="gallery-note" className={cn(PHOTO_LABEL, 'bottom-3 left-3 max-w-[60%]')}>
+            <span className="[overflow-wrap:anywhere]">{noteText}</span>
+          </span>
+        ) : null}
         <span
           aria-hidden="true"
           data-slot="gallery-counter"
-          className="pointer-events-none absolute right-3 bottom-3 z-10 inline-flex h-7 items-center rounded-full bg-surface px-3 text-small font-bold text-ink tabular-nums shadow-card"
+          className={cn(PHOTO_LABEL, 'right-3 bottom-3 tabular-nums')}
         >
           {t('common.photoCount', { index: selected + 1, total })}
         </span>
@@ -161,7 +183,7 @@ function Gallery({
         >
           <TabsList aria-label={t('listing.gallery.sections')}>
             {tabs.map((tab) => (
-              <TabsTrigger key={tab.group} value={tab.group} className="px-5">
+              <TabsTrigger key={tab.group} value={tab.group} className="px-4">
                 {t(`enums.mediaKind.${tab.group}`)}
               </TabsTrigger>
             ))}
@@ -173,22 +195,22 @@ function Gallery({
         <div
           role="group"
           aria-label={t('listing.gallery.thumbnails')}
-          className="no-scrollbar hidden gap-2 overflow-x-auto p-0.5 lg:flex"
+          className="no-scrollbar hidden gap-2 overflow-x-auto p-1 lg:flex"
         >
           {slides.map((slide, index) => {
-            const current = index === selected
+            const isCurrent = index === selected
             return (
               <button
                 key={slide.media.id}
                 type="button"
                 aria-label={t('listing.gallery.thumb', { index: index + 1, total })}
-                aria-current={current || undefined}
+                aria-current={isCurrent || undefined}
                 onClick={() => api?.scrollTo(index)}
                 className={cn(
-                  'relative w-24 shrink-0 overflow-hidden rounded-btn border-2 transition-[border-color,opacity] duration-200 ease-out',
-                  current
-                    ? 'border-gold'
-                    : 'border-transparent opacity-80 hover:border-gold-soft hover:opacity-100 active:border-gold',
+                  'relative w-24 shrink-0 cursor-pointer overflow-hidden rounded-md border-2 bg-surface-2 transition-[border-color,opacity] duration-100 ease-linear',
+                  isCurrent
+                    ? 'border-gold-500'
+                    : 'border-transparent opacity-75 hover:border-line-strong hover:opacity-100',
                 )}
               >
                 <ListingImage
@@ -197,8 +219,10 @@ function Gallery({
                   sizes="96px"
                   resolveSrc={resolveSrc}
                   fallback={fallback}
+                  fit={fit}
                   wellSize="sm"
                   className="aspect-[4/3]"
+                  imgClassName={fit === 'contain' ? 'p-1.5 mix-blend-multiply' : undefined}
                 />
               </button>
             )

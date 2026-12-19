@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { ErrorState } from '@/components/feedback/error-state'
 import { COLOUR_FAMILY_HEX } from '@/components/filters/colour-families'
 import { ListingImage } from '@/components/media'
@@ -41,6 +41,7 @@ import {
   TextField,
   type Errors,
 } from '../components/fields'
+import { BusinessField } from '../components/business-field'
 import { PhotoStep } from '../components/photo-step'
 import { SellerGate } from '../components/seller-gate'
 import { useWizard } from '../components/use-wizard'
@@ -51,6 +52,7 @@ const CAR_KINDS: readonly MediaKind[] = ['exterior', 'interior', 'engine', 'odom
 const VIN = /^[A-HJ-NPR-Z0-9]{17}$/
 
 interface CarValues extends Record<string, unknown> {
+  businessId?: string
   title: string
   makeId: string
   modelId: string
@@ -212,10 +214,11 @@ function CarWizard({ editId }: { editId?: string }) {
   const locale = useLocale()
   const format = useFormat()
   const role = useAppStore((s) => s.session.role)
+  const [params] = useSearchParams()
   const w = useWizard<CarValues>({
     listingType: 'car',
     ...(editId ? { listingId: editId } : {}),
-    initial: INITIAL,
+    initial: { ...INITIAL, businessId: editId ? '' : (params.get('business') ?? '') },
     canSave: role !== 'visitor',
   })
   const v = w.values
@@ -356,7 +359,10 @@ function CarWizard({ editId }: { editId?: string }) {
       const draftOpt = w.draftId ? { draftId: w.draftId } : {}
       const saved = editId
         ? await update.mutateAsync({ id: editId, patch: input, ...draftOpt })
-        : await create.mutateAsync({ input, ...draftOpt })
+        : await create.mutateAsync({
+            input: v.businessId ? { ...input, businessId: v.businessId } : input,
+            ...draftOpt,
+          })
       let status = saved.status
       if (status === 'draft' || status === 'changes_requested' || status === 'expired') {
         const submitted = await submit.mutateAsync({ listingType: 'car', listingId: saved.id })
@@ -424,6 +430,12 @@ function CarWizard({ editId }: { editId?: string }) {
       {w.step === 0 ? (
         <>
           <StepTitle title={t('sell.steps.vehicle')} />
+          {!editId && (
+            <BusinessField
+              value={v.businessId ?? ''}
+              onChange={(businessId) => w.patch({ businessId })}
+            />
+          )}
           <FieldGrid>
             <SelectField
               label={t('sell.car.make')}

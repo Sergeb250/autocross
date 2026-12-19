@@ -41,29 +41,29 @@ function DistrictSelector({ compact = false, className }: DistrictSelectorProps)
       <PopoverTrigger
         aria-label={t('shell.district.current', { district: label })}
         className={cn(
-          'group/district relative inline-flex h-10 shrink-0 after:absolute after:inset-x-0 after:-inset-y-0.5 items-center gap-1.5 rounded-full border border-transparent text-small font-semibold text-ink-2',
-          'transition-colors duration-200 ease-out hover:text-ink active:bg-gold-soft',
-          'data-[state=open]:border-gold data-[state=open]:bg-gold-soft data-[state=open]:text-gold-ink',
+          'group/district relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-ink-3 after:absolute after:inset-x-0 after:-inset-y-0.5',
+          'transition-colors duration-100 ease-linear hover:bg-surface-2 hover:text-ink',
+          'data-[state=open]:bg-surface-2 data-[state=open]:text-ink',
           compact ? 'w-10 justify-center' : 'px-3',
           className,
         )}
       >
-        <MapPinIcon aria-hidden="true" strokeWidth={1.75} className="size-4.5 text-gold-ink" />
+        <MapPinIcon aria-hidden="true" strokeWidth={2} className="size-4.5 text-gold-600" />
         {compact ? null : (
           <>
             <span className="max-w-32 truncate">{label}</span>
             <ChevronDownIcon
               aria-hidden="true"
               strokeWidth={1.75}
-              className="size-4 text-muted transition-transform duration-200 group-data-[state=open]/district:rotate-180"
+              className="size-4 text-gray-400 transition-transform duration-150 group-data-[state=open]/district:rotate-180"
             />
           </>
         )}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 p-0">
         <div className="px-4 pt-4 pb-1">
-          <p className="text-body font-bold text-ink">{t('shell.district.title')}</p>
-          <p className="text-small text-muted">{t('shell.district.hint')}</p>
+          <p className="text-sm font-semibold text-ink">{t('shell.district.title')}</p>
+          <p className="text-sm text-ink-3">{t('shell.district.hint')}</p>
         </div>
         <Command>
           <CommandInput placeholder={t('shell.district.filter')} aria-label={t('shell.district.filter')} />

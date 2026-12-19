@@ -2,81 +2,234 @@
 @import 'tw-animate-css';
 
 /*
- * AUTOCROSS design tokens. Light theme only.
- * Palette: WHITE AND GOLD ONLY (user direction, docs/DECISIONS.md D-001, supersedes the black
- * fills in BRIEF.md §3). White is the primary colour: primary buttons are white with gold text
- * and a gold border. No black fills anywhere (buttons, pills, chips, circles, cards).
- * Text stays a warm near-black for readability; gold text on white uses --gold-ink (AA 4.98:1).
- * The default Tailwind colour, shadow, radius, font and text scales are cleared on purpose:
- * only the tokens below exist, so nothing off-palette can slip into the UI.
+ * AUTOCROSS design tokens, built on the Untitled UI PRO variable structure (docs/DESIGN-SYSTEM.md).
+ *
+ * Three layers, top to bottom:
+ *   1. Primitive palettes, named as in Untitled UI: gray (Neutral), brand (champagne
+ *      gold), success, warning, error. Light-mode values from the imported Figma v8.0 file.
+ *   2. Untitled UI semantic variables (light mode): text-*, border-*, fg-*, bg-*, focus-ring.
+ *   3. AUTOCROSS token names used by the components (ink, surface, line, gold…), mapped onto layer 2.
+ *
+ * Base direction (user, 18 Dec 2026, DECISIONS D-021): white background, black text, black primary
+ * actions, champagne gold as the accent. Change a value here and every screen follows.
  */
 
 :root {
-  /* palette: white and champagne gold */
-  --canvas: #ffffff;
-  --surface: #ffffff;
-  /* warm white for inputs, inner panels and image wells */
-  --surface-2: #fbf8f3;
-  /* text: warm near-black (17:1), secondary (9.6:1), meta (4.6:1, AA) */
-  --ink: #1b1813;
-  --ink-2: #4a443a;
-  --muted: #7a7468;
-  /* warm hairline */
-  --line: #ece6da;
-  /* champagne gold: borders, rings, dots, ribbons, swatch rings, seals (never text on white) */
-  --gold: #c8a96a;
-  /* gold tint: selected chips, hover fills, highlighted panels */
-  --gold-soft: #f6efe1;
-  /* gold text and icons on white: button labels, active nav, links (AA 4.98:1) */
-  --gold-ink: #8c6a2e;
+  /* ── 1. Primitives ──────────────────────────────────────────────────────── */
+
+  /* Untitled UI Neutral: neutral, no blue cast, so text reads black on white */
+  --gray-25: #fcfcfc;
+  --gray-50: #fafafa;
+  --gray-100: #f5f5f5;
+  --gray-200: #e5e5e5;
+  --gray-300: #d4d4d4;
+  --gray-400: #a3a3a3;
+  --gray-500: #737373;
+  --gray-600: #525252;
+  --gray-700: #404040;
+  --gray-800: #262626;
+  --gray-900: #171717;
+  --gray-950: #0a0a0a;
+
+  /* Brand: champagne gold. 400 is the brand swatch (decorative only, 2.25:1 on white);
+     500 is the focus ring (3.11:1); 600 is gold text (4.98:1, AA); 700 is badge text (7.01:1). */
+  --gold-25: #fdfbf6;
+  --gold-50: #fbf7ee;
+  --gold-100: #f5eddc;
+  --gold-200: #ebdcbc;
+  --gold-300: #ddc594;
+  --gold-400: #c8a96a;
+  --gold-500: #b08d4c;
+  --gold-600: #8c6a2e;
+  --gold-700: #715424;
+  --gold-800: #5a431e;
+  --gold-900: #45341a;
+  --gold-950: #2a1f0f;
+
+  /* Untitled UI Success */
+  --success-25: #f6fef9;
+  --success-50: #f0fdf4;
+  --success-100: #dcfce7;
+  --success-200: #bbf7d0;
+  --success-300: #86efac;
+  --success-400: #4ade80;
+  --success-500: #22c55e;
+  --success-600: #16a34a;
+  --success-700: #15803d;
+  --success-800: #166534;
+  --success-900: #14532d;
+  --success-950: #052e16;
+
+  /* Untitled UI Warning */
+  --warning-25: #fffcf5;
+  --warning-50: #fefce8;
+  --warning-100: #fef9c3;
+  --warning-200: #fef08a;
+  --warning-300: #fde047;
+  --warning-400: #facc15;
+  --warning-500: #eab308;
+  --warning-600: #ca8a04;
+  --warning-700: #a16207;
+  --warning-800: #854d0e;
+  --warning-900: #713f12;
+  --warning-950: #422006;
+
+  /* Untitled UI Error */
+  --error-25: #fffbfa;
+  --error-50: #fef2f2;
+  --error-100: #fee2e2;
+  --error-200: #fecaca;
+  --error-300: #fca5a5;
+  --error-400: #f87171;
+  --error-500: #ef4444;
+  --error-600: #dc2626;
+  --error-700: #b91c1c;
+  --error-800: #991b1b;
+  --error-900: #7f1d1d;
+  --error-950: #450a0a;
+
+  /* ── 2. Untitled UI semantic variables (light mode) ──────────────────── */
+
+  --text-primary: var(--gray-900);
+  --text-secondary: var(--gray-700);
+  --text-secondary-hover: var(--gray-800);
+  --text-tertiary: var(--gray-600);
+  --text-tertiary-hover: var(--gray-700);
+  --text-quaternary: var(--gray-500);
+  --text-placeholder: var(--gray-500);
+  --text-disabled: var(--gray-500);
+  --base-white: #ffffff;
+  --text-white: var(--base-white);
+  --text-brand-primary: var(--gold-900);
+  --text-brand-secondary: var(--gold-700);
+  --text-brand-tertiary: var(--gold-600);
+  --text-error-primary: var(--error-600);
+  --text-warning-primary: var(--warning-600);
+  --text-success-primary: var(--success-600);
+
+  --border-primary: var(--gray-300);
+  --border-secondary: var(--gray-200);
+  --border-tertiary: var(--gray-100);
+  --border-disabled: var(--gray-300);
+  --border-brand: var(--gold-500);
+  --border-error: var(--error-500);
+  --border-error-subtle: var(--error-300);
+
+  --fg-primary: var(--gray-900);
+  --fg-secondary: var(--gray-700);
+  --fg-tertiary: var(--gray-600);
+  --fg-quaternary: var(--gray-400);
+  --fg-brand-primary: var(--gold-600);
+  --fg-brand-secondary: var(--gold-500);
+  --fg-success-primary: var(--success-600);
+  --fg-success-secondary: var(--success-500);
+  --fg-warning-primary: var(--warning-600);
+  --fg-warning-secondary: var(--warning-500);
+  --fg-error-primary: var(--error-600);
+  --fg-error-secondary: var(--error-500);
+
+  --bg-primary: var(--base-white);
+  --bg-primary-hover: var(--gray-50);
+  --bg-secondary: var(--gray-50);
+  --bg-secondary-hover: var(--gray-100);
+  --bg-tertiary: var(--gray-100);
+  --bg-quaternary: var(--gray-200);
+  --bg-active: var(--gray-50);
+  --bg-disabled: var(--gray-100);
+  --bg-overlay: var(--gray-950);
+  /* primary actions are black (AUTOCROSS) where Untitled uses its purple brand-600 */
+  --bg-primary-solid: var(--gray-950);
+  --bg-primary-solid-hover: var(--gray-800);
+  --bg-brand-primary: var(--gold-50);
+  --bg-brand-secondary: var(--gold-100);
+  --bg-brand-solid: var(--gold-400);
+  --bg-error-primary: var(--error-50);
+  --bg-error-secondary: var(--error-100);
+  --bg-error-solid: var(--error-600);
+  --bg-error-solid-hover: var(--error-700);
+  --bg-warning-primary: var(--warning-50);
+  --bg-warning-secondary: var(--warning-100);
+  --bg-success-primary: var(--success-50);
+  --bg-success-secondary: var(--success-100);
+
+  --focus-ring: var(--gold-500);
+  --focus-ring-error: var(--error-500);
+
+  /* ── 3. AUTOCROSS tokens (the names components use) ──────────────────── */
+
+  --canvas: var(--bg-primary);
+  --surface: var(--bg-primary);
+  --surface-2: var(--bg-secondary);
+  --surface-3: var(--bg-tertiary);
+  --ink: var(--text-primary);
+  --ink-2: var(--text-secondary);
+  --ink-3: var(--text-tertiary);
+  --muted: var(--text-quaternary);
+  --line: var(--border-secondary);
+  --line-strong: var(--border-primary);
+  --line-soft: var(--border-tertiary);
+  --solid: var(--bg-primary-solid);
+  --solid-hover: var(--bg-primary-solid-hover);
+  /* champagne gold: borders, rings, dots, ribbons, seals (never text on white) */
+  --gold: var(--gold-400);
+  /* gold tint: selected and highlighted panels */
+  --gold-soft: var(--gold-100);
+  /* gold text and icons on white: links, accents (AA) */
+  --gold-ink: var(--gold-600);
   /* pressed state for gold-tinted fills */
-  --gold-press: #efe3cb;
-  /* status colours are kept for meaning only (published, pending, errors) */
-  --success: #1e9e5a;
-  --success-soft: #e8f6ee;
-  --warning: #b7791f;
-  --warning-soft: #fbf2e3;
-  --danger: #d14343;
-  --danger-soft: #fcebeb;
+  --gold-press: var(--gold-200);
+  /* status colours carry meaning only (published, pending, errors); text shades pass AA */
+  --success: var(--success-700);
+  --success-soft: var(--success-50);
+  --warning: var(--warning-700);
+  --warning-soft: var(--warning-50);
+  --danger: var(--error-600);
+  --danger-soft: var(--error-50);
 
   /* signature details */
-  --ghost: rgb(140 106 46 / 0.07);
-  --podium: #e6dcc8;
-  --glow: #f1e4cc;
-  --scrim: rgb(27 24 19 / 0.32);
+  --ghost: color-mix(in srgb, var(--ink) 5%, transparent);
+  --podium: var(--gray-200);
+  --glow: var(--gold-100);
+  --scrim: color-mix(in srgb, var(--bg-overlay) 70%, transparent);
 
-  /* shadcn/ui semantic aliases, mapped onto the palette: white is primary */
+  /* shadcn/ui semantic aliases, mapped onto the palette */
   --background: var(--canvas);
   --foreground: var(--ink);
   --card: var(--surface);
   --card-foreground: var(--ink);
   --popover: var(--surface);
   --popover-foreground: var(--ink);
-  --primary: var(--surface);
-  --primary-foreground: var(--gold-ink);
+  --primary: var(--solid);
+  --primary-foreground: var(--text-white);
   --secondary: var(--surface-2);
   --secondary-foreground: var(--ink);
   --muted-foreground: var(--muted);
-  --accent: var(--gold-soft);
-  --accent-foreground: var(--gold-ink);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--ink);
   --destructive: var(--danger);
-  --destructive-foreground: var(--surface);
+  --destructive-foreground: var(--text-white);
   --border: var(--line);
-  --input: var(--line);
-  --ring: var(--gold);
+  --input: var(--line-strong);
+  --ring: var(--focus-ring);
 
-  /* charts: views in gold-ink (solid) with a 10% fill, contact taps in gold (dashed), gridlines in line */
-  --chart-views: var(--gold-ink);
-  --chart-views-fill: rgb(140 106 46 / 0.1);
-  --chart-taps: var(--gold);
+  /* charts: views in gold-600 (solid) with a 10% fill, contact taps in ink (dashed), grid in line */
+  --chart-views: var(--gold-600);
+  --chart-views-fill: color-mix(in srgb, var(--chart-views) 10%, transparent);
+  --chart-taps: var(--gray-900);
   --chart-grid: var(--line);
-  --chart-1: var(--gold-ink);
-  --chart-2: var(--gold);
-  --chart-3: var(--ink-2);
-  --chart-4: var(--muted);
-  --chart-5: var(--podium);
+  --chart-1: var(--gold-600);
+  --chart-2: var(--gray-900);
+  --chart-3: var(--gold-400);
+  --chart-4: var(--gray-400);
+  --chart-5: var(--gold-200);
 
-  --radius: 16px;
+  --radius: var(--radius-card);
+  /* Containers and layout from Untitled UI PRO v8.0 */
+  --container-max-width-desktop: 80rem;
+  --container-padding-desktop: calc(var(--spacing) * 8);
+  --container-padding-mobile: calc(var(--spacing) * 4);
+  --settings-label: 19.5rem;
+  --portal-sidebar: 17.5rem;
 }
 
 @theme {
@@ -89,59 +242,113 @@
   --font-*: initial;
   --text-*: initial;
 
-  /* fonts */
-  --font-sans: 'Urbanist Variable', 'Urbanist', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  /* fonts: Inter for the interface (Untitled UI), Urbanist only for the wordmark */
+  --font-sans:
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+    sans-serif;
+  --font-brand: 'Urbanist Variable', 'Urbanist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, 'Roboto Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
-  /* type scale: display 44/48 800 (mobile 32/36), H1 32/38, H2 24/30, H3 18/24, body 15/22, small 13/18, badge 11/14 */
-  --text-display: 44px;
-  --text-display--line-height: 48px;
-  --text-display--font-weight: 800;
+  /* Untitled UI type scale */
+  --text-xs: 12px;
+  --text-xs--line-height: 18px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-md: 16px;
+  --text-md--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 30px;
+  --text-display-xs: 24px;
+  --text-display-xs--line-height: 32px;
+  --text-display-sm: 30px;
+  --text-display-sm--line-height: 38px;
+  --text-display-md: 36px;
+  --text-display-md--line-height: 44px;
+  --text-display-md--letter-spacing: -0.02em;
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 60px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-xl: 60px;
+  --text-display-xl--line-height: 72px;
+  --text-display-xl--letter-spacing: -0.02em;
+
+  --text-display-2xl: 72px;
+  --text-display-2xl--line-height: 90px;
+  --text-display-2xl--letter-spacing: -0.02em;
+
+  /* AUTOCROSS names, mapped onto the Untitled scale (headings are semibold in Untitled UI) */
+  --text-display: var(--text-display-lg);
+  --text-display--line-height: var(--text-display-lg--line-height);
+  --text-display--font-weight: 600;
   --text-display--letter-spacing: -0.02em;
-  --text-display-sm: 32px;
-  --text-display-sm--line-height: 36px;
-  --text-display-sm--font-weight: 800;
-  --text-display-sm--letter-spacing: -0.02em;
-  --text-h1: 32px;
-  --text-h1--line-height: 38px;
-  --text-h1--font-weight: 700;
-  --text-h1--letter-spacing: -0.015em;
-  --text-h2: 24px;
-  --text-h2--line-height: 30px;
-  --text-h2--font-weight: 700;
-  --text-h2--letter-spacing: -0.01em;
-  --text-h3: 18px;
-  --text-h3--line-height: 24px;
-  --text-h3--font-weight: 700;
-  --text-body: 15px;
-  --text-body--line-height: 22px;
-  --text-small: 13px;
-  --text-small--line-height: 18px;
-  --text-badge: 11px;
-  --text-badge--line-height: 14px;
-  --text-badge--font-weight: 700;
-  --text-badge--letter-spacing: 0.08em;
+  --text-h1: var(--text-display-sm);
+  --text-h1--line-height: var(--text-display-sm--line-height);
+  --text-h1--font-weight: 600;
+  --text-h2: var(--text-display-xs);
+  --text-h2--line-height: var(--text-display-xs--line-height);
+  --text-h2--font-weight: 600;
+  --text-h3: var(--text-lg);
+  --text-h3--line-height: var(--text-lg--line-height);
+  --text-h3--font-weight: 600;
+  --text-body: var(--text-md);
+  --text-body--line-height: var(--text-md--line-height);
+  --text-small: var(--text-sm);
+  --text-small--line-height: var(--text-sm--line-height);
+  --text-badge: var(--text-xs);
+  --text-badge--line-height: var(--text-xs--line-height);
+  --text-badge--font-weight: 500;
   --text-mono: 13px;
-  --text-mono--line-height: 18px;
+  --text-mono--line-height: 20px;
 
-  --tracking-badge: 0.08em;
+  --tracking-badge: 0.06em;
   --tracking-wordmark: -0.04em;
   --tracking-tight: -0.02em;
 
-  /* radius: sheets and feature cards 28, cards 22, tiles/inputs/wells 16, small buttons 12 */
-  --radius-sheet: 28px;
-  --radius-card: 22px;
-  --radius-tile: 16px;
-  --radius-btn: 12px;
-  --radius-sm: 8px;
-  --radius-xs: 6px;
+  /* Untitled UI radius scale */
+  --radius-xxs: 2px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+  /* AUTOCROSS names: buttons and inputs 8, inner tiles 8, cards 12, modals and sheets 16 */
+  --radius-btn: var(--radius-md);
+  --radius-tile: var(--radius-md);
+  --radius-card: var(--radius-xl);
+  --radius-sheet: var(--radius-2xl);
 
-  /* shadows: only two */
-  --shadow-card: 0 1px 2px rgb(16 16 20 / 0.04), 0 8px 24px rgb(16 16 20 / 0.06);
-  --shadow-float: 0 16px 40px rgb(16 16 20 / 0.12);
+  /* Untitled UI shadows */
+  --shadow-xs: 0px 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-sm: 0px 1px 3px rgb(0 0 0 / 0.1), 0px 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0px 4px 6px -1px rgb(0 0 0 / 0.1), 0px 2px 4px -2px rgb(0 0 0 / 0.06);
+  --shadow-lg:
+    0px 12px 16px -4px rgb(0 0 0 / 0.08), 0px 4px 6px -2px rgb(0 0 0 / 0.03),
+    0px 2px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow-xl:
+    0px 20px 24px -4px rgb(0 0 0 / 0.08), 0px 8px 8px -4px rgb(0 0 0 / 0.03),
+    0px 3px 3px -1.5px rgb(0 0 0 / 0.04);
+  --shadow-2xl: 0px 24px 48px -12px rgb(0 0 0 / 0.18), 0px 4px 4px -2px rgb(0 0 0 / 0.04);
+  --shadow-3xl: 0px 32px 64px -12px rgb(0 0 0 / 0.14), 0px 5px 5px -2.5px rgb(0 0 0 / 0.04);
+  /* buttons: 1px inner border plus a 2px bottom inset ("skeuomorphic" in Untitled UI) */
+  --shadow-skeuomorphic:
+    inset 0px 0px 0px 1px rgb(0 0 0 / 0.18), inset 0px -2px 0px 0px rgb(0 0 0 / 0.05);
+  --shadow-xs-skeuomorphic:
+    inset 0px 0px 0px 1px rgb(0 0 0 / 0.18), inset 0px -2px 0px 0px rgb(0 0 0 / 0.05),
+    0px 1px 2px rgb(0 0 0 / 0.05);
+  /* AUTOCROSS names: cards use xs, floating layers (menus, popovers) use lg */
+  --shadow-card: var(--shadow-xs);
+  --shadow-float: var(--shadow-lg);
+
+  --breakpoint-xs: 30rem;
 
   /* motion */
-  --default-transition-duration: 200ms;
+  --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -150,10 +357,16 @@
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-soft: var(--line-soft);
+  --color-solid: var(--solid);
+  --color-solid-hover: var(--solid-hover);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
   --color-gold-ink: var(--gold-ink);
@@ -169,6 +382,55 @@
   --color-scrim: var(--scrim);
   --color-white: #ffffff;
   --color-black: #000000;
+  --color-focus-ring: var(--focus-ring);
+
+  /* palette steps, for badges, featured icons and charts */
+  --color-gray-25: var(--gray-25);
+  --color-gray-50: var(--gray-50);
+  --color-gray-100: var(--gray-100);
+  --color-gray-200: var(--gray-200);
+  --color-gray-300: var(--gray-300);
+  --color-gray-400: var(--gray-400);
+  --color-gray-500: var(--gray-500);
+  --color-gray-600: var(--gray-600);
+  --color-gray-700: var(--gray-700);
+  --color-gray-800: var(--gray-800);
+  --color-gray-900: var(--gray-900);
+  --color-gray-950: var(--gray-950);
+  --color-gold-25: var(--gold-25);
+  --color-gold-50: var(--gold-50);
+  --color-gold-100: var(--gold-100);
+  --color-gold-200: var(--gold-200);
+  --color-gold-300: var(--gold-300);
+  --color-gold-400: var(--gold-400);
+  --color-gold-500: var(--gold-500);
+  --color-gold-600: var(--gold-600);
+  --color-gold-700: var(--gold-700);
+  --color-gold-800: var(--gold-800);
+  --color-gold-900: var(--gold-900);
+  --color-gold-950: var(--gold-950);
+  --color-success-50: var(--success-50);
+  --color-success-100: var(--success-100);
+  --color-success-200: var(--success-200);
+  --color-success-500: var(--success-500);
+  --color-success-600: var(--success-600);
+  --color-success-700: var(--success-700);
+  --color-success-800: var(--success-800);
+  --color-warning-50: var(--warning-50);
+  --color-warning-100: var(--warning-100);
+  --color-warning-200: var(--warning-200);
+  --color-warning-500: var(--warning-500);
+  --color-warning-600: var(--warning-600);
+  --color-warning-700: var(--warning-700);
+  --color-warning-800: var(--warning-800);
+  --color-danger-50: var(--error-50);
+  --color-danger-100: var(--error-100);
+  --color-danger-200: var(--error-200);
+  --color-danger-300: var(--error-300);
+  --color-danger-500: var(--error-500);
+  --color-danger-600: var(--error-600);
+  --color-danger-700: var(--error-700);
+  --color-danger-800: var(--error-800);
 
   /* shadcn semantic aliases */
   --color-background: var(--background);
@@ -200,31 +462,31 @@
   --color-chart-5: var(--chart-5);
 }
 
-/* the single permitted gradient: warm glow behind hero and detail cars */
+/* Warm backdrop for vehicle photography. */
 @utility bg-glow {
-  background-image: radial-gradient(120% 70% at 50% 0%, #f1e4cc 0%, transparent 65%);
+  background-image: radial-gradient(120% 70% at 50% 0%, var(--glow) 0%, transparent 65%);
 }
 
-/* responsive display type: 32/36 on mobile, 44/48 from 768px */
+/* responsive display type: display-sm 30/38 on mobile, display-lg 48/60 from 768px */
 @utility text-display-responsive {
-  font-size: 32px;
-  line-height: 36px;
-  font-weight: 800;
+  font-size: var(--text-display-sm);
+  line-height: var(--text-display-sm--line-height);
+  font-weight: 600;
   letter-spacing: -0.02em;
   @media (width >= 48rem) {
-    font-size: 44px;
-    line-height: 48px;
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
   }
 }
 
-/* page container: 1280 content width, 20px mobile gutter, 24px from tablet up */
+/* Figma container includes its gutters. */
 @utility container-app {
   width: 100%;
-  max-width: 1328px;
+  max-width: var(--container-max-width-desktop);
   margin-inline: auto;
-  padding-inline: 20px;
+  padding-inline: var(--container-padding-mobile);
   @media (width >= 48rem) {
-    padding-inline: 24px;
+    padding-inline: var(--container-padding-desktop);
   }
 }
 
@@ -238,7 +500,7 @@
 /* focus ring for elements inside clipping containers */
 @utility focus-ring-inset {
   &:focus-visible {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
   }
 }
@@ -260,9 +522,11 @@
     background-color: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 22px;
-    font-weight: 500;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 400;
+    font-kerning: normal;
+    font-variant-ligatures: contextual;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -274,9 +538,9 @@
     border-color: var(--line);
   }
 
-  /* every interactive element: 2px gold focus ring with a 2px offset */
+  /* every interactive element: 2px gold focus ring (gold-500, 3.1:1) with a 2px offset */
   :focus-visible {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -346,7 +610,7 @@
 
 /* Toasts (sonner): keep the gold focus ring and the float shadow when a toast takes focus */
 [data-sonner-toaster] [data-sonner-toast]:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   box-shadow: var(--shadow-float, 0 16px 40px rgb(16 16 20 / 0.12));
 }

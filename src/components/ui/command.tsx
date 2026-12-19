@@ -21,7 +21,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        'flex size-full flex-col overflow-hidden rounded-tile bg-surface text-ink',
+        'flex size-full flex-col overflow-hidden rounded-card bg-surface text-ink',
         className,
       )}
       {...props}
@@ -72,11 +72,11 @@ function CommandInput({
       <SearchIcon
         strokeWidth={1.75}
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-6 size-4.5 -translate-y-1/2 text-muted"
+        className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-gray-400"
       />
       <CommandPrimitive.Input
         data-slot="command-input"
-        className={cn(fieldClassName, 'h-12 pr-4 pl-11', className)}
+        className={cn(fieldClassName, 'h-11 pr-4 pl-10', className)}
         {...props}
       />
     </div>
@@ -97,7 +97,7 @@ function CommandEmpty({ className, ...props }: React.ComponentProps<typeof Comma
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
-      className={cn('px-4 py-8 text-center text-body text-muted', className)}
+      className={cn('px-4 py-8 text-center text-sm text-ink-3', className)}
       {...props}
     />
   )
@@ -108,9 +108,9 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
     <CommandPrimitive.Group
       data-slot="command-group"
       className={cn(
-        'overflow-hidden p-1 text-ink',
+        'overflow-hidden px-1.5 py-1 text-ink',
         '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1.5',
-        '[&_[cmdk-group-heading]]:text-badge [&_[cmdk-group-heading]]:tracking-badge [&_[cmdk-group-heading]]:text-muted [&_[cmdk-group-heading]]:uppercase',
+        '[&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted',
         className,
       )}
       {...props}
@@ -146,12 +146,12 @@ function CommandItem({
       data-slot="command-item"
       data-checked={checked || undefined}
       className={cn(
-        'relative flex min-h-11 cursor-pointer items-center gap-3 rounded-btn px-3 py-2.5 text-body text-ink select-none',
-        'transition-colors duration-150 ease-out',
-        'data-[selected=true]:bg-gold-soft active:bg-gold-press',
-        'data-checked:font-bold data-checked:text-gold-ink',
+        'relative my-px flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-md font-medium text-ink select-none',
+        'transition-colors duration-100 ease-linear',
+        'data-[selected=true]:bg-surface-2 active:bg-surface-3',
+        'data-checked:bg-surface-2',
         'data-[disabled=true]:pointer-events-none data-[disabled=true]:text-muted data-[disabled=true]:opacity-60',
-        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5 [&_svg:not([class*='text-'])]:text-muted",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 [&_svg:not([class*='text-'])]:text-gray-400",
         checked !== undefined && 'pr-10',
         className,
       )}
@@ -163,7 +163,7 @@ function CommandItem({
           data-slot="command-item-check"
           strokeWidth={1.75}
           aria-hidden="true"
-          className="absolute right-3 text-gold-ink"
+          className="absolute right-2.5 text-gold-600"
         />
       ) : null}
     </CommandPrimitive.Item>
@@ -174,7 +174,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<'span'>) 
   return (
     <span
       data-slot="command-shortcut"
-      className={cn('ml-auto text-small text-muted', className)}
+      className={cn('ml-auto text-sm text-muted', className)}
       {...props}
     />
   )

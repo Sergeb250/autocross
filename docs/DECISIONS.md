@@ -92,3 +92,34 @@ Listings use only distinct, licensed photos of the right model generation, so th
 ## D-020 · 60 days of daily stats
 
 The brief asks for 30 days of daily views and contact taps, but the dashboard KPIs show the change against the previous 30 days. The seed generates 60 days so both periods are real numbers computed from data.
+
+## D-021 · Palette: white background, black text, gold accent (user direction, 18 Dec 2026)
+
+The user asked for "basic design color white bg black text" with premium black, white and champagne gold branding, and said this **supersedes D-001** (white and gold only, no black fills).
+
+- Backgrounds are white everywhere (`canvas` and `surface` = `#FFFFFF`); inner panels use gray-50 `#FAFAFA`.
+- Text is Untitled UI Neutral with gray-900 `#171717` primary, gray-700 secondary, gray-600 tertiary, gray-500 meta (4.7:1).
+- Primary actions are black (`bg-solid`), white label, Untitled skeuomorphic button shadow. Secondary actions are white with a gray-300 ring.
+- Champagne gold is the accent: focus ring gold-500 `#B08D4C` (3.1:1, passes the 3:1 non-text rule that gold-400 failed), gold text gold-600 `#8C6A2E` (5.0:1), badge text gold-700. Gold-400 `#C8A96A` stays decorative.
+- Status colours are Untitled UI's success, warning and error palettes; text uses the 700 shades (error 600) so every label passes AA.
+- `CLAUDE.md` still describes D-001 in its non-negotiables; the user should update that line (it is not edited here because `CLAUDE.md` is the user's file).
+
+## D-022 · Untitled UI from the imported Figma file
+
+On 19 December 2026 the user supplied a working Untitled UI PRO VARIABLES v8.0 copy (node `6520:67526`). The earlier inaccessible copy has been superseded. The app uses the imported Neutral, Green, Yellow and Red scales and the existing AUTOCROSS branding in D-021. [Design system notes](DESIGN-SYSTEM.md) document the frames, measurements, repository aliases and remaining differences.
+
+## D-023 · Inter for the interface, Urbanist for the wordmark
+
+Untitled UI is set in Inter. `@fontsource-variable/inter` is self-hosted and is the interface font; Urbanist (`font-brand`) is kept only for the AUTOCROSS wordmark, so the brand mark does not change. Body text is Inter 16/24 regular; headings are semibold (Untitled weights), replacing the brief's 700–800 Urbanist headings.
+
+## D-024 · Untitled UI component sizes replace the brief's pills
+
+Buttons are 8px-radius rectangles at Untitled sizes (36/40/44/48) instead of the brief's 52px black pills; cards are 12px with an xs shadow instead of 22px; modals 16px. Buttons under 44px extend an invisible hit area so touch targets stay at least 44px. Badges are sentence case (Untitled), not 11px uppercase.
+
+## D-025 · Buyer account area at /account/*
+
+The buyer area is a dashboard with its own pages (overview, favorites, saved searches, recently viewed, enquiries, notifications, profile, security, privacy, preferences, demo tools) inside the public layout, with an Untitled vertical navigation. `/favorites` and `/saved-searches` redirect to `/account/favorites` and `/account/saved-searches` and keep their query string. Visitors can open every account page; pages that need an identity show a sign-in prompt instead of redirecting, so browsing never requires an account. A buyer's role home is `/account` (Codex change, kept).
+
+## D-026 · Owner-only administration pages
+
+Staff access (`/admin/access`), permissions (`/admin/permissions`), sensitive settings (`/admin/sensitive-settings`) and the security log (`/admin/security-log`) are owner-only, in guards (`OWNER_ONLY_PATHS`), in `lib/permissions` (`OWNER_SECTIONS`) and in the services. Admins keep every other admin page; moderators get review, plate checks (`/admin/returns`), reports and verification.

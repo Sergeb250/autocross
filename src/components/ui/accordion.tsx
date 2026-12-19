@@ -31,8 +31,8 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          'group/accordion-trigger flex min-h-14 flex-1 items-center justify-between gap-4 rounded-btn py-4 text-left text-body font-semibold text-ink',
-          'transition-colors duration-200 ease-out hover:text-gold-ink active:opacity-80',
+          'group/accordion-trigger flex min-h-14 flex-1 cursor-pointer items-center justify-between gap-4 rounded-btn py-4 text-left text-md font-semibold text-ink',
+          'transition-colors duration-100 ease-linear hover:text-ink-2',
           'disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
@@ -42,7 +42,7 @@ function AccordionTrigger({
         <ChevronDownIcon
           strokeWidth={1.75}
           aria-hidden="true"
-          className="pointer-events-none size-4.5 shrink-0 text-muted transition-transform duration-200 ease-out group-hover/accordion-trigger:text-gold-ink group-data-[state=open]/accordion-trigger:rotate-180"
+          className="pointer-events-none size-5 shrink-0 text-gray-400 transition-transform duration-150 ease-out group-hover/accordion-trigger:text-gray-500 group-data-[state=open]/accordion-trigger:rotate-180"
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
@@ -57,7 +57,7 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden text-body text-ink-2 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+      className="overflow-hidden text-md text-ink-3 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
       {...props}
     >
       <div className={cn('pr-8 pb-5', className)}>{children}</div>

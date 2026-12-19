@@ -53,11 +53,11 @@ function InputOTPSlot({
       data-active={isActive}
       data-filled={char ? true : undefined}
       className={cn(
-        'relative flex h-12 w-11 items-center justify-center rounded-tile border border-transparent bg-surface-2',
-        'text-h3 text-ink tabular-nums transition-[background-color,border-color] duration-150 ease-out',
-        'group-hover/otp:border-line',
-        'data-[active=true]:z-10 data-[active=true]:border-gold data-[active=true]:bg-surface data-[active=true]:outline-2 data-[active=true]:outline-offset-2 data-[active=true]:outline-gold',
-        'group-has-[[aria-invalid=true]]/otp:border-danger group-has-[[aria-invalid=true]]/otp:bg-danger-soft',
+        'relative flex h-14 w-11 items-center justify-center rounded-lg border border-line-strong bg-surface shadow-xs xs:w-12 sm:h-16 sm:w-14',
+        'text-display-xs font-medium text-ink tabular-nums transition-[border-color,box-shadow] duration-100 ease-linear sm:text-display-md',
+        'group-hover/otp:border-gray-400',
+        'data-[active=true]:z-10 data-[active=true]:border-focus-ring data-[active=true]:ring-1 data-[active=true]:ring-focus-ring',
+        'group-has-[[aria-invalid=true]]/otp:border-danger-300',
         className,
       )}
       {...props}
@@ -65,7 +65,7 @@ function InputOTPSlot({
       {char}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-5 w-px animate-caret-blink bg-gold-ink" />
+          <div className="h-6 w-px animate-caret-blink bg-ink" />
         </div>
       )}
     </div>

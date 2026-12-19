@@ -34,7 +34,8 @@ import type {
 /**
  * Catalogue (BRIEF §9 /admin "Catalogue"): admin only (section "catalogue"). Makes → model
  * generations → variants; part categories with English and Kinyarwanda names; the parts
- * catalogue (brand + OEM number). Create and update only (records in use are never deleted).
+ * catalogue (brand + OEM number). Create and update only (records in use are never deleted);
+ * writes need the 'catalogue.edit' capability.
  * Slugs must be unique (conflict, details.reason 'slug_taken'). Audits catalogue.created /
  * catalogue.updated. Every save returns the stored record.
  */
@@ -128,7 +129,7 @@ function checkMake(db: Db, value: { name: string; slug: string }, selfId?: ID) {
 export function createMake(input: MakeInput): Promise<ApiResponse<VehicleMake>> {
   return call('admin.catalogue.createMake', async () => {
     const value = parseInput(makeSchema, input)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const slug = value.slug ?? slugify(value.name)
     if (!slug) throw fail.validation('The name needs letters or digits.')
     checkMake(db, { name: value.name, slug })
@@ -150,7 +151,7 @@ export function updateMake(id: ID, input: Partial<MakeInput>): Promise<ApiRespon
   return call('admin.catalogue.updateMake', async () => {
     const makeId = parseInput(idSchema, id)
     const value = parseInput(makeSchema.partial(), input)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const current = dbIndex(db).catalogue.makeById.get(makeId)
     if (!current) throw fail.notFound('Make')
     const make: VehicleMake = {
@@ -230,7 +231,7 @@ function checkModel(db: Db, model: VehicleModel) {
 export function createModel(input: ModelInput): Promise<ApiResponse<VehicleModel>> {
   return call('admin.catalogue.createModel', async () => {
     const value = parseInput(modelSchema, input)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const make = dbIndex(db).catalogue.makeById.get(value.makeId)
     if (!make) throw fail.notFound('Make')
     const slug = value.slug ?? slugify(value.name)
@@ -267,7 +268,7 @@ export function updateModel(
 ): Promise<ApiResponse<VehicleModel>> {
   return call('admin.catalogue.updateModel', async () => {
     const modelId = parseInput(idSchema, id)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const current = dbIndex(db).catalogue.modelById.get(modelId)
     if (!current) throw fail.notFound('Model')
     const value = parseInput(modelSchema, { ...current, ...input })
@@ -333,7 +334,7 @@ function checkVariant(db: Db, variant: VehicleVariant) {
 export function createVariant(input: VariantInput): Promise<ApiResponse<VehicleVariant>> {
   return call('admin.catalogue.createVariant', async () => {
     const value = parseInput(variantSchema, input)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const variant: VehicleVariant = {
       ...value,
       id: uniqueId(`var-${value.modelId}-${slugify(value.trim)}`, (id) =>
@@ -356,7 +357,7 @@ export function updateVariant(
 ): Promise<ApiResponse<VehicleVariant>> {
   return call('admin.catalogue.updateVariant', async () => {
     const variantId = parseInput(idSchema, id)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const current = dbIndex(db).catalogue.variantById.get(variantId)
     if (!current) throw fail.notFound('Variant')
     const value = parseInput(variantSchema, { ...current, ...input })
@@ -429,7 +430,7 @@ function checkCategory(db: Db, category: PartCategory) {
 export function createPartCategory(input: PartCategoryInput): Promise<ApiResponse<PartCategory>> {
   return call('admin.catalogue.createPartCategory', async () => {
     const value = parseInput(categorySchema, input)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const slug = value.slug ?? slugify(value.name.en)
     const parent = value.parentId ? dbIndex(db).categoryById.get(value.parentId) : undefined
     const category: PartCategory = {
@@ -463,7 +464,7 @@ export function updatePartCategory(
 ): Promise<ApiResponse<PartCategory>> {
   return call('admin.catalogue.updatePartCategory', async () => {
     const categoryId = parseInput(idSchema, id)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const current = dbIndex(db).categoryById.get(categoryId)
     if (!current) throw fail.notFound('Part category')
     const value = parseInput(categorySchema, { ...current, ...input })
@@ -572,7 +573,7 @@ export function createPartCatalogEntry(
 ): Promise<ApiResponse<PartCatalogEntry>> {
   return call('admin.catalogue.createPartCatalogEntry', async () => {
     const value = parseInput(entrySchema, input)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const entry: PartCatalogEntry = {
       ...value,
       id: uniqueId(`pce-${slugify(`${value.brand} ${value.oemNumber}`)}`, (id) =>
@@ -600,7 +601,7 @@ export function updatePartCatalogEntry(
 ): Promise<ApiResponse<PartCatalogEntry>> {
   return call('admin.catalogue.updatePartCatalogEntry', async () => {
     const entryId = parseInput(idSchema, id)
-    const { db, actor } = await staffContext('catalogue')
+    const { db, actor } = await staffContext('catalogue', 'catalogue.edit')
     const current = db.partCatalog.find((e) => e.id === entryId)
     if (!current) throw fail.notFound('Catalogue entry')
     const value = parseInput(entrySchema, { ...current, ...input })

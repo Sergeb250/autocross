@@ -24,17 +24,19 @@ export const DEMO_ACCOUNTS: DemoAccounts = {
   parts_shop: 'usr-grace-ingabire',
   moderator: 'usr-patrick-nshimiyimana',
   admin: 'usr-diane-mukamana',
+  owner: 'usr-samira-kayitesi',
 }
 
 /** Where each role lands after "View as" when the current page is not allowed. */
 export const ROLE_HOME: Record<Role, string> = {
   visitor: '/',
-  buyer: '/',
+  buyer: '/account',
   individual_seller: '/dashboard',
   dealer: '/dashboard',
   parts_shop: '/dashboard',
   moderator: '/admin/review',
   admin: '/admin',
+  owner: '/admin/access',
 }
 
 /** localStorage key of the persisted demo overlay (zustand persist). */

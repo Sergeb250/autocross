@@ -23,9 +23,9 @@ interface ToggleMoreGroupProps {
 }
 
 /**
- * ToggleMoreGroup (ref 05 transmission / fuel rows): the common options as a joined segmented
- * toggle, the rest behind a "more" button. A gold dot on that button shows that a hidden option
- * is selected. Multiple choice.
+ * ToggleMoreGroup (ref 05 transmission / fuel rows): the common options as a joined toggle group,
+ * the rest behind a "more" button (Untitled secondary icon button). A gold dot on that button shows
+ * that a hidden option is selected. Multiple choice.
  */
 function ToggleMoreGroup({
   label,
@@ -55,7 +55,7 @@ function ToggleMoreGroup({
       >
         {shown.map((option) => (
           <ToggleGroupItem key={option.value} value={option.value} className="min-w-0 flex-1 px-3">
-            {option.label}
+            <span className="truncate">{option.label}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
@@ -68,16 +68,20 @@ function ToggleMoreGroup({
                 : t('filters.moreOptions', { group: label })
             }
             className={cn(
-              'relative flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-2',
-              'transition-[color,background-color,border-color] duration-200 ease-out after:absolute after:-inset-0.5',
-              'hover:border-gold hover:text-ink active:bg-gold-soft data-[state=open]:border-gold data-[state=open]:bg-gold-soft data-[state=open]:text-gold-ink',
+              'group/more relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-surface text-gray-500 shadow-xs ring-1 ring-line-strong ring-inset',
+              'transition-[color,background-color] duration-100 ease-linear after:absolute after:-inset-1',
+              'hover:bg-surface-2 hover:text-gray-600 data-[state=open]:bg-surface-2 data-[state=open]:text-ink',
             )}
           >
-            <ChevronDownIcon aria-hidden="true" strokeWidth={1.75} className="size-4.5" />
+            <ChevronDownIcon
+              aria-hidden="true"
+              strokeWidth={2}
+              className="size-4.5 transition-transform duration-150 ease-out group-data-[state=open]/more:rotate-180"
+            />
             {hiddenActive ? (
               <span
                 aria-hidden="true"
-                className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-gold ring-2 ring-surface"
+                className="absolute -top-1 -right-1 size-2.5 rounded-full bg-gold-500 ring-2 ring-surface"
               />
             ) : null}
           </PopoverTrigger>
@@ -87,7 +91,7 @@ function ToggleMoreGroup({
                 const checked = value.includes(option.value)
                 return (
                   <li key={option.value}>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-btn px-3 text-body text-ink hover:bg-surface-2">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2.5 text-sm font-medium text-ink-2 hover:bg-surface-2">
                       <Checkbox
                         checked={checked}
                         onCheckedChange={(next) =>
@@ -100,7 +104,7 @@ function ToggleMoreGroup({
                       />
                       <span className="flex-1">{option.label}</span>
                       {option.count !== undefined ? (
-                        <span className="text-small text-muted tabular-nums">{option.count}</span>
+                        <span className="text-sm text-ink-3 tabular-nums">{option.count}</span>
                       ) : null}
                     </label>
                   </li>

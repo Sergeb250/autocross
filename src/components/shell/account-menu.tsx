@@ -5,6 +5,7 @@ import {
   LogOutIcon,
   ShieldCheckIcon,
   UserRoundIcon,
+  SettingsIcon,
 } from 'lucide-react'
 import type * as React from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -20,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useSession } from '@/services/queries'
 import { ROLE_HOME } from '@/config/demo'
 import { canRoleSee, SELLER_ROLES, STAFF_ROLES } from '@/app/guards'
 import { useT } from '@/lib/i18n'
@@ -55,8 +57,10 @@ function initials(name: string): string {
  * Avatar menu for signed-in roles (Account, Favorites, Saved searches, Dashboard for sellers,
  * Admin for staff, demo items, Log out). Visitors get a "Log in" pill instead.
  */
-function AccountMenu({ user, extraItems, className }: AccountMenuProps) {
+function AccountMenu({ user: given, extraItems, className }: AccountMenuProps) {
   const t = useT()
+  const session = useSession()
+  const user: ShellUser | undefined = given ?? session.data?.current?.user
   const navigate = useNavigate()
   const location = useLocation()
   const role = useAppStore((s) => s.session.role)
@@ -87,8 +91,8 @@ function AccountMenu({ user, extraItems, className }: AccountMenuProps) {
       <DropdownMenuTrigger
         aria-label={t('shell.account.menu')}
         className={cn(
-          'relative shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-out',
-          'hover:border-line data-[state=open]:border-gold after:absolute after:-inset-0.5',
+          'relative shrink-0 cursor-pointer rounded-full ring-0 ring-gold-200 transition-shadow duration-100',
+          'after:absolute after:-inset-0.5 hover:ring-4 hover:ring-gray-100 data-[state=open]:ring-4 data-[state=open]:ring-gold-100',
           className,
         )}
       >
@@ -100,28 +104,32 @@ function AccountMenu({ user, extraItems, className }: AccountMenuProps) {
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel className="flex flex-col gap-0.5 px-3 py-2.5 normal-case">
-          <span className="truncate text-body font-bold tracking-normal text-ink">{displayName}</span>
-          {user ? (
-            <span className="text-small font-medium tracking-normal text-muted">{roleLabel}</span>
-          ) : null}
+        <DropdownMenuLabel className="flex flex-col gap-0 px-4 py-3">
+          <span className="truncate text-sm font-semibold text-ink">{displayName}</span>
+          {user ? <span className="text-sm font-normal text-ink-3">{roleLabel}</span> : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
             <Link to="/account">
               <UserRoundIcon strokeWidth={1.75} />
-              {t('nav.account')}
+              {role==='buyer'?t('market.buyer'):t('nav.account')}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link to="/favorites">
+            <Link to="/account/profile">
+              <SettingsIcon strokeWidth={1.75} />
+              {t('market.account')}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link to="/account/favorites">
               <HeartIcon strokeWidth={1.75} />
               {t('nav.favorites')}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link to="/saved-searches">
+            <Link to="/account/saved-searches">
               <BookmarkIcon strokeWidth={1.75} />
               {t('nav.savedSearches')}
             </Link>

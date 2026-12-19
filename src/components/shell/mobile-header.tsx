@@ -62,7 +62,7 @@ function MobileHeader({
       {title ? (
         <Title
           className={cn(
-            'flex min-w-0 justify-center text-center text-h3 text-ink',
+            'flex min-w-0 justify-center text-center text-lg font-semibold text-ink',
             // plain text truncates; elements (a wordmark link) keep their focus ring unclipped
             typeof title === 'string' && 'block truncate',
           )}

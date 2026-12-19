@@ -11,7 +11,7 @@ interface PriceTagProps {
   /** parts with a discount: the price after discountPct; `price` is then shown struck through */
   discountedPrice?: Money
   discountPct?: number
-  /** sm 15px · md 18px · lg 24px · xl 32px */
+  /** sm 16px · md 18px · lg 24px · xl 30px */
   size?: 'sm' | 'md' | 'lg' | 'xl'
   align?: 'start' | 'end'
   className?: string
@@ -26,14 +26,14 @@ function splitCurrency(text: string): [unit: string | null, amount: string] {
 }
 
 const SIZE: Record<NonNullable<PriceTagProps['size']>, { amount: string; unit: string }> = {
-  sm: { amount: 'text-body', unit: 'text-badge' },
-  md: { amount: 'text-h3', unit: 'text-small' },
-  lg: { amount: 'text-h2', unit: 'text-small' },
-  xl: { amount: 'text-h1', unit: 'text-body' },
+  sm: { amount: 'text-md', unit: 'text-xs' },
+  md: { amount: 'text-lg', unit: 'text-sm' },
+  lg: { amount: 'text-display-xs', unit: 'text-sm' },
+  xl: { amount: 'text-display-sm', unit: 'text-md' },
 }
 
 /**
- * PriceTag: a price in bold tabular figures with the currency as a smaller muted unit
+ * PriceTag: a price in bold tabular figures with the currency as a smaller gray unit
  * ("RWF 32,500,000", compact "RWF 32.5M", USD "$24,900"), an optional "Negotiable" line, and for
  * discounted parts the new price with the old one struck through and the discount.
  */
@@ -58,7 +58,7 @@ function PriceTag({
     <div
       data-slot="price-tag"
       className={cn(
-        'flex min-w-0 flex-col',
+        'flex min-w-0 flex-col gap-0.5',
         align === 'end' ? 'items-end text-right' : 'items-start',
         className,
       )}
@@ -69,11 +69,13 @@ function PriceTag({
           styles.amount,
         )}
       >
-        {unit ? <span className={cn('font-semibold text-muted', styles.unit)}>{unit}</span> : null}
+        {unit ? (
+          <span className={cn('font-semibold text-ink-3', styles.unit)}>{unit}</span>
+        ) : null}
         <span>{amount}</span>
       </p>
       {original ? (
-        <p className="flex items-center gap-1.5 text-small whitespace-nowrap text-muted">
+        <p className="flex items-center gap-1.5 text-sm whitespace-nowrap text-ink-3">
           <span className="sr-only">
             {t('listing.price.discountLabel', { pct: discountPct ?? 0, price: original })}
           </span>
@@ -83,7 +85,7 @@ function PriceTag({
           {discountPct ? (
             <span
               aria-hidden="true"
-              className="rounded-full bg-gold-soft px-1.5 text-badge font-bold text-gold-ink"
+              className="inline-flex h-5 items-center rounded-full bg-gold-50 px-1.5 text-xs font-medium text-gold-700 ring-1 ring-gold-200 ring-inset"
             >
               {t('listing.price.discount', { pct: discountPct })}
             </span>
@@ -91,7 +93,7 @@ function PriceTag({
         </p>
       ) : null}
       {negotiable ? (
-        <p className="text-small font-semibold text-gold-ink">{t('common.negotiable')}</p>
+        <p className="text-sm font-medium text-gold-ink">{t('common.negotiable')}</p>
       ) : null}
     </div>
   )

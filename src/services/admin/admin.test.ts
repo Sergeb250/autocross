@@ -78,7 +78,8 @@ describe('users and businesses', () => {
     await expect(users.suspend(IDS.eric, '')).rejects.toMatchObject({ code: 'validation_error' })
     const { data } = await users.suspend(IDS.eric, 'Fake listings')
     expect(data.status).toBe('suspended')
-    await users.reinstate(IDS.eric)
+    await expect(users.reinstate(IDS.eric, ' ')).rejects.toMatchObject({ code: 'validation_error' })
+    await users.reinstate(IDS.eric, 'Listings corrected')
     await expect(users.suspend(IDS.admin, 'x')).rejects.toMatchObject({ reason: 'self' })
     expect((await getDb()).auditLogs.map((a) => a.action)).toEqual([
       'user.suspended',
@@ -86,7 +87,12 @@ describe('users and businesses', () => {
     ])
   })
 
-  it('a suspended seller can no longer act', async () => {
+  it('staff accounts are suspended by the owner only, and a suspended member can no longer act', async () => {
+    await expect(users.suspend(IDS.moderator, 'Left the team')).rejects.toMatchObject({
+      code: 'forbidden',
+      reason: 'staff_target',
+    })
+    signInAs('owner')
     await users.suspend(IDS.moderator, 'Left the team')
     signInAs('moderator')
     await expect(reviewQueue()).rejects.toMatchObject({ code: 'forbidden', reason: 'suspended' })
@@ -102,7 +108,7 @@ describe('users and businesses', () => {
     await expect(businesses.suspend(IDS.kacyiru, 'again')).rejects.toMatchObject({
       code: 'conflict',
     })
-    await businesses.reinstate(IDS.kacyiru)
+    await businesses.reinstate(IDS.kacyiru, 'Fees paid')
     expect((await getDb()).auditLogs.map((a) => a.action)).toEqual([
       'business.suspended',
       'business.reinstated',

@@ -10,6 +10,7 @@ import { filtersEn } from './namespaces/filters/en'
 import { listingEn } from './namespaces/listing/en'
 import { pagesEn } from './namespaces/pages/en'
 import { shellEn } from './namespaces/shell/en'
+import { uiEn } from './namespaces/ui/en'
 import { flattenDict, type FlatDict } from './translate'
 import type { DictKeys, Translation } from './types'
 
@@ -23,6 +24,7 @@ export const enDict = {
   listing: listingEn,
   filters: filtersEn,
   pages: pagesEn,
+  ui: uiEn,
   discovery: discoveryEn,
   parts: partsEn,
   account: accountEn,

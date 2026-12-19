@@ -12,15 +12,15 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        'peer group/checkbox relative grid size-5 shrink-0 place-content-center rounded-xs border border-muted bg-surface text-surface',
-        'transition-[background-color,border-color] duration-150 ease-out',
+        'peer group/checkbox relative grid size-5 shrink-0 cursor-pointer place-content-center rounded-sm border border-line-strong bg-surface text-white',
+        'transition-[background-color,border-color] duration-100 ease-linear',
         'after:absolute after:-inset-3',
-        'hover:border-gold-ink active:bg-gold-soft',
-        'data-[state=checked]:border-gold-ink data-[state=checked]:bg-gold-ink',
-        'data-[state=indeterminate]:border-gold-ink data-[state=indeterminate]:bg-gold-ink',
-        'aria-invalid:border-danger aria-invalid:bg-danger-soft',
-        'data-[state=checked]:aria-invalid:border-danger data-[state=checked]:aria-invalid:bg-danger',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'hover:border-gray-400',
+        'data-[state=checked]:border-solid data-[state=checked]:bg-solid',
+        'data-[state=indeterminate]:border-solid data-[state=indeterminate]:bg-solid',
+        'aria-invalid:border-danger-300',
+        'data-[state=checked]:aria-invalid:border-danger-600 data-[state=checked]:aria-invalid:bg-danger-600',
+        'disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-3 disabled:text-gray-300',
         className,
       )}
       {...props}

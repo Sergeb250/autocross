@@ -20,7 +20,7 @@ function Drafts() {
   const drafts = useDrafts()
   const remove = useDeleteDraft()
   if (drafts.isPending) return <Skeleton className="h-20 w-full rounded-card" />
-  const list = (drafts.data ?? []).filter((d) => !d.listingId)
+  const list = drafts.data ?? []
   if (list.length === 0) return null
   return (
     <section className="mt-10">
@@ -41,7 +41,7 @@ function Drafts() {
                 )}
               </span>
               <Link
-                to={`/sell/${draft.listingType}?draft=${draft.id}`}
+                to={`/sell/${draft.listingType}${draft.listingId ? '/' + draft.listingId + '/edit' : ''}?draft=${draft.id}`}
                 className="min-w-0 flex-1 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 <p className="truncate text-body font-semibold text-ink">

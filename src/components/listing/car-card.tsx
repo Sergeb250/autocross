@@ -19,8 +19,8 @@ interface CarCardProps {
   car: CarView
   /**
    * mobile: BRIEF §9 /cars phone card (title + year/trim, specs top-right, photo, price, Show contacts)
-   * grid: desktop catalogue card (ref 05: 4:3 photo, heart square, views pill, Featured tab,
-   *   title + outline Show contacts pill, grey price panel)
+   * grid: desktop catalogue card (ref 05 anatomy: 4:3 photo, heart square, views count, Featured
+   *   badge, title, specs, price, seller row and Show contacts)
    * list: desktop horizontal card
    */
   variant?: 'mobile' | 'grid' | 'list'
@@ -32,13 +32,15 @@ interface CarCardProps {
   className?: string
 }
 
-/** Card frame shared by the variants: the title link stretches over the card. */
+/** Card frame shared by the variants (Untitled card: 12px, gray-200 border, xs shadow). */
 const CARD = cn(
-  'group/card relative isolate flex min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-card',
-  'transition-[box-shadow,border-color] duration-200 ease-out hover:shadow-float',
-  'has-[[data-slot=card-link]:focus-visible]:outline-2 has-[[data-slot=card-link]:focus-visible]:outline-offset-2 has-[[data-slot=card-link]:focus-visible]:outline-gold',
+  'group/card relative isolate flex min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-xs',
+  'transition-[box-shadow,border-color] duration-150 ease-out hover:shadow-md',
+  'has-[[data-slot=card-link]:focus-visible]:outline-2 has-[[data-slot=card-link]:focus-visible]:outline-offset-2 has-[[data-slot=card-link]:focus-visible]:outline-focus-ring',
 )
+/** The title link stretches over the whole card. */
 const LINK = 'outline-none after:absolute after:inset-0 after:z-0 after:content-[""]'
+const ICON = 'size-4 shrink-0 text-gray-400'
 
 /**
  * CarCard: the car listing card in three variants. Heart, ⋯ menu, verified seal and contact
@@ -59,45 +61,54 @@ function CarCard({
   const cover = coverMedia(car.media)
   const fallback = { make: car.vehicle?.make.name, model: car.vehicle?.model.name }
   const district = car.location.district
-  const contact = showContacts ? (
-    <ContactActions
-      listingType="car"
-      listingId={car.id}
-      listingRef={car.ref}
-      contactTitle={carContactTitle(car)}
-      channels={car.seller.publicChannels}
-      variant={variant === 'mobile' ? 'reveal' : 'pill'}
-    />
-  ) : null
+  const trim = car.vehicle?.variant.trim
+  const contact = (layout: 'reveal' | 'pill', extra?: string) =>
+    showContacts ? (
+      <ContactActions
+        listingType="car"
+        listingId={car.id}
+        listingRef={car.ref}
+        contactTitle={carContactTitle(car)}
+        channels={car.seller.publicChannels}
+        variant={layout}
+        className={extra}
+      />
+    ) : null
+
+  const seller = (
+    <span className="flex min-w-0 items-center gap-1.5">
+      {car.seller.verified ? (
+        <VerifiedBadge verification={car.seller.verification} variant="icon" />
+      ) : null}
+      <span className="truncate text-sm font-medium text-ink-2">{car.seller.name}</span>
+    </span>
+  )
 
   if (variant === 'mobile') {
     return (
       <article
         data-slot="car-card"
         data-variant="mobile"
-        className={cn(CARD, 'flex-col gap-3 p-4', className)}
+        className={cn(CARD, 'flex-col gap-3 p-4', car.featured && 'border-gold-300', className)}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col">
-            <h3 className="truncate text-h3 text-ink">
+            <h3 className="truncate text-md font-semibold text-ink">
               <Link to={href} data-slot="card-link" className={LINK}>
                 {heading}
               </Link>
             </h3>
-            <p className="truncate text-small text-muted">
-              {t('listing.card.yearTrim', {
-                year: car.year,
-                trim: car.vehicle?.variant.trim ?? car.title,
-              })}
+            <p className="truncate text-sm text-ink-3">
+              {t('listing.card.yearTrim', { year: car.year, trim: trim ?? car.title })}
             </p>
           </div>
-          <ul className="flex shrink-0 flex-col items-end gap-0.5 text-small text-ink-2">
+          <ul className="flex shrink-0 flex-col items-end gap-0.5 text-sm text-ink-2">
             <li className="flex items-center gap-1.5 tabular-nums">
-              <GaugeIcon aria-hidden="true" strokeWidth={1.75} className="size-4 text-muted" />
+              <GaugeIcon aria-hidden="true" strokeWidth={1.75} className={ICON} />
               {format.km(car.mileageKm)}
             </li>
             <li className="flex items-center gap-1.5">
-              <CogIcon aria-hidden="true" strokeWidth={1.75} className="size-4 text-muted" />
+              <CogIcon aria-hidden="true" strokeWidth={1.75} className={ICON} />
               {t(`enums.transmission.${car.transmission}`)}
             </li>
           </ul>
@@ -110,28 +121,24 @@ function CarCard({
             priority={priority}
             resolveSrc={resolveSrc}
             fallback={fallback}
-            className="aspect-[16/10] rounded-tile"
+            className="aspect-[16/10] rounded-lg"
           />
-          <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+          <div className="absolute top-3 left-3 flex max-w-[calc(100%-6.5rem)] flex-wrap gap-1.5">
+            {car.featured ? <FeaturedBadge variant="tab" /> : null}
             <ConditionBadge condition={car.condition} />
-            {car.featured ? <FeaturedBadge /> : null}
           </div>
           <div className="absolute top-3 right-3 flex gap-2">
             <FavoriteButton listingType="car" listingId={car.id} />
             <ListingMenu listingType="car" listingId={car.id} title={heading} href={href} />
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <PriceTag price={car.price} negotiable={car.negotiable} size="md" />
-          {contact ? (
-            <div className="has-[[role=group]]:basis-full max-[359px]:basis-full">{contact}</div>
-          ) : null}
-        </div>
-        <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-small text-muted">
-          <VerifiedBadge verification={car.seller.verification} />
+        <PriceTag price={car.price} negotiable={car.negotiable} size="md" />
+        {contact('reveal')}
+        <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
+          {seller}
           {district ? (
             <span className="inline-flex items-center gap-1">
-              <MapPinIcon aria-hidden="true" strokeWidth={1.75} className="size-4" />
+              <MapPinIcon aria-hidden="true" strokeWidth={1.75} className={ICON} />
               {district}
             </span>
           ) : null}
@@ -141,38 +148,17 @@ function CarCard({
   }
 
   const views = (
-    <span className="absolute right-3 bottom-3 z-10 inline-flex h-7 items-center gap-1.5 rounded-full bg-surface px-2.5 text-small font-semibold text-ink tabular-nums shadow-card">
-      <EyeIcon aria-hidden="true" strokeWidth={1.75} className="size-4 text-muted" />
+    <span className="absolute right-3 bottom-3 z-10 inline-flex h-6 items-center gap-1 rounded-md bg-surface/95 px-2 text-xs font-semibold text-ink-2 tabular-nums shadow-xs ring-1 ring-black/8 ring-inset">
+      <EyeIcon aria-hidden="true" strokeWidth={2} className="size-3.5 text-gray-400" />
       <span aria-hidden="true">{format.number(car.views)}</span>
       <span className="sr-only">{t('listing.card.viewsCount', { count: car.views })}</span>
     </span>
   )
 
-  const meta = (
-    <p className="flex flex-wrap items-center gap-x-2 text-small text-muted tabular-nums">
-      <span>{car.year}</span>
-      <span aria-hidden="true">·</span>
-      <span>{format.km(car.mileageKm)}</span>
-      <span aria-hidden="true">·</span>
-      <span>{t(`enums.transmission.${car.transmission}`)}</span>
-      {district ? (
-        <>
-          <span aria-hidden="true">·</span>
-          <span>{district}</span>
-        </>
-      ) : null}
-    </p>
-  )
-
-  const sellerPanel = (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="flex min-w-0 items-center gap-1.5">
-        {car.seller.verified ? (
-          <VerifiedBadge verification={car.seller.verification} variant="icon" />
-        ) : null}
-        <span className="truncate text-small font-semibold text-ink-2">{car.seller.name}</span>
-      </span>
-      <Rating rating={car.seller.rating} />
+  const badges = (
+    <div className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-6.5rem)] flex-wrap gap-1.5">
+      {car.featured ? <FeaturedBadge variant="tab" /> : null}
+      <ConditionBadge condition={car.condition} />
     </div>
   )
 
@@ -181,14 +167,9 @@ function CarCard({
       <article
         data-slot="car-card"
         data-variant="list"
-        className={cn(
-          CARD,
-          'flex-col sm:flex-row',
-          car.featured && 'border-[1.5px] border-gold',
-          className,
-        )}
+        className={cn(CARD, 'flex-col sm:flex-row', car.featured && 'border-gold-300', className)}
       >
-        <div className="relative w-full shrink-0 sm:w-[42%] sm:max-w-80">
+        <div className="relative w-full shrink-0 sm:w-[40%] sm:max-w-80">
           <ListingImage
             media={cover}
             alt={cover?.alt ?? heading}
@@ -198,58 +179,56 @@ function CarCard({
             fallback={fallback}
             className="aspect-[4/3] sm:aspect-auto sm:h-full sm:min-h-56"
           />
-          {car.featured ? (
-            <FeaturedBadge variant="tab" className="absolute top-0 left-0 z-10" />
-          ) : null}
+          {badges}
           {views}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-3 p-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 p-5">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <ConditionBadge condition={car.condition} />
-              </div>
-              <h3 className="truncate text-h3 text-ink">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h3 className="line-clamp-2 text-lg font-semibold text-ink">
                 <Link to={href} data-slot="card-link" className={LINK}>
-                  {heading}{' '}
-                  <span className="font-semibold text-ink-2">{car.vehicle?.variant.trim}</span>
+                  {heading}
+                  {trim ? <span className="font-normal text-ink-3"> {trim}</span> : null}
                 </Link>
               </h3>
+              {district ? (
+                <p className="flex items-center gap-1 text-sm text-ink-3">
+                  <MapPinIcon aria-hidden="true" strokeWidth={1.75} className={ICON} />
+                  {district}
+                </p>
+              ) : null}
             </div>
             <div className="flex shrink-0 gap-2">
               <FavoriteButton listingType="car" listingId={car.id} />
               <ListingMenu listingType="car" listingId={car.id} title={heading} href={href} />
             </div>
           </div>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-small text-ink-2 tabular-nums">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-2 tabular-nums">
             <li className="flex items-center gap-1.5">
-              <CalendarIcon aria-hidden="true" strokeWidth={1.75} className="size-4 text-muted" />
+              <CalendarIcon aria-hidden="true" strokeWidth={1.75} className={ICON} />
               {car.year}
             </li>
             <li className="flex items-center gap-1.5">
-              <GaugeIcon aria-hidden="true" strokeWidth={1.75} className="size-4 text-muted" />
+              <GaugeIcon aria-hidden="true" strokeWidth={1.75} className={ICON} />
               {format.km(car.mileageKm)}
             </li>
             <li className="flex items-center gap-1.5">
-              <FuelIcon aria-hidden="true" strokeWidth={1.75} className="size-4 text-muted" />
+              <FuelIcon aria-hidden="true" strokeWidth={1.75} className={ICON} />
               {t(`enums.fuel.${car.fuel}`)}
             </li>
             <li className="flex items-center gap-1.5">
-              <CogIcon aria-hidden="true" strokeWidth={1.75} className="size-4 text-muted" />
+              <CogIcon aria-hidden="true" strokeWidth={1.75} className={ICON} />
               {t(`enums.transmission.${car.transmission}`)}
             </li>
-            {district ? (
-              <li className="flex items-center gap-1.5">
-                <MapPinIcon aria-hidden="true" strokeWidth={1.75} className="size-4 text-muted" />
-                {district}
-              </li>
-            ) : null}
           </ul>
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-4 rounded-tile bg-surface-2 px-4 py-3">
-            {sellerPanel}
-            <div className="flex shrink-0 items-center gap-4">
+          <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-line pt-4">
+            <div className="flex min-w-0 flex-col gap-1">
+              {seller}
+              <Rating rating={car.seller.rating} />
+            </div>
+            <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">
               <PriceTag price={car.price} negotiable={car.negotiable} size="lg" align="end" />
-              {contact}
+              {contact('pill')}
             </div>
           </div>
         </div>
@@ -262,47 +241,53 @@ function CarCard({
     <article
       data-slot="car-card"
       data-variant="grid"
-      className={cn(CARD, 'flex-col', car.featured && 'border-[1.5px] border-gold', className)}
+      className={cn(CARD, 'flex-col', car.featured && 'border-gold-300', className)}
     >
       <div className="relative">
         <ListingImage
           media={cover}
           alt={cover?.alt ?? heading}
-          sizes="(min-width: 1280px) 300px, (min-width: 768px) 50vw, 100vw"
+          sizes="(min-width: 1280px) 320px, (min-width: 768px) 50vw, 100vw"
           priority={priority}
           resolveSrc={resolveSrc}
           fallback={fallback}
           className="aspect-[4/3]"
         />
-        {car.featured ? (
-          <FeaturedBadge variant="tab" className="absolute top-0 left-0 z-10" />
-        ) : null}
-        <div className="absolute top-3 right-3">
+        {badges}
+        <div className="absolute top-3 right-3 z-10 flex gap-2">
           <FavoriteButton listingType="car" listingId={car.id} />
+          <ListingMenu listingType="car" listingId={car.id} title={heading} href={href} />
         </div>
         {views}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="min-w-0 truncate text-h3 text-ink">
-              <Link to={href} data-slot="card-link" className={LINK}>
-                {heading}
-              </Link>
-            </h3>
-            {contact}
-          </div>
-          {meta}
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 className="truncate text-md font-semibold text-ink">
+            <Link to={href} data-slot="card-link" className={LINK}>
+              {heading}
+            </Link>
+          </h3>
+          <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-ink-3 tabular-nums">
+            <span>{car.year}</span>
+            <span aria-hidden="true">·</span>
+            <span>{format.km(car.mileageKm)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{t(`enums.transmission.${car.transmission}`)}</span>
+            {district ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{district}</span>
+              </>
+            ) : null}
+          </p>
         </div>
-        <div className="mt-auto flex items-center justify-between gap-3 rounded-tile bg-surface-2 px-4 py-3">
-          {sellerPanel}
-          <PriceTag
-            price={car.price}
-            negotiable={car.negotiable}
-            size="md"
-            align="end"
-            className="shrink-0"
-          />
+        <PriceTag price={car.price} negotiable={car.negotiable} size="md" />
+        <div className="mt-auto flex flex-col gap-3">
+          <div className="flex min-w-0 items-center justify-between gap-3 border-t border-line pt-3">
+            {seller}
+            <Rating rating={car.seller.rating} compact className="shrink-0" />
+          </div>
+          {contact('pill', 'w-full')}
         </div>
       </div>
     </article>

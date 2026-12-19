@@ -17,6 +17,7 @@ import {
   FITMENT_SOURCES,
   FUELS,
   REPORT_REASONS,
+  ROLES,
   TRANSMISSIONS,
 } from '@/types'
 import { normalizeRwandaPhone } from '@/lib/contact'
@@ -101,15 +102,7 @@ export const partSearchSchema = z.object({
 export const reportReasonSchema = z.enum(REPORT_REASONS)
 export const enquiryChannelSchema = z.enum(['call', 'whatsapp', 'show_contacts'])
 export const localeSchema = z.enum(['en', 'rw'])
-export const roleSchema = z.enum([
-  'visitor',
-  'buyer',
-  'individual_seller',
-  'dealer',
-  'parts_shop',
-  'moderator',
-  'admin',
-])
+export const roleSchema = z.enum(ROLES)
 
 // =============================================================================================
 // Account, selling and seller dashboard inputs (services auth, me, listings, dashboard,
@@ -500,6 +493,8 @@ export const openingHoursSchema = z.object({
 })
 
 export const businessPatchSchema = z.object({
+  phone: rwandaPhoneSchema.optional(),
+  whatsapp: rwandaPhoneSchema.optional(),
   description: localizedTextSchema.optional(),
   address: z.string().trim().min(3).max(160).optional(),
   locationId: idSchema.optional(),

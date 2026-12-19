@@ -67,7 +67,7 @@ function ToggleGroupItem({
       className={cn(
         toggleVariants({ size: resolvedSize }),
         'focus-visible:z-20 data-[state=on]:z-10 data-[spacing=0]:hover:z-10',
-        'data-[spacing=0]:rounded-none data-[spacing=0]:not-first:-ml-px data-[spacing=0]:first:rounded-l-full data-[spacing=0]:last:rounded-r-full',
+        'data-[spacing=0]:rounded-none data-[spacing=0]:shadow-none data-[spacing=0]:not-first:-ml-px data-[spacing=0]:first:rounded-l-btn data-[spacing=0]:last:rounded-r-btn',
         className,
       )}
       {...props}

@@ -41,7 +41,7 @@ describe('reports', () => {
   })
 
   it('warns the seller', async () => {
-    await reports.resolve('rep-3', { action: 'seller_warned' })
+    await reports.resolve('rep-3', { action: 'seller_warned', note: 'Show the part number' })
     const db = await getDb()
     expect(db.reports.find((r) => r.id === 'rep-3')!.status).toBe('actioned')
     expect(db.auditLogs.map((a) => a.action)).toEqual(['report.seller_warned'])
@@ -55,7 +55,7 @@ describe('reports', () => {
   })
 
   it('takes a listing down: archived, every open report on it closed, reporters notified', async () => {
-    await expect(reports.resolve('rep-1', { action: 'taken_down' })).rejects.toMatchObject({
+    await expect(reports.resolve('rep-1', { action: 'taken_down', note: ' ' })).rejects.toMatchObject({
       reason: 'reason_required',
     })
     await reports.resolve('rep-1', { action: 'taken_down', note: 'Fraudulent deposit request' })
@@ -77,11 +77,14 @@ describe('reports', () => {
   })
 
   it('refuses resolved reports and reports on one’s own listing', async () => {
-    await expect(reports.resolve('rep-5', { action: 'dismissed' })).rejects.toMatchObject({
-      code: 'conflict',
-    })
-    await expect(reports.resolve('rep-4', { action: 'dismissed' })).rejects.toMatchObject({
-      reason: 'self_approval',
+    await expect(
+      reports.resolve('rep-5', { action: 'dismissed', note: 'Checked again' }),
+    ).rejects.toMatchObject({ code: 'conflict' })
+    await expect(
+      reports.resolve('rep-4', { action: 'dismissed', note: 'Checked the listing' }),
+    ).rejects.toMatchObject({ reason: 'self_approval' })
+    await expect(reports.resolve('rep-3', { action: 'dismissed', note: '' })).rejects.toMatchObject({
+      reason: 'reason_required',
     })
   })
 })

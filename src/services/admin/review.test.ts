@@ -46,12 +46,14 @@ describe('review queue', () => {
 })
 
 describe('review item', () => {
-  it('includes the private fields and a passing checklist for a plausible car', async () => {
+  it('flags the private fields without their values and a passing checklist for a plausible car', async () => {
     const { data } = await reviewItem({ listingType: 'car', listingId: 'car-ax-2004' })
     expect(data.listingType).toBe('car')
     if (data.listingType !== 'car') return
-    expect(data.listing.vinPrivate).toBe('JTMBFREV10D444444')
-    expect(data.listing.plateNumberPrivate).toBe('RAD 444 D')
+    expect(data.listing).toMatchObject({ vinProvided: true, plateProvided: true })
+    expect(data.listing).not.toHaveProperty('vinPrivate')
+    expect(data.listing).not.toHaveProperty('plateNumberPrivate')
+    expect(JSON.stringify(data)).not.toContain('RAD 444 D')
     expect(data.canDecide).toBe(true)
     const byKey = Object.fromEntries(data.checklist.map((c) => [c.key, c]))
     expect(byKey.photos_match!.state).toBe('ok')

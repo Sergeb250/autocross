@@ -10,7 +10,17 @@ import {
   useAutoFocus,
 } from './dev-ui-kit'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'text' | 'destructive'
+type Variant =
+  | 'gold'
+  | 'tertiary'
+  | 'link'
+  | 'link-gray'
+  | 'destructive-solid'
+  | 'primary'
+  | 'secondary'
+  | 'ghost'
+  | 'text'
+  | 'destructive'
 
 /** Hover and pressed looks of each variant, copied from button.tsx so they show statically. */
 const VARIANTS: {
@@ -24,22 +34,22 @@ const VARIANTS: {
     variant: 'primary',
     name: 'Primary',
     label: 'Show contacts',
-    hover: 'bg-gold-soft',
-    pressed: 'bg-gold-press',
+    hover: 'bg-solid-hover',
+    pressed: 'bg-solid-hover',
   },
   {
     variant: 'secondary',
     name: 'Secondary',
     label: 'Save search',
-    hover: 'border-gold',
-    pressed: 'border-gold bg-gold-soft',
+    hover: 'bg-surface-2',
+    pressed: 'bg-surface-3',
   },
   {
     variant: 'ghost',
     name: 'Ghost',
     label: 'Reset filters',
-    hover: 'bg-gold-soft',
-    pressed: 'bg-gold-press',
+    hover: 'bg-surface-2',
+    pressed: 'bg-surface-3',
   },
   {
     variant: 'text',
@@ -52,8 +62,38 @@ const VARIANTS: {
     variant: 'destructive',
     name: 'Destructive',
     label: 'Delete draft',
-    hover: 'border-danger',
-    pressed: 'border-danger bg-danger-soft',
+    hover: 'bg-danger-50 text-danger-800',
+    pressed: 'bg-danger-soft',
+  },
+
+  {
+    variant: 'tertiary',
+    name: 'Tertiary',
+    label: 'More',
+    hover: 'bg-surface-2',
+    pressed: 'bg-surface-3',
+  },
+  {
+    variant: 'link',
+    name: 'Link',
+    label: 'See results',
+    hover: 'text-gold-700 decoration-current',
+    pressed: 'text-gold-700',
+  },
+  {
+    variant: 'link-gray',
+    name: 'Gray link',
+    label: 'Back',
+    hover: 'text-ink-2 decoration-current',
+    pressed: 'text-ink-2',
+  },
+  { variant: 'gold', name: 'Gold', label: 'Promote', hover: 'bg-gold-300', pressed: 'bg-gold-300' },
+  {
+    variant: 'destructive-solid',
+    name: 'Solid danger',
+    label: 'Delete',
+    hover: 'bg-danger-700',
+    pressed: 'bg-danger-700',
   },
 ]
 
@@ -66,10 +106,10 @@ function ButtonsBlock() {
     <DevBlock
       id="buttons"
       title="Buttons"
-      description="Pills, 15/22 semibold. Primary is white with a gold border and gold-ink label; no black fills. Hover, pressed and the focus ring outside the primary row are drawn statically; the primary focus example holds real keyboard-style focus. Press Tab to see the ring on any control."
+      description="Inter semibold labels and the medium radius token. Tab through the controls to check keyboard focus."
     >
       <DevGroup title="Variants and states">
-        <div className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+        <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
           <div
             role="table"
             aria-label="Button variants by state"
@@ -137,30 +177,36 @@ function ButtonsBlock() {
 
       <DevGroup
         title="Sizes"
-        description="lg 52px is the mobile primary call to action, md 44px the desktop default, sm 40px for dense rows (its hit area still reaches 44px)."
+        description="The five sizes follow Untitled UI. Small controls include a larger touch target."
       >
         <div className="flex flex-wrap items-end gap-x-6 gap-y-6">
-          <Specimen label="lg · 52">
+          <Specimen label="xl · 48">
+            <Button size="xl">Contact seller</Button>
+          </Specimen>
+          <Specimen label="lg · 44">
             <Button size="lg" trailingChevron>
               Contact seller
             </Button>
           </Specimen>
-          <Specimen label="md · 44">
+          <Specimen label="md · 40">
             <Button size="md" trailingChevron>
               Contact seller
             </Button>
           </Specimen>
-          <Specimen label="sm · 40">
+          <Specimen label="sm · 36">
             <Button size="sm" trailingChevron>
               Contact seller
             </Button>
           </Specimen>
-          <Specimen label="icon · 44">
+          <Specimen label="xs · 32">
+            <Button size="xs">Contact seller</Button>
+          </Specimen>
+          <Specimen label="icon · 40">
             <Button size="icon" aria-label="Save to favorites">
               <HeartIcon strokeWidth={1.75} />
             </Button>
           </Specimen>
-          <Specimen label="icon-sm · 40">
+          <Specimen label="icon-sm · 36">
             <Button size="icon-sm" aria-label="Share listing">
               <Share2Icon strokeWidth={1.75} />
             </Button>

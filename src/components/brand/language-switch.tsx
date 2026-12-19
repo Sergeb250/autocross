@@ -30,13 +30,13 @@ function LanguageSwitch({ variant = 'full', className }: LanguageSwitchProps) {
         onClick={() => setLocale(other)}
         aria-label={switchLabel(other)}
         className={cn(
-          'relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-small font-bold text-ink',
-          'transition-colors duration-200 ease-out hover:border-gold active:bg-gold-soft',
+          'relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-btn bg-surface px-3 text-sm font-semibold text-ink-2 shadow-xs ring-1 ring-line-strong ring-inset',
+          'transition-colors duration-100 ease-linear hover:bg-surface-2 hover:text-ink',
           'after:absolute after:inset-x-0 after:-inset-y-0.5',
           className,
         )}
       >
-        <GlobeIcon aria-hidden="true" strokeWidth={1.75} className="size-4 text-gold-ink" />
+        <GlobeIcon aria-hidden="true" strokeWidth={2} className="size-4 text-gray-400" />
         <span lang={locale}>{t(`common.languageShort.${locale}`)}</span>
       </button>
     )
@@ -48,11 +48,11 @@ function LanguageSwitch({ variant = 'full', className }: LanguageSwitchProps) {
       aria-label={t('a11y.selectLanguage')}
       data-slot="language-switch"
       className={cn(
-        'inline-flex h-10 shrink-0 items-center gap-0.5 rounded-full border border-line bg-surface pr-0.75 pl-2.5',
+        'inline-flex h-10 shrink-0 items-center gap-0.5 rounded-btn bg-surface p-1 pl-2.5 shadow-xs ring-1 ring-line-strong ring-inset',
         className,
       )}
     >
-      <GlobeIcon aria-hidden="true" strokeWidth={1.75} className="mr-0.5 size-4 text-gold-ink" />
+      <GlobeIcon aria-hidden="true" strokeWidth={2} className="mr-0.5 size-4 text-gray-400" />
       {LOCALES.map((code) => {
         const current = code === locale
         return (
@@ -64,11 +64,11 @@ function LanguageSwitch({ variant = 'full', className }: LanguageSwitchProps) {
             aria-label={switchLabel(code)}
             onClick={() => setLocale(code)}
             className={cn(
-              'relative inline-flex h-8 min-w-10 items-center justify-center rounded-full border px-2 text-small',
-              'transition-colors duration-200 ease-out after:absolute after:inset-x-0 after:-inset-y-1.5',
+              'relative inline-flex h-8 min-w-10 cursor-pointer items-center justify-center rounded-md px-2 text-sm font-semibold',
+              'transition-colors duration-100 ease-linear after:absolute after:inset-x-0 after:-inset-y-1.5',
               current
-                ? 'border-gold bg-gold-soft font-bold text-gold-ink'
-                : 'border-transparent font-semibold text-muted hover:text-ink active:bg-gold-soft',
+                ? 'bg-solid text-white'
+                : 'text-ink-3 hover:bg-surface-2 hover:text-ink',
             )}
           >
             {t(`common.languageShort.${code}`)}

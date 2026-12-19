@@ -4,62 +4,96 @@ import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * Badge: 24px pill, 11/14 bold uppercase with +0.08em tracking.
- * neutral (warm white + ink-2), gold (gold-soft + gold-ink), outline (white + hairline + ink-2),
- * success / warning / danger (soft fill + strong text, for status meaning only).
+ * Badge, following Untitled UI badges: sentence case, medium weight, a 1px inset ring.
+ *
+ * Colours: gray (neutral), brand (champagne gold), success, warning, error, dark (black fill).
+ * `modern` is the white badge with a gray ring and the xs shadow. The old names still work:
+ * neutral → gray, gold → brand, outline → modern, danger → error.
+ *
+ * Shapes: pill (fully rounded, default) or badge (6px corners). Sizes: sm 22px, md 24px, lg 28px.
+ * `dot` puts a 6px dot in the palette's 500 shade before the label ("● Published").
  */
 const badgeVariants = cva(
   [
-    'inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 whitespace-nowrap',
-    'text-badge tracking-badge uppercase',
-    'transition-[color,background-color,border-color] duration-200 ease-out',
-    '[&>svg]:pointer-events-none [&>svg]:size-3',
+    'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap ring-1 ring-inset',
+    'font-medium transition-colors duration-100 ease-linear',
+    '[&>svg]:pointer-events-none [&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:stroke-[2.5]',
   ],
   {
     variants: {
       variant: {
-        neutral: 'border-transparent bg-surface-2 text-ink-2 [a&]:hover:bg-gold-soft',
-        gold: 'border-transparent bg-gold-soft text-gold-ink [a&]:hover:bg-gold-press',
-        outline: 'border-line bg-surface text-ink-2 [a&]:hover:border-gold',
-        success: 'border-transparent bg-success-soft text-success',
-        warning: 'border-transparent bg-warning-soft text-warning',
-        danger: 'border-transparent bg-danger-soft text-danger',
+        gray: 'bg-gray-50 text-gray-700 ring-gray-200 [--badge-dot:var(--gray-500)]',
+        neutral: 'bg-gray-50 text-gray-700 ring-gray-200 [--badge-dot:var(--gray-500)]',
+        brand: 'bg-gold-50 text-gold-700 ring-gold-200 [--badge-dot:var(--gold-500)]',
+        gold: 'bg-gold-50 text-gold-700 ring-gold-200 [--badge-dot:var(--gold-500)]',
+        success: 'bg-success-50 text-success-700 ring-success-200 [--badge-dot:var(--success-500)]',
+        warning: 'bg-warning-50 text-warning-700 ring-warning-200 [--badge-dot:var(--warning-500)]',
+        error: 'bg-danger-50 text-danger-700 ring-danger-200 [--badge-dot:var(--error-500)]',
+        danger: 'bg-danger-50 text-danger-700 ring-danger-200 [--badge-dot:var(--error-500)]',
+        dark: 'bg-gray-900 text-white ring-gray-900 [--badge-dot:var(--gold-400)]',
+        modern: 'bg-surface text-ink-2 shadow-xs ring-line-strong [--badge-dot:var(--gray-500)]',
+        outline: 'bg-surface text-ink-2 shadow-xs ring-line-strong [--badge-dot:var(--gray-500)]',
+      },
+      shape: {
+        pill: 'rounded-full',
+        badge: 'rounded-sm',
+      },
+      size: {
+        sm: 'h-[22px] px-2 text-xs',
+        md: 'h-6 px-2.5 text-sm',
+        lg: 'h-7 px-3 text-sm',
       },
     },
+    compoundVariants: [
+      { variant: ['modern', 'outline'], class: 'rounded-sm' },
+      { shape: 'badge', size: 'sm', class: 'px-1.5' },
+      { shape: 'badge', size: 'md', class: 'px-2' },
+      { shape: 'badge', size: 'lg', class: 'rounded-md px-2.5' },
+    ],
     defaultVariants: {
-      variant: 'neutral',
+      variant: 'gray',
+      shape: 'pill',
+      size: 'sm',
     },
   },
 )
 
+type BadgeProps = React.ComponentProps<'span'> &
+  VariantProps<typeof badgeVariants> & {
+    asChild?: boolean
+    /** a 6px dot in the palette's 500 shade before the label */
+    dot?: boolean
+  }
+
 function Badge({
   className,
-  variant = 'neutral',
+  variant = 'gray',
+  shape = 'pill',
+  size = 'sm',
   dot = false,
   asChild = false,
   children,
   ...props
-}: React.ComponentProps<'span'> &
-  VariantProps<typeof badgeVariants> & {
-    asChild?: boolean
-    /** a 6px dot in the badge colour before the label ("● In stock") */
-    dot?: boolean
-  }) {
+}: BadgeProps) {
   const Comp = asChild ? Slot.Root : 'span'
 
   return (
     <Comp
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
+      className={cn(badgeVariants({ variant, shape, size }), dot && 'pl-1.5', className)}
       {...props}
     >
       {dot ? (
-        <span aria-hidden="true" data-slot="badge-dot" className="size-1.5 rounded-full bg-current" />
+        <span
+          aria-hidden="true"
+          data-slot="badge-dot"
+          className="size-1.5 shrink-0 rounded-full bg-(--badge-dot)"
+        />
       ) : null}
       <Slot.Slottable>{children}</Slot.Slottable>
     </Comp>
   )
 }
 
-export { Badge, badgeVariants }
+export { Badge, badgeVariants, type BadgeProps }

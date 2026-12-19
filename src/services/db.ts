@@ -63,7 +63,7 @@ let cache: { seed: SeedDb; overlay: DataOverlay; db: Db } | null = null
 
 async function loadSeed(): Promise<SeedDb> {
   if (testSeed) return testSeed
-  seedPromise ??= import('@/mocks').then((module) => module.createSeed())
+  seedPromise ??= import('@/mocks').then((module) => module.createMarketplaceSeed())
   return seedPromise
 }
 
@@ -136,11 +136,18 @@ function withCounters<T extends CarListing | PartListing>(
   return rows.map((row) => {
     const delta = totals.get(`${type}:${row.id}`)
     if (!delta) return row
-    return { ...row, views: row.views + delta.views, contactTaps: row.contactTaps + delta.contactTaps }
+    return {
+      ...row,
+      views: row.views + delta.views,
+      contactTaps: row.contactTaps + delta.contactTaps,
+    }
   })
 }
 
-function mergeDailyStats(seedRows: readonly DailyStat[], stats: Record<string, StatsDelta>): DailyStat[] {
+function mergeDailyStats(
+  seedRows: readonly DailyStat[],
+  stats: Record<string, StatsDelta>,
+): DailyStat[] {
   const keys = Object.keys(stats)
   if (keys.length === 0) return seedRows.slice()
   const byKey = new Map<string, DailyStat>()
@@ -183,17 +190,25 @@ export function mergeDb(seed: SeedDb, overlay: DataOverlay): Db {
     parts: withCounters(mergeRecords<'parts'>(seed.parts, r.parts), 'part', totals),
     enquiries: mergeRecords<'enquiries'>(seed.enquiries, r.enquiries),
     reports: mergeRecords<'reports'>(seed.reports, r.reports),
-    verificationCases: mergeRecords<'verificationCases'>(seed.verificationCases, r.verificationCases),
+    verificationCases: mergeRecords<'verificationCases'>(
+      seed.verificationCases,
+      r.verificationCases,
+    ),
     reviews: mergeRecords<'reviews'>(seed.reviews, r.reviews),
     promotions: mergeRecords<'promotions'>(seed.promotions, r.promotions),
     savedSearches: mergeList<'savedSearches'>(seed.savedSearches, l.savedSearches, (s) => s.userId),
     notifications: mergeRecords<'notifications'>(seed.notifications, r.notifications).map((n) =>
       !n.readAt && readAt[n.id] ? { ...n, readAt: readAt[n.id] } : n,
     ),
-    auditLogs: overlay.auditLogs.length > 0 ? [...seed.auditLogs, ...overlay.auditLogs] : seed.auditLogs,
+    auditLogs:
+      overlay.auditLogs.length > 0 ? [...seed.auditLogs, ...overlay.auditLogs] : seed.auditLogs,
     dailyStats: mergeDailyStats(seed.dailyStats, overlay.stats),
     favorites: mergeList<'favorites'>(seed.favorites, l.favorites, (f) => f.userId),
-    recentlyViewed: mergeList<'recentlyViewed'>(seed.recentlyViewed, l.recentlyViewed, (v) => v.userId),
+    recentlyViewed: mergeList<'recentlyViewed'>(
+      seed.recentlyViewed,
+      l.recentlyViewed,
+      (v) => v.userId,
+    ),
     settings,
     imageCredits: seed.imageCredits,
     drafts: Object.values(r.drafts),

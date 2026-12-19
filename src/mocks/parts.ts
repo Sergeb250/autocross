@@ -34,7 +34,7 @@ import { BIZ, USR, type BizKey, type UsrKey } from './ids'
 import { sectorLocationId } from './locations'
 import { buildPartCatalogIndex } from './part-catalog'
 import { subCategoryId, topCategoryId } from './part-categories'
-import { PART_SPECS, type PartSellerKey } from './part-specs'
+import { PART_SPECS, type PartSellerKey, type PartSpec } from './part-specs'
 
 interface PartSeller {
   biz?: BizKey
@@ -180,12 +180,36 @@ function conditionOrigin(
   return { origin: base[0], auth: base[1] }
 }
 
-export function buildParts(rng: Rng): PartListing[] {
+// Offer existing catalogue products at other businesses, keeping declared fitments intact.
+function marketplaceSpecs(rng: Rng, target: number): PartSpec[] {
+  const plans = [...PART_SPECS]
+  const shops = (Object.keys(PART_SELLERS) as PartSellerKey[]).filter((k) => PART_SELLERS[k].biz)
+  const available = PART_SPECS.filter((p) => !p.status && p.seller !== 'eric')
+  let remaining = target - PART_SPECS.filter((p) => !p.status && p.qty > 0).length
+  for (let offset = 1; offset < shops.length && remaining > 0; offset++) {
+    for (const item of rng.shuffle(available)) {
+      const seller = shops[(shops.indexOf(item.seller) + offset) % shops.length]!
+      const spec = {
+        ...item,
+        seller,
+        qty: rng.int(Math.max(4, item.moq ?? 1), 120),
+        price: Math.ceil((item.price * rng.int(96, 120)) / 10000) * 100,
+      }
+      delete spec.by
+      delete spec.stale
+      plans.push(spec)
+      if (--remaining <= 0) break
+    }
+  }
+  if (remaining > 0) throw new Error('Insufficient part offers for the requested marketplace size')
+  return plans
+}
+export function buildParts(rng: Rng, target = 0): PartListing[] {
   const catalog = buildPartCatalogIndex()
   const patrick = USR.patrick
   const diane = USR.diane
 
-  return PART_SPECS.map((spec, index): PartListing => {
+  return marketplaceSpecs(rng.fork('market'), target).map((spec, index): PartListing => {
     const r = rng.fork(`part-${index}`)
     const seller = PART_SELLERS[spec.seller]
     const ownerId = USR[seller.owner]

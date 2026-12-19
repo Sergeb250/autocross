@@ -1,4 +1,5 @@
-import { PhoneIcon } from 'lucide-react'
+import { ChevronRightIcon, PhoneIcon } from 'lucide-react'
+import type * as React from 'react'
 import { SiWhatsapp } from 'react-icons/si'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -19,12 +20,14 @@ interface ContactActionsProps {
   /** seller.publicChannels; a channel the seller keeps private is not offered */
   channels?: readonly ContactChannel[]
   /**
-   * bar: Call outline circle + "WhatsApp seller" primary pill (sticky detail bar, ref 03)
-   * reveal: "Show contacts" primary pill that reveals phone and WhatsApp inline (mobile cards)
-   * pill: small outline "Show contacts" pill, contacts open in a popover (desktop grid card, ref 05)
+   * bar: Call (secondary icon button) + "WhatsApp seller" (black primary), the sticky phone bar
+   * reveal: black "Show contacts" that reveals phone and WhatsApp inline (phone cards)
+   * pill: small black "Show contacts", contacts open in a popover (desktop grid card, ref 05)
+   * panel: WhatsApp, Call and Show contacts stacked for the desktop contact card; the numbers
+   *   appear under the buttons once revealed
    */
-  variant?: 'bar' | 'reveal' | 'pill'
-  /** lg: 52px phone CTAs; md: 44px */
+  variant?: 'bar' | 'reveal' | 'pill' | 'panel'
+  /** lg: 48px buttons; md: 44px */
   size?: 'md' | 'lg'
   /** contact details already released (starts revealed) */
   revealedContact?: SellerContact | null
@@ -33,9 +36,9 @@ interface ContactActionsProps {
 }
 
 /**
- * ContactActions: the only way buyers reach a seller. Every tap records an enquiry
- * (useContactSeller) and only the seller's public channels are shown. In DEMO_MODE tel: and
- * wa.me links never open: a toast shows the number.
+ * ContactActions: the only way buyers reach a seller. Every tap (Call, WhatsApp, Show contacts)
+ * records an enquiry through useContactSeller, and only the seller's public channels are shown.
+ * In DEMO_MODE tel: and wa.me links never open: a toast shows the number.
  */
 function ContactActions({
   listingType,
@@ -60,11 +63,11 @@ function ContactActions({
   const canCall = channels.includes('call')
   const canWhatsapp = channels.includes('whatsapp')
   const none = !canCall && !canWhatsapp
-  const height = size === 'lg' ? 'lg' : 'md'
+  const buttonSize = size === 'lg' ? 'xl' : 'lg'
 
   if (none) {
     return (
-      <p data-slot="contact-actions" className={cn('text-small text-muted', className)}>
+      <p data-slot="contact-actions" className={cn('text-sm text-ink-3', className)}>
         {t('contact.noPublicChannels')}
       </p>
     )
@@ -75,6 +78,7 @@ function ContactActions({
     event.stopPropagation()
     void tap(channel)
   }
+  const busy = (channel: ContactTap) => pending !== null && pending !== channel
 
   if (variant === 'bar') {
     return (
@@ -83,42 +87,91 @@ function ContactActions({
         data-variant="bar"
         className={cn('flex items-center gap-3', className)}
       >
-        {canCall ? (
+        {canCall && canWhatsapp ? (
           <Button
             variant="secondary"
-            size="icon"
+            size="icon-lg"
             aria-label={t('listing.contact.callSeller')}
             loading={pending === 'call'}
-            disabled={disabled || (pending !== null && pending !== 'call')}
+            disabled={disabled || busy('call')}
             onClick={onTap('call')}
-            className={cn('border-gold text-gold-ink', size === 'lg' && 'size-13')}
+            className={cn('shrink-0', size === 'lg' && 'size-12')}
           >
-            <PhoneIcon aria-hidden="true" strokeWidth={1.75} className="size-5" />
+            <PhoneIcon aria-hidden="true" strokeWidth={1.75} />
           </Button>
         ) : null}
         {canWhatsapp ? (
           <Button
-            size={height}
+            size={buttonSize}
             loading={pending === 'whatsapp'}
-            disabled={disabled || (pending !== null && pending !== 'whatsapp')}
+            disabled={disabled || busy('whatsapp')}
             onClick={onTap('whatsapp')}
-            className="flex-1"
+            className="min-w-0 flex-1"
           >
             <SiWhatsapp aria-hidden="true" className="size-4.5" />
-            {t('contact.whatsappSeller')}
+            <span className="truncate">{t('contact.whatsappSeller')}</span>
           </Button>
         ) : (
           <Button
-            size={height}
+            size={buttonSize}
             loading={pending === 'call'}
-            disabled={disabled}
+            disabled={disabled || busy('call')}
             onClick={onTap('call')}
-            className="flex-1"
+            className="min-w-0 flex-1"
           >
             <PhoneIcon aria-hidden="true" strokeWidth={1.75} />
-            {t('contact.call')}
+            <span className="truncate">{t('listing.contact.callSeller')}</span>
           </Button>
         )}
+      </div>
+    )
+  }
+
+  if (variant === 'panel') {
+    return (
+      <div
+        data-slot="contact-actions"
+        data-variant="panel"
+        className={cn('flex flex-col gap-3', className)}
+      >
+        {canWhatsapp ? (
+          <Button
+            size={buttonSize}
+            loading={pending === 'whatsapp'}
+            disabled={disabled || busy('whatsapp')}
+            onClick={onTap('whatsapp')}
+            className="w-full"
+          >
+            <SiWhatsapp aria-hidden="true" className="size-4.5" />
+            <span className="truncate">{t('contact.whatsappSeller')}</span>
+          </Button>
+        ) : null}
+        <div className={cn('grid gap-3', canCall ? 'grid-cols-2' : 'grid-cols-1')}>
+          {canCall ? (
+            <Button
+              variant={canWhatsapp ? 'secondary' : 'primary'}
+              size={buttonSize}
+              loading={pending === 'call'}
+              disabled={disabled || busy('call')}
+              onClick={onTap('call')}
+              className="min-w-0"
+            >
+              <PhoneIcon aria-hidden="true" strokeWidth={1.75} />
+              <span className="truncate">{t('contact.call')}</span>
+            </Button>
+          ) : null}
+          <Button
+            variant="secondary"
+            size={buttonSize}
+            loading={pending === 'show_contacts'}
+            disabled={disabled || busy('show_contacts') || Boolean(contact)}
+            onClick={onTap('show_contacts')}
+            className="min-w-0"
+          >
+            <span className="truncate">{t('contact.showContacts')}</span>
+          </Button>
+        </div>
+        {contact ? <ContactDetails contact={contact} /> : null}
       </div>
     )
   }
@@ -137,30 +190,24 @@ function ContactActions({
     return (
       <Popover>
         <PopoverTrigger asChild>
-          <button
-            type="button"
+          <Button
+            size="sm"
             data-slot="contact-actions"
             data-variant="pill"
-            disabled={disabled || pending === 'show_contacts'}
-            aria-busy={pending === 'show_contacts' || undefined}
+            loading={pending === 'show_contacts'}
+            disabled={disabled}
             onClick={(event) => {
               event.stopPropagation()
               if (!contact) void tap('show_contacts')
             }}
-            className={cn(
-              'relative z-10 inline-flex h-8 shrink-0 items-center rounded-full border border-line bg-surface px-3 text-small font-semibold whitespace-nowrap text-ink-2',
-              'transition-[color,background-color,border-color] duration-200 ease-out after:absolute after:inset-x-0 after:-inset-y-1.5',
-              'hover:border-gold hover:text-ink active:bg-gold-soft data-[state=open]:border-gold data-[state=open]:bg-gold-soft data-[state=open]:text-gold-ink',
-              'disabled:cursor-not-allowed disabled:text-muted',
-              className,
-            )}
+            className={cn('relative z-10 shrink-0', className)}
           >
             {t('contact.showContacts')}
-          </button>
+          </Button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-72">
           {revealed ?? (
-            <p aria-live="polite" className="text-small text-muted">
+            <p aria-live="polite" className="text-sm text-ink-3">
               {t('common.loading')}
             </p>
           )}
@@ -174,16 +221,50 @@ function ContactActions({
     <div data-slot="contact-actions" data-variant="reveal" className={cn('min-w-0', className)}>
       {revealed ?? (
         <Button
-          size={height}
-          trailingChevron
+          size={buttonSize}
           loading={pending === 'show_contacts'}
           disabled={disabled}
           onClick={onTap('show_contacts')}
           className="relative z-10 w-full"
         >
-          {t('contact.showContacts')}
+          <span className="truncate">{t('contact.showContacts')}</span>
+          <ChevronRightIcon aria-hidden="true" strokeWidth={2} className="-mr-1 size-4.5" />
         </Button>
       )}
+    </div>
+  )
+}
+
+/** The released numbers as text (panel variant): phone and WhatsApp with the "recorded" note. */
+function ContactDetails({ contact }: { contact: SellerContact }) {
+  const t = useT()
+  if (!contact.phone && !contact.whatsapp) {
+    return <p className="text-sm text-ink-3">{t('contact.noPublicChannels')}</p>
+  }
+  return (
+    <div
+      role="group"
+      aria-label={t('listing.contact.sellerContacts', { name: contact.name })}
+      aria-live="polite"
+      className="flex flex-col gap-2 rounded-lg bg-surface-2 px-4 py-3 ring-1 ring-line ring-inset"
+    >
+      <dl className="flex flex-col gap-1.5 text-sm">
+        {contact.phone ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <dt className="text-ink-3">{t('contact.phone')}</dt>
+            <dd className="font-semibold text-ink tabular-nums">{formatPhone(contact.phone)}</dd>
+          </div>
+        ) : null}
+        {contact.whatsapp ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <dt className="text-ink-3">{t('contact.whatsappNumber')}</dt>
+            <dd className="font-semibold text-ink tabular-nums">
+              {formatPhone(contact.whatsapp)}
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+      <p className="text-xs text-ink-3">{t('contact.recorded')}</p>
     </div>
   )
 }
@@ -203,7 +284,7 @@ function RevealedContacts({
 }) {
   const t = useT()
   if (!contact.phone && !contact.whatsapp) {
-    return <p className="text-small text-muted">{t('contact.noPublicChannels')}</p>
+    return <p className="text-sm text-ink-3">{t('contact.noPublicChannels')}</p>
   }
   return (
     <div
@@ -216,20 +297,20 @@ function RevealedContacts({
         {contact.phone ? (
           <Button
             variant="secondary"
-            size="md"
+            size="lg"
             loading={pending === 'call'}
             disabled={disabled}
             onClick={onTap('call')}
             aria-label={t('listing.contact.callNumber', { number: formatPhone(contact.phone) })}
             className="min-w-0 flex-1 tabular-nums"
           >
-            <PhoneIcon aria-hidden="true" strokeWidth={1.75} className="text-gold-ink" />
-            {formatPhone(contact.phone)}
+            <PhoneIcon aria-hidden="true" strokeWidth={1.75} />
+            <span className="truncate">{formatPhone(contact.phone)}</span>
           </Button>
         ) : null}
         {contact.whatsapp ? (
           <Button
-            size="md"
+            size="lg"
             loading={pending === 'whatsapp'}
             disabled={disabled}
             onClick={onTap('whatsapp')}
@@ -239,11 +320,11 @@ function RevealedContacts({
             className="min-w-0 flex-1"
           >
             <SiWhatsapp aria-hidden="true" className="size-4.5" />
-            {t('contact.whatsapp')}
+            <span className="truncate">{t('contact.whatsapp')}</span>
           </Button>
         ) : null}
       </div>
-      <p className="text-small text-muted">{t('contact.recorded')}</p>
+      <p className="text-xs text-ink-3">{t('contact.recorded')}</p>
     </div>
   )
 }

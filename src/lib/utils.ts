@@ -11,8 +11,19 @@ const twMerge = extendTailwindMerge({
       'font-size': [
         {
           text: [
-            'display',
+            // Untitled UI scale
+            'xs',
+            'sm',
+            'md',
+            'lg',
+            'xl',
+            'display-xs',
             'display-sm',
+            'display-md',
+            'display-lg',
+            'display-xl',
+            // AUTOCROSS names
+            'display',
             'display-responsive',
             'h1',
             'h2',
@@ -24,8 +35,43 @@ const twMerge = extendTailwindMerge({
           ],
         },
       ],
-      shadow: [{ shadow: ['card', 'float'] }],
-      rounded: [{ rounded: ['sheet', 'card', 'tile', 'btn', 'sm', 'xs'] }],
+      'font-family': [{ font: ['sans', 'brand', 'mono'] }],
+      shadow: [
+        {
+          shadow: [
+            'xs',
+            'sm',
+            'md',
+            'lg',
+            'xl',
+            '2xl',
+            '3xl',
+            'skeuomorphic',
+            'xs-skeuomorphic',
+            'card',
+            'float',
+          ],
+        },
+      ],
+      rounded: [
+        {
+          rounded: [
+            'xxs',
+            'xs',
+            'sm',
+            'md',
+            'lg',
+            'xl',
+            '2xl',
+            '3xl',
+            '4xl',
+            'sheet',
+            'card',
+            'tile',
+            'btn',
+          ],
+        },
+      ],
     },
   },
 })

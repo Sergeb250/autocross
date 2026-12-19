@@ -54,11 +54,11 @@ function Slider({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="relative grow overflow-hidden rounded-full bg-line data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1"
+        className="relative grow overflow-hidden rounded-full bg-gray-200 data-[orientation=horizontal]:h-2 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2"
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="absolute rounded-full bg-gold data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full"
+          className="absolute rounded-full bg-solid data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full"
         />
       </SliderPrimitive.Track>
       {values.map((_, index) => (
@@ -67,10 +67,10 @@ function Slider({
           key={index}
           aria-label={labelFor(index)}
           className={cn(
-            'relative block size-6 shrink-0 cursor-grab rounded-full border-2 border-gold-ink bg-surface shadow-card',
+            'relative block size-6 shrink-0 cursor-grab rounded-full border-2 border-solid bg-white shadow-md',
             'transition-[background-color,scale] duration-150 ease-out',
             'after:absolute after:-inset-2.5',
-            'hover:bg-gold-soft active:scale-110 active:cursor-grabbing active:bg-gold-soft',
+            'hover:bg-surface-2 active:scale-110 active:cursor-grabbing active:bg-surface-2',
             'data-[disabled]:cursor-not-allowed data-[disabled]:hover:bg-surface',
           )}
         />

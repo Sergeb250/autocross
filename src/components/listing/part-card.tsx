@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Badge } from '@/components/ui/badge'
 import { ListingImage } from '@/components/media/listing-image'
 import { partContactTitle } from '@/lib/contact'
 import { useLocale, useT } from '@/lib/i18n'
@@ -7,7 +8,7 @@ import type { PartView } from '@/services/types'
 import { ContactActions } from './contact-actions'
 import { FavoriteButton } from './favorite-button'
 import { FitBadge } from './fit-badge'
-import { coverMedia, partHref, partName } from './listing-labels'
+import { coverMedia, isRepresentativePhoto, partHref, partName } from './listing-labels'
 import { ListingMenu } from './listing-menu'
 import { OemNumber } from './oem-number'
 import { PriceTag } from './price-tag'
@@ -17,7 +18,7 @@ import { VerifiedBadge } from './verified-badge'
 interface PartCardProps {
   part: PartView
   /**
-   * mobile: compact horizontal card (photo left) for phones
+   * mobile: compact card with the photo on the left, for phones
    * grid: vertical desktop card
    * list: wide horizontal desktop card
    */
@@ -29,16 +30,17 @@ interface PartCardProps {
 }
 
 const CARD = cn(
-  'group/card relative isolate flex min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-card',
-  'transition-[box-shadow,border-color] duration-200 ease-out hover:shadow-float',
-  'has-[[data-slot=card-link]:focus-visible]:outline-2 has-[[data-slot=card-link]:focus-visible]:outline-offset-2 has-[[data-slot=card-link]:focus-visible]:outline-gold',
+  'group/card relative isolate flex min-w-0 overflow-hidden rounded-card border border-line bg-surface shadow-xs',
+  'transition-[box-shadow,border-color] duration-150 ease-out hover:shadow-md',
+  'has-[[data-slot=card-link]:focus-visible]:outline-2 has-[[data-slot=card-link]:focus-visible]:outline-offset-2 has-[[data-slot=card-link]:focus-visible]:outline-focus-ring',
 )
 const LINK = 'outline-none after:absolute after:inset-0 after:z-0 after:content-[""]'
 
 /**
- * PartCard: photo on surface-2, name, brand, OEM number with copy, condition and OEM/aftermarket
- * chips, FitBadge (only when a fitment record matched), StockLabel, price (with discount) and
- * Show contacts.
+ * PartCard: photo on gray (labelled "Representative photo" when it is a library photo of the
+ * category, not the seller's own), brand, name, OEM number with copy, condition and OEM /
+ * aftermarket badges, FitBadge (only when a fitment record matched), StockLabel, price (with
+ * discount), seller and Show contacts. A part without photos shows the ImageWell with its name.
  */
 function PartCard({
   part,
@@ -53,49 +55,50 @@ function PartCard({
   const name = partName(part, locale)
   const href = partHref(part)
   const cover = coverMedia(part.media)
+  const representative = isRepresentativePhoto(cover)
 
-  const image = (frame: string, sizes: string) => (
-    <ListingImage
-      media={cover}
-      alt={cover?.alt ?? name}
-      sizes={sizes}
-      priority={priority}
-      resolveSrc={resolveSrc}
-      fit="contain"
-      fallback={{ label: name }}
-      wellSize="sm"
-      className={cn('bg-surface-2', frame)}
-      imgClassName="p-3 mix-blend-multiply"
-    />
+  const image = (frame: string, sizes: string, wrapper?: string) => (
+    <div className={cn('relative', wrapper)}>
+      <ListingImage
+        media={cover}
+        alt={cover?.alt ?? name}
+        sizes={sizes}
+        priority={priority}
+        resolveSrc={resolveSrc}
+        fit="contain"
+        fallback={{ label: name }}
+        wellSize="sm"
+        className={cn('bg-surface-2', frame)}
+        imgClassName="p-3 mix-blend-multiply"
+      />
+      {representative ? (
+        <span
+          className={cn(
+            'pointer-events-none absolute bottom-2 left-2 z-10 max-w-[calc(100%-1rem)] rounded-sm bg-surface/95 px-1.5 py-0.5 text-xs font-medium text-ink-3 shadow-xs ring-1 ring-black/8 ring-inset',
+            variant === 'mobile' && 'leading-tight',
+          )}
+        >
+          {t('parts.photo.representative')}
+        </span>
+      ) : null}
+    </div>
   )
 
-  const chips = (
+  const badges = (
     <div className="flex flex-wrap gap-1.5">
-      <span className="inline-flex h-6 items-center rounded-full border border-line bg-surface px-2.5 text-badge tracking-badge text-ink-2 uppercase">
+      <Badge variant="gray" size="sm" shape="badge">
         {t(`enums.partCondition.${part.condition}`)}
-      </span>
-      <span
-        className={cn(
-          'inline-flex h-6 items-center rounded-full border px-2.5 text-badge tracking-badge uppercase',
-          part.origin === 'oem'
-            ? 'border-gold bg-gold-soft text-gold-ink'
-            : 'border-line bg-surface-2 text-ink-2',
-        )}
-      >
+      </Badge>
+      <Badge variant={part.origin === 'oem' ? 'brand' : 'gray'} size="sm" shape="badge">
         {t(`enums.partOrigin.${part.origin}`)}
-      </span>
+      </Badge>
     </div>
   )
 
   const title = (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <p className="truncate text-small font-semibold text-muted">{part.brand}</p>
-      <h3
-        className={cn(
-          'line-clamp-2 text-ink',
-          variant === 'mobile' ? 'text-body font-bold' : 'text-h3',
-        )}
-      >
+      <p className="truncate text-sm font-medium text-ink-3">{part.brand}</p>
+      <h3 className="line-clamp-2 text-md font-semibold text-ink">
         <Link to={href} data-slot="card-link" className={LINK}>
           {name}
         </Link>
@@ -108,21 +111,31 @@ function PartCard({
       price={part.price}
       discountedPrice={part.discountedPrice}
       discountPct={part.discountPct}
-      size={variant === 'mobile' ? 'md' : 'lg'}
+      size={variant === 'list' ? 'lg' : 'md'}
     />
   )
 
-  const contact = showContacts ? (
-    <ContactActions
-      listingType="part"
-      listingId={part.id}
-      listingRef={part.ref}
-      contactTitle={partContactTitle(part, locale)}
-      channels={part.seller.publicChannels}
-      variant={variant === 'grid' ? 'pill' : 'reveal'}
-      className={variant === 'mobile' ? 'basis-full' : undefined}
-    />
-  ) : null
+  const contact = (layout: 'reveal' | 'pill', extra?: string) =>
+    showContacts ? (
+      <ContactActions
+        listingType="part"
+        listingId={part.id}
+        listingRef={part.ref}
+        contactTitle={partContactTitle(part, locale)}
+        channels={part.seller.publicChannels}
+        variant={layout}
+        className={extra}
+      />
+    ) : null
+
+  const seller = (
+    <span className="flex min-w-0 items-center gap-1.5">
+      {part.seller.verified ? (
+        <VerifiedBadge verification={part.seller.verification} variant="icon" />
+      ) : null}
+      <span className="truncate text-sm font-medium text-ink-2">{part.seller.name}</span>
+    </span>
+  )
 
   const oem = <OemNumber number={part.oemNumber} className="relative z-10" />
   const fit = <FitBadge fit={part.fit} universal={!part.fit && part.universalFit} />
@@ -135,9 +148,7 @@ function PartCard({
         className={cn(CARD, 'flex-col gap-3 p-3', className)}
       >
         <div className="flex gap-3">
-          <div className="relative w-28 shrink-0">
-            {image('aspect-square rounded-tile', '112px')}
-          </div>
+          <div className="w-28 shrink-0">{image('aspect-square rounded-lg', '112px')}</div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <div className="flex items-start justify-between gap-2">
               {title}
@@ -147,12 +158,13 @@ function PartCard({
             <StockLabel stock={part.stock} />
           </div>
         </div>
-        {chips}
+        {badges}
         {fit}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
           {price}
-          {contact}
+          {seller}
         </div>
+        {contact('reveal')}
       </article>
     )
   }
@@ -164,10 +176,10 @@ function PartCard({
         data-variant="list"
         className={cn(CARD, 'flex-col sm:flex-row', className)}
       >
-        <div className="relative w-full shrink-0 sm:w-56">
-          {image('aspect-[4/3] sm:aspect-auto sm:h-full sm:min-h-48', '224px')}
+        <div className="w-full shrink-0 sm:w-56">
+          {image('aspect-[4/3] sm:aspect-auto sm:h-full sm:min-h-52', '224px', 'sm:h-full')}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 p-5">
           <div className="flex items-start justify-between gap-3">
             {title}
             <div className="flex shrink-0 gap-2">
@@ -177,22 +189,17 @@ function PartCard({
           </div>
           {oem}
           <div className="flex flex-wrap items-center gap-2">
-            {chips}
+            {badges}
             {fit}
           </div>
-          <div className="mt-auto flex flex-wrap items-end justify-between gap-4 rounded-tile bg-surface-2 px-4 py-3">
-            <div className="flex flex-col gap-1">
+          <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-line pt-4">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <StockLabel stock={part.stock} />
-              <span className="flex items-center gap-1.5 text-small text-ink-2">
-                {part.seller.verified ? (
-                  <VerifiedBadge verification={part.seller.verification} variant="icon" />
-                ) : null}
-                <span className="truncate">{part.seller.name}</span>
-              </span>
+              {seller}
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">
               {price}
-              {contact}
+              {contact('pill')}
             </div>
           </div>
         </div>
@@ -203,20 +210,21 @@ function PartCard({
   return (
     <article data-slot="part-card" data-variant="grid" className={cn(CARD, 'flex-col', className)}>
       <div className="relative">
-        {image('aspect-[4/3]', '(min-width: 1280px) 300px, (min-width: 768px) 50vw, 100vw')}
-        <div className="absolute top-3 right-3">
+        {image('aspect-[4/3]', '(min-width: 1280px) 320px, (min-width: 768px) 50vw, 100vw')}
+        <div className="absolute top-3 right-3 z-10">
           <FavoriteButton listingType="part" listingId={part.id} />
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-2.5 p-4">
+      <div className="flex flex-1 flex-col gap-3 p-4">
         {title}
         {oem}
-        {chips}
+        {badges}
         {fit}
         <StockLabel stock={part.stock} />
-        <div className="mt-auto flex items-center justify-between gap-3 rounded-tile bg-surface-2 px-4 py-3">
+        <div className="mt-auto flex flex-col gap-3">
           {price}
-          {contact}
+          <div className="flex min-w-0 items-center border-t border-line pt-3">{seller}</div>
+          {contact('pill', 'w-full')}
         </div>
       </div>
     </article>

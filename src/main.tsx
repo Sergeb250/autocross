@@ -1,4 +1,5 @@
-import '@fontsource-variable/urbanist'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/urbanist/wght.css'
 import './index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

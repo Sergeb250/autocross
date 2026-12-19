@@ -24,6 +24,7 @@ export { HistogramRangeSlider, type HistogramRangeSliderProps } from './histogra
 export { PartFilterPanel, type PartFilterPanelProps } from './part-filter-panel'
 export { PartFilterSheet, type PartFilterSheetProps } from './part-filter-sheet'
 export { RangeSelect, type RangeSelectProps } from './range-select'
+export { ResultsPagination, type ResultsPaginationProps } from './results-pagination'
 export { ScopeSwitch, type ScopeSwitchProps } from './scope-switch'
 export { SortSelect, type SortSelectProps } from './sort-select'
 export {

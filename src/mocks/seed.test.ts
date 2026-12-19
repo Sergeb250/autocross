@@ -156,8 +156,8 @@ describe('catalogue', () => {
 })
 
 describe('users and businesses', () => {
-  it('has 24 users covering every role and the six demo accounts', () => {
-    expect(seed.users).toHaveLength(24)
+  it('has 25 users covering every role and the seven demo accounts', () => {
+    expect(seed.users).toHaveLength(25)
     const roles = new Set(seed.users.map((u) => u.role))
     for (const role of [
       'buyer',
@@ -166,6 +166,7 @@ describe('users and businesses', () => {
       'parts_shop',
       'moderator',
       'admin',
+      'owner',
     ]) {
       expect(roles.has(role as never)).toBe(true)
     }
@@ -193,7 +194,7 @@ describe('users and businesses', () => {
     expect(new Set(seed.users.map((u) => u.preferredLanguage))).toEqual(new Set(['en', 'rw']))
     expect(count(seed.users, (u) => Boolean(u.email))).toBeGreaterThan(5)
     expect(seed.users.every((u) => u.status === 'active')).toBe(true)
-    expect(new Set(seed.users.map((u) => u.id)).size).toBe(24)
+    expect(new Set(seed.users.map((u) => u.id)).size).toBe(25)
     for (const u of seed.users) expect(u.id).toMatch(/^usr-[a-z]+(-[a-z]+)+$/)
   })
 

@@ -37,8 +37,8 @@ function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
 }
 
 const pageButtonClassName = cn(
-  'relative inline-flex shrink-0 items-center justify-center rounded-full border text-body font-semibold whitespace-nowrap select-none',
-  'transition-[color,background-color,border-color] duration-200 ease-out',
+  'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-btn border text-sm font-medium whitespace-nowrap select-none',
+  'transition-[color,background-color,border-color] duration-100 ease-linear',
   'after:absolute after:-inset-0.5',
   'aria-disabled:pointer-events-none aria-disabled:opacity-40',
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
@@ -59,8 +59,8 @@ function PaginationLink({ className, isActive, asChild = false, ...props }: Pagi
       data-active={isActive}
       className={cn(
         pageButtonClassName,
-        'size-10 border-transparent tabular-nums text-ink-2 hover:bg-surface-2 hover:text-ink active:bg-gold-soft',
-        'aria-[current=page]:border-gold aria-[current=page]:bg-gold-soft aria-[current=page]:font-bold aria-[current=page]:text-gold-ink',
+        'size-10 border-transparent tabular-nums text-ink-3 hover:bg-surface-2 hover:text-ink-2 active:bg-surface-3',
+        'aria-[current=page]:bg-surface-3 aria-[current=page]:text-ink',
         className,
       )}
       {...props}
@@ -92,8 +92,8 @@ function PaginationStep({
       data-slot={`pagination-${direction}`}
       className={cn(
         pageButtonClassName,
-        'h-10 min-w-10 gap-1 border-line bg-surface text-ink hover:border-gold active:bg-gold-soft',
-        direction === 'previous' ? 'md:pr-4 md:pl-3' : 'md:pr-3 md:pl-4',
+        'h-9 min-w-9 gap-1.5 border-line-strong bg-surface font-semibold text-ink-2 shadow-xs-skeuomorphic hover:bg-surface-2 hover:text-ink [&_svg]:text-gray-400',
+        direction === 'previous' ? 'md:pr-3.5 md:pl-3' : 'md:pr-3 md:pl-3.5',
         className,
       )}
       {...props}

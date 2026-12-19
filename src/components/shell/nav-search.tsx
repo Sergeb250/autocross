@@ -1,7 +1,13 @@
 import { SearchIcon } from 'lucide-react'
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
@@ -93,9 +99,9 @@ function NavSearch({
         role="search"
         onSubmit={submit}
         className={cn(
-          'flex h-12 w-full items-center gap-1 rounded-full border border-line bg-surface-2 p-1',
-          'transition-[border-color,background-color] duration-200 ease-out hover:border-gold',
-          'focus-within:border-gold focus-within:bg-surface',
+          'flex h-11 w-full items-center gap-1 rounded-lg border border-line-strong bg-surface p-1 shadow-xs',
+          'transition-[border-color,box-shadow] duration-100 ease-linear hover:border-gray-400',
+          'focus-within:border-focus-ring focus-within:ring-1 focus-within:ring-focus-ring',
           'has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-gold',
         )}
       >
@@ -103,7 +109,7 @@ function NavSearch({
           <SelectTrigger
             size="sm"
             aria-label={t('shell.search.scope')}
-            className="w-auto shrink-0 gap-1 border-line bg-surface text-small font-semibold text-ink hover:border-gold data-[size=sm]:rounded-full data-[size=sm]:px-3.5 data-[state=open]:border-gold"
+            className="h-8! w-auto shrink-0 gap-1 border-0 bg-surface-2 text-sm font-semibold text-ink-2 shadow-none hover:bg-surface-3 data-[size=sm]:rounded-md data-[size=sm]:px-2.5 data-[state=open]:bg-surface-3 data-[state=open]:ring-0"
           >
             <SelectValue />
           </SelectTrigger>
@@ -130,22 +136,26 @@ function NavSearch({
           aria-controls={suggestions ? panelId : undefined}
           placeholder={
             compact
-              ? t(scope === 'cars' ? 'shell.search.hintCars' : 'shell.search.hintParts')
-              : t(scope === 'cars' ? 'shell.search.placeholderCars' : 'shell.search.placeholderParts')
+              ? t('terms.search')
+              : t(
+                  scope === 'cars'
+                    ? 'shell.search.placeholderCars'
+                    : 'shell.search.placeholderParts',
+                )
           }
           // the ring is drawn around the whole pill (has-[input:focus-visible] above)
-          className="h-10 min-w-0 flex-1 bg-transparent px-2 text-body text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+          className="h-9 min-w-0 flex-1 bg-transparent px-1 text-sm text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
         />
         <button
           type="submit"
           aria-label={t('terms.search')}
           className={cn(
-            'relative flex size-10 shrink-0 items-center justify-center rounded-full border border-gold bg-surface text-gold-ink shadow-card',
-            'transition-colors duration-200 ease-out hover:bg-gold-soft active:bg-gold-press',
+            'relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-solid text-white shadow-xs-skeuomorphic',
+            'transition-colors duration-100 ease-linear hover:bg-solid-hover',
             'after:absolute after:-inset-0.5',
           )}
         >
-          <SearchIcon aria-hidden="true" strokeWidth={1.75} className="size-4.5" />
+          <SearchIcon aria-hidden="true" strokeWidth={2} className="size-4.5" />
         </button>
       </form>
       {suggestions ? (
@@ -153,7 +163,7 @@ function NavSearch({
           id={panelId}
           role="region"
           aria-label={t('terms.search')}
-          className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(28rem,70dvh)] overflow-y-auto rounded-tile border border-line bg-surface p-2 shadow-float"
+          className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(28rem,70dvh)] overflow-y-auto rounded-lg bg-surface p-1.5 shadow-lg ring-1 ring-black/8"
         >
           {suggestions}
         </div>

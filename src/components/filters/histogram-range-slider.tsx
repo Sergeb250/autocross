@@ -42,7 +42,7 @@ const digitsOnly = (text: string) => {
 
 /**
  * HistogramRangeSlider (ref 02, ref 04): the price histogram drawn behind a dual-thumb Slider.
- * Bars inside the selected range are gold-ink, bars outside are the line colour. Min and max
+ * Bars inside the selected range are champagne gold, bars outside gray-200. Min and max
  * fields below accept typed amounts (committed on blur or Enter). Optional RWF | USD toggle.
  */
 function HistogramRangeSlider({
@@ -100,7 +100,7 @@ function HistogramRangeSlider({
           {hideLabel ? (
             <span />
           ) : (
-            <span id={`${id}-label`} className="text-small font-bold text-ink">
+            <span id={`${id}-label`} className="text-sm font-semibold text-ink-2">
               {label ?? t('filters.price.label')}
             </span>
           )}
@@ -115,10 +115,10 @@ function HistogramRangeSlider({
                 if (next === 'RWF' || next === 'USD') onCurrencyChange(next)
               }}
             >
-              <ToggleGroupItem value="RWF" className="h-8 px-3 text-small">
+              <ToggleGroupItem value="RWF" className="h-8 px-2.5 text-xs">
                 RWF
               </ToggleGroupItem>
-              <ToggleGroupItem value="USD" className="h-8 px-3 text-small">
+              <ToggleGroupItem value="USD" className="h-8 px-2.5 text-xs">
                 USD
               </ToggleGroupItem>
             </ToggleGroup>
@@ -142,7 +142,7 @@ function HistogramRangeSlider({
                   key={index}
                   className={cn(
                     'min-h-0.5 flex-1 rounded-t-xs transition-colors duration-150 ease-out',
-                    inRange ? 'bg-gold-ink' : 'bg-line',
+                    inRange ? 'bg-gold-400' : 'bg-gray-200',
                   )}
                   style={{
                     height: `${bin.count === 0 ? 3 : Math.max(8, (bin.count / peak) * 100)}%`,
@@ -167,7 +167,7 @@ function HistogramRangeSlider({
           />
         </div>
       ) : (
-        <p className="rounded-tile bg-surface-2 px-4 py-6 text-center text-small text-muted">
+        <p className="rounded-lg bg-surface-2 px-4 py-6 text-center text-sm text-ink-3">
           {t('filters.price.noData')}
         </p>
       )}
@@ -175,6 +175,7 @@ function HistogramRangeSlider({
       <div className="grid grid-cols-2 gap-3">
         <AmountField
           label={t('filters.price.min')}
+          short={t('common.min')}
           unit={unit}
           value={min}
           placeholder={hasData ? money(domainMin) : ''}
@@ -183,6 +184,7 @@ function HistogramRangeSlider({
         />
         <AmountField
           label={t('filters.price.max')}
+          short={t('common.max')}
           unit={unit}
           value={max}
           placeholder={hasData ? money(domainMax) : ''}
@@ -196,6 +198,7 @@ function HistogramRangeSlider({
 
 function AmountField({
   label,
+  short,
   unit,
   value,
   placeholder,
@@ -203,6 +206,8 @@ function AmountField({
   onCommit,
 }: {
   label: string
+  /** visible label ("Min") */
+  short: string
   unit: string
   value?: number
   placeholder: string
@@ -219,15 +224,12 @@ function AmountField({
   }
 
   return (
-    <label className="relative flex flex-col">
-      <span className="sr-only">{label}</span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-badge font-semibold text-muted"
-      >
-        {unit}
+    <label className="flex min-w-0 flex-col gap-1.5">
+      <span aria-hidden="true" className="text-xs font-medium text-ink-3">
+        {short} ({unit})
       </span>
       <Input
+        aria-label={`${label} (${unit})`}
         inputMode="numeric"
         autoComplete="off"
         value={text.value}
@@ -240,10 +242,7 @@ function AmountField({
             commit()
           }
         }}
-        className={cn(
-          'h-11 pr-2 text-small font-semibold tabular-nums',
-          unit === '$' ? 'pl-7' : 'pl-11',
-        )}
+        className="h-10 px-3 text-sm font-medium tabular-nums"
       />
     </label>
   )

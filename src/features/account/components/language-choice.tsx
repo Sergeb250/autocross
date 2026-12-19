@@ -1,4 +1,3 @@
-import { CheckIcon } from 'lucide-react'
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -13,19 +12,22 @@ interface LanguageChoiceProps {
   label: string
   /** id of a visible label, used instead of aria-label */
   labelledBy?: string
+  /** side by side from 640px (forms) instead of stacked (first-run gate) */
+  columns?: 1 | 2
   disabled?: boolean
   className?: string
 }
 
 /**
- * EN/RW as two large radio cards (first-run gate, /register, /account). Each option names the
- * language in its own language. Selected: gold-soft fill, gold border, check.
+ * EN/RW as Untitled radio cards (first-run gate, /register, preferences, profile). Each option
+ * names the language in its own language. Selected: a 2px champagne ring and a black radio.
  */
 export function LanguageChoice({
   value,
   onValueChange,
   label,
   labelledBy,
+  columns = 1,
   disabled,
   className,
 }: LanguageChoiceProps) {
@@ -37,45 +39,40 @@ export function LanguageChoice({
       aria-label={labelledBy ? undefined : label}
       aria-labelledby={labelledBy}
       disabled={disabled}
-      className={cn('grid gap-3 sm:grid-cols-2', className)}
+      className={cn('grid min-w-0 gap-3', columns === 2 && 'sm:grid-cols-2', className)}
     >
-      {LOCALES.map((code) => {
-        const selected = code === value
-        return (
-          <RadioGroupPrimitive.Item
-            key={code}
-            value={code}
-            lang={code}
-            className={cn(
-              'group/lang relative flex min-h-18 items-center gap-4 rounded-tile border bg-surface px-4 py-3 text-left',
-              'transition-[background-color,border-color] duration-200 ease-out',
-              'hover:border-gold active:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-60',
-              selected ? 'border-gold bg-gold-soft' : 'border-line',
-            )}
+      {LOCALES.map((code) => (
+        <RadioGroupPrimitive.Item
+          key={code}
+          value={code}
+          lang={code}
+          className={cn(
+            'group/lang relative flex min-h-16 w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl bg-surface p-3.5 text-left ring-1 ring-line ring-inset',
+            'transition-[box-shadow,background-color] duration-100 ease-linear hover:bg-surface-2',
+            'data-[state=checked]:ring-2 data-[state=checked]:ring-gold-500 data-[state=checked]:hover:bg-surface',
+            'disabled:cursor-not-allowed disabled:opacity-60',
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface text-sm font-semibold text-ink-2 shadow-xs-skeuomorphic ring-1 ring-line-strong ring-inset"
           >
-            <span
-              aria-hidden="true"
-              className={cn(
-                'flex size-11 shrink-0 items-center justify-center rounded-full border text-small font-bold',
-                selected
-                  ? 'border-gold bg-surface text-gold-ink'
-                  : 'border-line bg-surface-2 text-ink-2',
-              )}
-            >
-              {t(`common.languageShort.${code}`)}
+            {t(`common.languageShort.${code}`)}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-sm font-semibold text-ink">
+              {t(`account.languages.${code}.name`)}
             </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-body font-bold text-ink">
-                {t(`account.languages.${code}.name`)}
-              </span>
-              <span className="text-small text-ink-2">{t(`account.languages.${code}.hint`)}</span>
-            </span>
-            <RadioGroupPrimitive.Indicator className="flex size-6 shrink-0 items-center justify-center rounded-full border border-gold bg-surface text-gold-ink">
-              <CheckIcon strokeWidth={2} className="size-3.5" aria-hidden="true" />
-            </RadioGroupPrimitive.Indicator>
-          </RadioGroupPrimitive.Item>
-        )
-      })}
+            <span className="text-sm text-ink-3">{t(`account.languages.${code}.hint`)}</span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="flex size-5 shrink-0 items-center justify-center rounded-full bg-surface ring-1 ring-line-strong ring-inset group-data-[state=checked]/lang:bg-solid group-data-[state=checked]/lang:ring-solid"
+          >
+            <span className="size-2 rounded-full bg-surface opacity-0 group-data-[state=checked]/lang:opacity-100" />
+          </span>
+        </RadioGroupPrimitive.Item>
+      ))}
     </RadioGroupPrimitive.Root>
   )
 }

@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { Outlet } from 'react-router'
 import { useAuthGate } from '@/components/auth/auth-gate'
 import { BottomNav } from '@/components/shell/bottom-nav'
+import { DemoBanner } from '@/components/shell/demo-banner'
 import { Footer } from '@/components/shell/footer'
 import { NavigationProgress } from '@/components/shell/navigation-progress'
 import { PageContent, SkipLink } from '@/components/shell/skip-link'
@@ -23,6 +24,7 @@ export default function PublicLayout() {
     <div className="flex min-h-dvh flex-col bg-canvas">
       <SkipLink />
       <NavigationProgress />
+      <DemoBanner />
       <TopNav />
       <PageContent className="flex min-w-0 flex-1 flex-col">
         <Outlet />

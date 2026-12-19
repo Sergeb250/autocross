@@ -17,7 +17,8 @@ import {
 import type { AdminPromotionRow } from './types'
 
 /**
- * Featured placement requests (BRIEF §9 /admin "Promotions"): admin only (section "promotions").
+ * Featured placement requests (BRIEF §9 /admin "Promotions"): admin only (section "promotions";
+ * decisions need 'promotions.manage').
  * Approval sets the promotion's dates, makes it active and writes the listing's featuredUntil =
  * endsAt, so the listing shows the Featured label everywhere. The requester gets
  * 'promotion_decided' (payload { title, status }).
@@ -73,7 +74,11 @@ export function list(
 
 const isoDateTime = z.iso.datetime({ offset: true })
 const approveSchema = z
-  .object({ startsAt: isoDateTime, endsAt: isoDateTime })
+  .object({
+    startsAt: isoDateTime,
+    endsAt: isoDateTime,
+    note: z.string().trim().max(500).optional(),
+  })
   .refine((v) => Date.parse(v.endsAt) > Date.parse(v.startsAt), {
     message: 'The end must be after the start.',
     path: ['endsAt'],
@@ -95,12 +100,12 @@ function requested(db: Db, id: string): Promotion {
  */
 export function approve(
   id: string,
-  input: { startsAt: string; endsAt: string },
+  input: { startsAt: string; endsAt: string; note?: string },
 ): Promise<ApiResponse<AdminPromotionRow>> {
   return call('admin.promotions.approve', async () => {
     const promotionId = parseInput(idSchema, id)
     const value = parseInput(approveSchema, input)
-    const { db, actor } = await staffContext('promotions')
+    const { db, actor } = await staffContext('promotions', 'promotions.manage')
     const promotion = requested(db, promotionId)
     if (Date.parse(value.endsAt) <= nowMs()) {
       throw fail.validation('The end must be in the future.', { reason: 'ends_in_past' })
@@ -144,6 +149,7 @@ export function approve(
           action: 'promotion.approved',
           targetType: 'promotion',
           targetId: promotion.id,
+          ...(value.note ? { reason: value.note } : {}),
           meta: {
             listingType: promotion.listingType,
             listingId: promotion.listingId,
@@ -158,14 +164,14 @@ export function approve(
   })
 }
 
-const declineSchema = z.object({ reason: z.string().trim().max(500).optional() })
+const declineSchema = z.object({ reason: z.string().trim().min(1).max(500) })
 
-/** POST /api/v1/admin/promotions/:id/decline — optional reason; audit promotion.declined. */
-export function decline(id: string, reason?: string): Promise<ApiResponse<AdminPromotionRow>> {
+/** POST /api/v1/admin/promotions/:id/decline — reason required (sent to the seller); audit promotion.declined. */
+export function decline(id: string, reason: string): Promise<ApiResponse<AdminPromotionRow>> {
   return call('admin.promotions.decline', async () => {
     const promotionId = parseInput(idSchema, id)
     const value = parseInput(declineSchema, { reason })
-    const { db, actor } = await staffContext('promotions')
+    const { db, actor } = await staffContext('promotions', 'promotions.manage')
     const promotion = requested(db, promotionId)
     const listing = rawListing(db, promotion)
     const at = nowIso()

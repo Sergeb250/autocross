@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import {marketplace,type FeedParams} from '../marketplace'
 import * as cars from '../cars'
 import * as parts from '../parts'
 import * as sellers from '../sellers'
@@ -181,6 +182,16 @@ export function useSeller(slug: string | undefined) {
 }
 
 /** Verified sellers strip (Home, desktop). */
+/** Public seller directory (/sellers): filters live in the URL, so the key carries them. */
+export function useSellerDirectory(query: sellers.SellerDirectoryQuery, enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: ['sellers', 'directory', query],
+    queryFn: () => sellers.directory(query),
+    placeholderData: (previous) => previous,
+  })
+}
+
 export function useVerifiedSellers(limit = 8) {
   return useQuery({
     queryKey: ['sellers', 'verified', limit],
@@ -194,4 +205,19 @@ export function useSellerReviews(businessId: string | undefined) {
     queryFn: () => sellers.reviews(businessId!).then((r) => r.data),
     enabled: Boolean(businessId),
   })
+}
+
+export function useBodyGroups() {
+  return useQuery({
+    queryKey: ['cars', 'bodyGroups'],
+    queryFn: () => cars.bodyGroups().then((r) => r.data),
+  })
+}
+
+export function useMarketplace(params:FeedParams) {
+ return useQuery({
+ queryKey:['marketplace',params],
+ queryFn:()=>marketplace(params).then(r=>r.data),
+ placeholderData:keepPreviousData
+ })
 }

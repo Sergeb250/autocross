@@ -28,6 +28,17 @@ export function coverMedia(media: readonly Media[]): Media | undefined {
 }
 
 /**
+ * True for a part photo that comes from the shared photo library (a photo of the part category,
+ * served from /images/), not from the seller. Seller uploads are "idb:" (IndexedDB) or blob URLs.
+ * Cards and galleries label these "Representative photo" so a library photo never passes for a
+ * photo of the actual item.
+ */
+export function isRepresentativePhoto(media: Pick<Media, 'url'> | null | undefined): boolean {
+  if (!media) return false
+  return !media.url.startsWith('idb:') && !media.url.startsWith('blob:')
+}
+
+/**
  * The word for the GhostTitle: short model names whole ("RAV4", "Santa Fe"), otherwise the last
  * word ("Land Cruiser Prado" → "Prado"), unless that is a number or too short.
  */

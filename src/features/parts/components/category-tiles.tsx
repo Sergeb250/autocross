@@ -55,7 +55,7 @@ export function CategoryTiles({
       <h2 id="part-categories-title" className="mb-3 text-h3 text-ink">
         {t('parts.list.categoriesTitle')}
       </h2>
-      <ul className="-mx-5 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-1 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0 lg:gap-4">
+      <ul className="-mx-4 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0 lg:gap-4">
         {loading && !categories
           ? Array.from({ length: 10 }, (_, i) => (
               <li key={i} className="w-36 shrink-0 md:w-auto">

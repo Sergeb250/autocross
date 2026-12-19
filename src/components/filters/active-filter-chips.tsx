@@ -15,8 +15,9 @@ interface ActiveFilterChipsProps<C extends FilterChip> {
 }
 
 /**
- * ActiveFilterChips (ref 05): one removable chip per active filter and "Clear all". Range chips
+ * ActiveFilterChips (ref 05): one removable tag per active filter and "Clear all". Range chips
  * are formatted here: "Price RWF 10,000,000–30,000,000", "Year from 2018", "Mileage up to 80,000 km".
+ * Tags wrap onto more lines instead of overflowing.
  */
 function ActiveFilterChips<C extends FilterChip>({
   chips,
@@ -62,7 +63,7 @@ function ActiveFilterChips<C extends FilterChip>({
       role="group"
       aria-label={t('filters.chips.label')}
       data-slot="active-filter-chips"
-      className={cn('flex flex-wrap items-center gap-2', className)}
+      className={cn('flex min-w-0 flex-wrap items-center gap-2', className)}
     >
       {chips.map((chip) => (
         <Chip key={`${chip.key}:${chip.value}`} size="sm" onRemove={() => onRemove(chip)}>
@@ -70,7 +71,7 @@ function ActiveFilterChips<C extends FilterChip>({
         </Chip>
       ))}
       {onClearAll && chips.length > 1 ? (
-        <Button variant="text" size="sm" onClick={onClearAll} className="h-8">
+        <Button variant="link-gray" size="sm" onClick={onClearAll} className="ml-1">
           {t('common.clearAll')}
         </Button>
       ) : null}

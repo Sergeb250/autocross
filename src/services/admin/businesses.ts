@@ -5,6 +5,7 @@ import type {
   ApiResponse,
   Business,
   BusinessType,
+  ID,
   VerificationStatus,
 } from '@/types'
 import { call, fail, ok, parseInput } from '../api'
@@ -12,13 +13,15 @@ import { dbIndex, getDb, write, type Db } from '../db'
 import { auditEntry } from '../records'
 import { idSchema } from '../schemas'
 import type { SignedInActor } from '../session'
-import { matchesQuery, personRef, staffContext } from './shared'
-import type { AdminBusinessRow } from './types'
+import { auditRowsAbout } from './audit'
+import { allListings, listingSummary, matchesQuery, personRef, staffContext } from './shared'
+import type { AdminBusinessDetail, AdminBusinessRow } from './types'
 
 /**
- * Businesses (BRIEF §9 /admin "Businesses"): admin only (section "businesses"). Search by name,
- * slug, owner, phone or TIN; filter by type and verification status; suspend and reinstate (staff
- * never act on a business they belong to). Rows carry listing counts, the owner and the TIN.
+ * Businesses (BRIEF §9 /admin "Businesses"): admins and the owner (section "businesses"). Search by
+ * name, slug, owner, phone or TIN; filter by type, verification status and account status;
+ * suspend and reinstate with a reason ('businesses.manage'; staff never act on a business they
+ * belong to). Rows carry listing counts, open reports, the owner and the TIN.
  */
 
 const BUSINESS_TYPES = [
@@ -33,12 +36,34 @@ const VERIFICATION_STATUSES = [
   'rejected',
 ] as const satisfies readonly VerificationStatus[]
 const ACCOUNT_STATUSES = ['active', 'suspended'] as const satisfies readonly AccountStatus[]
+const OPEN_REPORT = new Set(['open', 'reviewing'])
 
 function isMember(actor: SignedInActor, businessId: string): boolean {
   return actor.memberships.some((m) => m.businessId === businessId)
 }
 
-function businessRow(db: Db, business: Business, actor: SignedInActor): AdminBusinessRow {
+/** Open reports per business id (reports on the business's listings). */
+function openReportsByBusiness(db: Db): Map<ID, number> {
+  const index = dbIndex(db)
+  const counts = new Map<ID, number>()
+  for (const report of db.reports) {
+    if (!OPEN_REPORT.has(report.status)) continue
+    const listing =
+      report.listingType === 'car'
+        ? index.carById.get(report.listingId)
+        : index.partById.get(report.listingId)
+    if (!listing?.businessId) continue
+    counts.set(listing.businessId, (counts.get(listing.businessId) ?? 0) + 1)
+  }
+  return counts
+}
+
+function businessRow(
+  db: Db,
+  business: Business,
+  actor: SignedInActor,
+  openReports: Map<ID, number> = openReportsByBusiness(db),
+): AdminBusinessRow {
   const counts = { cars: 0, parts: 0, published: 0, pending: 0 }
   for (const car of db.cars) {
     if (car.businessId !== business.id) continue
@@ -57,6 +82,7 @@ function businessRow(db: Db, business: Business, actor: SignedInActor): AdminBus
     owner: personRef(db, business.ownerUserId),
     listings: counts,
     members: db.members.filter((m) => m.businessId === business.id && m.status === 'active').length,
+    openReports: openReports.get(business.id) ?? 0,
     canSuspend: !isMember(actor, business.id),
   }
 }
@@ -82,6 +108,7 @@ export function list(input: AdminBusinessQuery = {}): Promise<ApiResponse<AdminB
     const value = parseInput(listSchema, input)
     const { db, actor } = await staffContext('businesses')
     const users = dbIndex(db).userById
+    const openReports = openReportsByBusiness(db)
     const rows = db.businesses
       .filter(
         (b) =>
@@ -95,19 +122,67 @@ export function list(input: AdminBusinessQuery = {}): Promise<ApiResponse<AdminB
           ),
       )
       .sort((a, b) => a.name.localeCompare(b.name, 'en') || a.id.localeCompare(b.id))
-      .map((b) => businessRow(db, b, actor))
+      .map((b) => businessRow(db, b, actor, openReports))
     return ok(rows)
   })
 }
 
-const suspendSchema = z.object({ id: idSchema, reason: z.string().trim().min(1).max(500) })
+/**
+ * GET /api/v1/admin/businesses/:id — the row plus members, reports on the business's listings,
+ * its latest listings, verification cases and the audit entries about it.
+ */
+export function detail(id: string): Promise<ApiResponse<AdminBusinessDetail>> {
+  return call('admin.businesses.detail', async () => {
+    const businessId = parseInput(idSchema, id)
+    const { db, actor } = await staffContext('businesses')
+    const index = dbIndex(db)
+    const business = index.businessById.get(businessId)
+    if (!business) throw fail.notFound('Business')
+    const own = allListings(db).filter(({ listing }) => listing.businessId === business.id)
+    const keys = new Set(own.map(({ listingType, listing }) => `${listingType}:${listing.id}`))
+    const against = db.reports.filter((r) => keys.has(`${r.listingType}:${r.listingId}`))
+    const district = index.locationById.get(business.locationId)?.district
+    return ok({
+      ...businessRow(db, business, actor),
+      memberList: db.members
+        .filter((m) => m.businessId === business.id)
+        .map((m) => ({
+          userId: m.userId,
+          name: index.userById.get(m.userId)?.name ?? m.invitedPhone ?? '',
+          role: m.role,
+          status: m.status,
+        })),
+      reportsAgainst: {
+        open: against.filter((r) => OPEN_REPORT.has(r.status)).length,
+        total: against.length,
+      },
+      recentListings: own
+        .slice()
+        .sort((a, b) => Date.parse(b.listing.updatedAt) - Date.parse(a.listing.updatedAt))
+        .slice(0, 5)
+        .map(({ listing }) => listingSummary(db, listing)),
+      verificationCases: db.verificationCases
+        .filter((c) => c.subjectType === 'business' && c.subjectId === business.id)
+        .map((c) => ({
+          id: c.id,
+          status: c.status,
+          createdAt: c.createdAt,
+          ...(c.decidedAt ? { decidedAt: c.decidedAt } : {}),
+        })),
+      history: auditRowsAbout(db, 'business', business.id, 8),
+      ...(district ? { district } : {}),
+    })
+  })
+}
+
+const statusSchema = z.object({ id: idSchema, reason: z.string().trim().min(1).max(500) })
 
 async function setStatus(
   id: string,
   status: AccountStatus,
-  reason?: string,
+  reason: string,
 ): Promise<AdminBusinessRow> {
-  const { db, actor } = await staffContext('businesses')
+  const { db, actor } = await staffContext('businesses', 'businesses.manage')
   const business = dbIndex(db).businessById.get(id)
   if (!business) throw fail.notFound('Business')
   if (isMember(actor, business.id)) {
@@ -125,7 +200,7 @@ async function setStatus(
         action: status === 'suspended' ? 'business.suspended' : 'business.reinstated',
         targetType: 'business',
         targetId: business.id,
-        ...(reason ? { reason } : {}),
+        reason,
         meta: { type: business.type },
         at: nowIso(),
       }),
@@ -137,14 +212,15 @@ async function setStatus(
 /** POST /api/v1/admin/businesses/:id/suspend — reason required; audit business.suspended. */
 export function suspend(id: string, reason: string): Promise<ApiResponse<AdminBusinessRow>> {
   return call('admin.businesses.suspend', async () => {
-    const value = parseInput(suspendSchema, { id, reason })
+    const value = parseInput(statusSchema, { id, reason })
     return ok(await setStatus(value.id, 'suspended', value.reason))
   })
 }
 
-/** POST /api/v1/admin/businesses/:id/reinstate — audit business.reinstated. */
-export function reinstate(id: string): Promise<ApiResponse<AdminBusinessRow>> {
+/** POST /api/v1/admin/businesses/:id/reinstate — reason required; audit business.reinstated. */
+export function reinstate(id: string, reason: string): Promise<ApiResponse<AdminBusinessRow>> {
   return call('admin.businesses.reinstate', async () => {
-    return ok(await setStatus(parseInput(idSchema, id), 'active'))
+    const value = parseInput(statusSchema, { id, reason })
+    return ok(await setStatus(value.id, 'active', value.reason))
   })
 }

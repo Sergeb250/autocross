@@ -1,9 +1,10 @@
 /**
- * In-app notifications for the six demo users. Payload keys match the templates in
+ * In-app notifications for the seven demo users. Payload keys match the templates in
  * src/lib/i18n/core/en.ts (notifications.<type>); enum values (channel, reason, status) are
  * stored raw and translated by src/lib/notifications.ts. Each row mirrors seeded data: the
  * enquiry, the moderation note, the report or the stock level it talks about.
  */
+import { DEMO_ACCOUNTS } from '@/config/demo'
 import type {
   Business,
   CarListing,
@@ -299,6 +300,15 @@ export function buildNotifications(input: {
     read: false,
   })
 
+  for (const item of pending)
+    add({
+      userId: DEMO_ACCOUNTS.owner,
+      type: 'verification_submitted',
+      payload: { name: businessName(item.subjectId) },
+      href: '/admin/verification',
+      ms: Date.parse(item.createdAt) + 2 * 60_000,
+      read: false,
+    })
   return drafts
     .sort((a, b) => a.ms - b.ms)
     .map((draft, index): Notification => {

@@ -43,6 +43,7 @@ export const shellRw: Translation<typeof shellEn> = {
   },
   footer: {
     marketplace: 'Isoko', // TODO(native-review)
+    sellers: "Abacuruzi n'amaduka", // TODO(native-review)
     support: 'Ubufasha', // TODO(native-review)
     company: 'Ikigo', // TODO(native-review)
     supportLine: "Ufite ikibazo ku itangazo cyangwa kuri konti yawe?", // TODO(native-review)
@@ -57,11 +58,34 @@ export const shellRw: Translation<typeof shellEn> = {
   dashboardNav: {
     overview: 'Incamake', // TODO(native-review)
     inventory: 'Ububiko', // TODO(native-review)
+    drafts: 'Ibitarangiye', // TODO(native-review)
+    stock: 'Ibiri mu bubiko', // TODO(native-review)
     enquiries: 'Ubusabe', // TODO(native-review)
     performance: 'Imikorere', // TODO(native-review)
+    promotions: 'Kwamamaza', // TODO(native-review)
     business: "Umwirondoro w'ubucuruzi", // TODO(native-review)
     team: 'Itsinda', // TODO(native-review)
     verification: 'Igenzura', // TODO(native-review)
+    sectionListings: 'Amatangazo', // TODO(native-review)
+    sectionSales: 'Abakiriya no gutera imbere', // TODO(native-review)
+    sectionBusiness: 'Ubucuruzi', // TODO(native-review)
+  },
+  accountNav: {
+    overview: 'Incamake', // TODO(native-review)
+    favorites: 'Ibyo nakunze', // TODO(native-review)
+    savedSearches: 'Ubushakashatsi wabitse', // TODO(native-review)
+    recentlyViewed: 'Ibyo warebye vuba', // TODO(native-review)
+    enquiries: 'Ubusabe', // TODO(native-review)
+    notifications: 'Imenyesha', // TODO(native-review)
+    profile: 'Umwirondoro', // TODO(native-review)
+    security: 'Umutekano', // TODO(native-review)
+    privacy: 'Ubuzima bwite', // TODO(native-review)
+    settings: 'Ibyo uhitamo', // TODO(native-review)
+    help: 'Ubufasha', // TODO(native-review)
+    demo: "Ibikoresho by'igerageza", // TODO(native-review)
+    sectionActivity: 'Kugura', // TODO(native-review)
+    sectionAccount: 'Konti', // TODO(native-review)
+    title: 'Konti yanjye', // TODO(native-review)
   },
   adminNav: {
     dashboard: 'Imbonerahamwe', // TODO(native-review)
@@ -75,6 +99,16 @@ export const shellRw: Translation<typeof shellEn> = {
     localization: 'Indimi', // TODO(native-review)
     audit: "Igitabo cy'ibikorwa", // TODO(native-review)
     settings: 'Igenamiterere', // TODO(native-review)
+    returns: "Igenzura ry'ibyapa", // TODO(native-review)
+    access: "Uburenganzira bw'abakozi", // TODO(native-review)
+    permissions: 'Uburenganzira', // TODO(native-review)
+    sensitiveSettings: "Igenamiterere ry'ingenzi", // TODO(native-review)
+    securityLog: "Igitabo cy'umutekano", // TODO(native-review)
+    sectionModeration: 'Igenzura', // TODO(native-review)
+    sectionDirectory: 'Ububiko bw\'abakoresha', // TODO(native-review)
+    sectionMarketplace: 'Isoko', // TODO(native-review)
+    sectionPlatform: 'Urubuga', // TODO(native-review)
+    sectionOwner: 'Nyir’urubuga', // TODO(native-review)
   },
   routeError: {
     body: 'Iyi paji ntiyafungutse. Reba interineti yawe, hanyuma wongere ugerageze.', // TODO(native-review)

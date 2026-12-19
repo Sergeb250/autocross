@@ -39,7 +39,10 @@ export function search(params: CarSearchParams = {}): Promise<Paginated<CarView>
     const ctx = queryContext(db)
     const actor = getActor(db)
     const page = searchCars(db.cars, input, ctx)
-    return paged({ data: page.data.map((car) => toCarView(car, db, actor, ctx.now)), meta: page.meta })
+    return paged({
+      data: page.data.map((car) => toCarView(car, db, actor, ctx.now)),
+      meta: page.meta,
+    })
   })
 }
 
@@ -101,7 +104,10 @@ function nameplateOf(car: CarListing, db: Db): string | undefined {
  * GET /api/v1/cars/:id/similar — up to `limit` (8) published cars: same nameplate first, then the
  * same body type within ±35% of the price; closest price first.
  */
-export function similar(id: string, options: { limit?: number } = {}): Promise<ApiResponse<CarView[]>> {
+export function similar(
+  id: string,
+  options: { limit?: number } = {},
+): Promise<ApiResponse<CarView[]>> {
   return call('cars.similar', async () => {
     const carId = parseInput(idSchema, id)
     const limit = parseInput(limitSchema.optional(), options.limit) ?? 8
@@ -149,7 +155,10 @@ export function featured(options: { limit?: number } = {}): Promise<ApiResponse<
   })
 }
 
-const newArrivalsSchema = z.object({ make: z.string().max(80).optional(), limit: limitSchema.optional() })
+const newArrivalsSchema = z.object({
+  make: z.string().max(80).optional(),
+  limit: limitSchema.optional(),
+})
 
 /** GET /api/v1/cars?sort=newest&make= — the newest published cars, optionally of one make (slug). */
 export function newArrivals(
@@ -183,9 +192,13 @@ export function alsoAvailable(id: string): Promise<ApiResponse<CarView[]>> {
     if (!car) throw fail.notFound('Car')
     const plate = nameplateOf(car, db)
     const sameSeller = (other: CarListing) =>
-      car.businessId ? other.businessId === car.businessId : other.sellerUserId === car.sellerUserId && !other.businessId
+      car.businessId
+        ? other.businessId === car.businessId
+        : other.sellerUserId === car.sellerUserId && !other.businessId
     const list = published(db.cars)
-      .filter((other) => other.id !== car.id && sameSeller(other) && nameplateOf(other, db) === plate)
+      .filter(
+        (other) => other.id !== car.id && sameSeller(other) && nameplateOf(other, db) === plate,
+      )
       .sort(compareNewest)
     return ok(list.map((other) => toCarView(other, db, actor, ctx.now)))
   })
@@ -205,5 +218,30 @@ export function byIds(ids: readonly string[]): Promise<ApiResponse<CarView[]>> {
       if (car && canSeeListing(car, actor)) out.push(toCarView(car, db, actor, ctx.now))
     }
     return ok(out)
+  })
+}
+
+/** Full catalogue summaries for the home tiles. Avoid paging through every public listing. */
+export function bodyGroups() {
+  return call('cars.bodyGroups', async () => {
+    const db = await getDb()
+    const groups = new Map<CarListing['bodyType'], CarListing[]>()
+    for (const car of published(db.cars)) {
+      const list = groups.get(car.bodyType) ?? []
+      list.push(car)
+      groups.set(car.bodyType, list)
+    }
+    return ok(
+      [...groups.entries()]
+        .map(([body, list]) => {
+          const cover = list.filter((c) => c.media.length).sort(compareNewest)[0]
+          const from = list
+            .map((c) => c.price)
+            .filter((p) => p.currency === 'RWF')
+            .sort((a, b) => a.amountMinor - b.amountMinor)[0]
+          return { body, count: list.length, media: cover?.media ?? [], from }
+        })
+        .sort((a, b) => b.count - a.count),
+    )
   })
 }

@@ -44,8 +44,8 @@ export function FieldShell({
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
-      <div className="flex items-center gap-2">
+    <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
+      <div className="flex flex-wrap items-center gap-2">
         <Label
           htmlFor={id}
           className={cn('text-small font-semibold', error ? 'text-danger' : 'text-ink')}
@@ -197,13 +197,13 @@ export function SelectField({
         <Select value={value || undefined} onValueChange={onChange} disabled={disabled}>
           <SelectTrigger
             id={id}
-            className="w-full"
+            className="w-full [&>[data-slot=select-value]]:block [&>[data-slot=select-value]]:truncate"
             aria-invalid={shell.error ? true : undefined}
             aria-describedby={describedBy}
           >
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="max-w-(--radix-select-content-available-width)">
             {options.map((o) => (
               <SelectItem key={o.value} value={o.value}>
                 {o.label}
@@ -289,5 +289,5 @@ export function FieldGrid({
   children: React.ReactNode
   className?: string
 }) {
-  return <div className={cn('grid gap-5 md:grid-cols-2', className)}>{children}</div>
+  return <div className={cn('grid grid-cols-1 gap-5 md:grid-cols-2', className)}>{children}</div>
 }

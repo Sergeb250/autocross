@@ -9,6 +9,7 @@ import { filtersRw } from './namespaces/filters/rw'
 import { listingRw } from './namespaces/listing/rw'
 import { pagesRw } from './namespaces/pages/rw'
 import { shellRw } from './namespaces/shell/rw'
+import { uiRw } from './namespaces/ui/rw'
 import type { AppTranslation } from './registry'
 
 /** Kinyarwanda bundle, code-split so English-only visitors never download it. */
@@ -18,6 +19,7 @@ export const rwDict: AppTranslation = {
   listing: listingRw,
   filters: filtersRw,
   pages: pagesRw,
+  ui: uiRw,
   discovery: discoveryRw,
   parts: partsRw,
   account: accountRw,

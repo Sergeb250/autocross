@@ -1,9 +1,11 @@
 import { GlobeIcon } from 'lucide-react'
 import { Link } from 'react-router'
+import { DistrictSelector } from '@/components/shell/district-selector'
 import { Button } from '@/components/ui/button'
 import { nowMs } from '@/lib/clock'
 import { kigaliHour } from '@/lib/dates'
 import { useI18n } from '@/lib/i18n'
+import { useSession } from '@/services/queries'
 import { useAppStore } from '@/store/app-store'
 import { HomeWordmark } from './home-sections'
 
@@ -17,40 +19,44 @@ function useGreeting() {
 }
 
 /**
- * Mobile Home header (the desktop top nav comes from the layout): wordmark or greeting,
- * EN/RW switch and Log in for visitors.
+ * Phone Home header (the desktop top nav comes from the layout). Visitors: the wordmark, the
+ * EN/RW switch and Log in. Signed-in users: "Good evening, Aline" with their district selector.
  */
 export function HomeHeader() {
   const { t, locale, setLocale } = useI18n()
   const role = useAppStore((s) => s.session.role)
+  const session = useSession()
   const greeting = useGreeting()
   const signedIn = role !== 'visitor'
+  const firstName = session.data?.current?.user.name.split(' ')[0]
 
   return (
-    <header className="container-app flex h-16 items-center justify-between gap-3 md:hidden">
+    <header className="container-app flex min-h-16 items-center justify-between gap-3 py-2 md:hidden">
       {signedIn ? (
-        <div className="min-w-0">
-          <p className="text-small text-muted">{t('discovery.home.signedInAs')}</p>
-          <p className="truncate text-h3 text-ink">{greeting}</p>
+        <div className="flex min-w-0 flex-col items-start">
+          <p className="truncate text-lg font-semibold text-ink">
+            {firstName ? t('greeting.withName', { greeting, name: firstName }) : greeting}
+          </p>
+          <DistrictSelector className="-ml-3 h-8" />
         </div>
       ) : (
         <HomeWordmark />
       )}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
+      <div className="flex shrink-0 items-center gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => setLocale(locale === 'en' ? 'rw' : 'en')}
           aria-label={t('a11y.selectLanguage')}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-small font-bold text-ink shadow-card transition-colors hover:border-gold active:bg-gold-soft"
         >
-          <GlobeIcon aria-hidden className="size-4 text-gold-ink" strokeWidth={1.75} />
+          <GlobeIcon aria-hidden="true" strokeWidth={1.75} />
           {locale === 'en' ? t('common.languageShort.en') : t('common.languageShort.rw')}
-        </button>
-        {!signedIn && (
-          <Button asChild variant="text" size="sm">
+        </Button>
+        {!signedIn ? (
+          <Button asChild variant="secondary" size="sm">
             <Link to="/login">{t('nav.login')}</Link>
           </Button>
-        )}
+        ) : null}
       </div>
     </header>
   )

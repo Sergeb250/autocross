@@ -2,11 +2,31 @@ import type { Dict } from '@/lib/i18n/types'
 
 /** English copy for this namespace. Keys are referenced as t('parts.<path>'). */
 export const partsEn = {
+  directory: {
+    title: 'Sellers',
+    intro: 'Find car dealers, parts shops and private sellers across Rwanda.',
+    search: 'Search by name or district',
+    type: 'Seller type',
+    allTypes: 'All sellers',
+    districts: 'All districts',
+    verified: 'Verified only',
+    listings: 'Most listings',
+    name: 'Name',
+    rating: 'Highest rated',
+    newest: 'Newest',
+    empty: 'No sellers match your filters',
+    tryAgain: 'Try a different name or clear the filters.',
+  },
   meta: {
     parts: 'Spare parts',
     partDetail: 'Part details',
     seller: 'Seller',
     notFound: 'Not found',
+  },
+  photo: {
+    representative: 'Representative photo',
+    representativeHint:
+      'A library photo of this kind of part, not of the item for sale. Ask the seller for photos of the actual part.',
   },
   list: {
     title: 'Spare parts',

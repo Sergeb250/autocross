@@ -4,11 +4,16 @@ import { ArrowRight, LifeBuoy } from 'lucide-react'
 import { LanguageSwitch } from '@/components/brand/language-switch'
 import { Wordmark } from '@/components/brand/wordmark'
 import { MobileHeader } from '@/components/shell/mobile-header'
+import { FeaturedIcon } from '@/components/data/featured-icon'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-/** Shared layout of the static pages (/about, /contact, /help, /safety, /terms, /privacy, /credits). */
+/**
+ * Shared layout of the information and legal pages (/about, /contact, /help, /safety, /trust,
+ * /listing-policy, /terms, /privacy, /cookies, /credits): Untitled UI header section (gold
+ * subheading, display title, large supporting text) and white content sections.
+ */
 export function StaticPage({
   eyebrow,
   title,
@@ -33,17 +38,17 @@ export function StaticPage({
         title={<Wordmark size="sm" />}
         actions={<LanguageSwitch variant="compact" />}
       />
-      <header className="container-app pt-2 pb-8 md:pt-12 md:pb-10">
-        <p className="text-badge text-gold-ink uppercase">{eyebrow}</p>
-        <h1 className="mt-3 max-w-[22ch] text-h1 text-ink md:text-[40px] md:leading-[46px]">
+      <header className="container-app pt-4 pb-10 md:pt-16 md:pb-14">
+        <p className="text-sm font-semibold text-gold-ink md:text-md">{eyebrow}</p>
+        <h1 className="mt-3 max-w-[24ch] text-display-sm font-semibold text-balance text-ink md:text-display-lg">
           {title}
         </h1>
-        {intro ? <p className="mt-4 max-w-[64ch] text-body text-ink-2">{intro}</p> : null}
+        {intro ? <p className="mt-4 max-w-[64ch] text-lg text-ink-3 md:mt-6 md:text-xl">{intro}</p> : null}
       </header>
       <div
         className={cn(
           'container-app',
-          aside && 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start',
+          aside && 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-16',
         )}
       >
         <div className="flex min-w-0 flex-col gap-6">{children}</div>
@@ -70,16 +75,16 @@ export function StaticSection({
       id={id}
       aria-labelledby={id && title ? `${id}-title` : undefined}
       className={cn(
-        'scroll-mt-24 rounded-card border border-line bg-surface p-5 shadow-card md:p-7',
+        'scroll-mt-24 rounded-card border border-line bg-surface p-5 shadow-xs md:p-8',
         className,
       )}
     >
       {title ? (
-        <h2 id={id ? `${id}-title` : undefined} className="text-h3 text-ink">
+        <h2 id={id ? `${id}-title` : undefined} className="text-xl font-semibold text-ink">
           {title}
         </h2>
       ) : null}
-      <div className={cn('text-body text-ink-2', title && 'mt-2')}>{children}</div>
+      <div className={cn('text-md text-ink-3', title && 'mt-2')}>{children}</div>
     </section>
   )
 }
@@ -88,23 +93,19 @@ export function StaticSection({
 export function SupportCard({ showSafety = true }: { showSafety?: boolean }) {
   const t = useT()
   return (
-    <div className="rounded-card border border-line bg-surface-2 p-5">
-      <div className="flex items-center gap-3">
-        <span className="grid size-10 place-items-center rounded-full border border-gold bg-surface text-gold-ink">
-          <LifeBuoy aria-hidden className="size-4.5" strokeWidth={1.75} />
-        </span>
-        <h2 className="text-h3 text-ink">{t('pages.common.stillStuck')}</h2>
-      </div>
-      <p className="mt-3 text-small text-ink-2">{t('pages.common.stillStuckBody')}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button asChild size="sm">
+    <div className="rounded-card border border-line bg-surface-2 p-5 md:p-6">
+      <FeaturedIcon icon={LifeBuoy} theme="modern" size="lg" />
+      <h2 className="mt-4 text-lg font-semibold text-ink">{t('pages.common.stillStuck')}</h2>
+      <p className="mt-1 text-md text-ink-3">{t('pages.common.stillStuckBody')}</p>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <Button asChild size="md">
           <Link to="/contact">
             {t('pages.common.contactSupport')}
-            <ArrowRight aria-hidden strokeWidth={1.75} />
+            <ArrowRight aria-hidden strokeWidth={2} />
           </Link>
         </Button>
         {showSafety ? (
-          <Button asChild size="sm" variant="text">
+          <Button asChild size="md" variant="link">
             <Link to="/safety">{t('pages.common.readSafety')}</Link>
           </Button>
         ) : null}

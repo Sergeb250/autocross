@@ -48,7 +48,7 @@ async function setStatus(
   status: Extract<ReviewStatus, 'published' | 'hidden'>,
 ): Promise<AdminReviewRow> {
   const reviewId = parseInput(idSchema, id)
-  const { db, actor } = await staffContext('reports')
+  const { db, actor } = await staffContext('reports', 'reports.resolve')
   const review = db.reviews.find((r) => r.id === reviewId)
   if (!review) throw fail.notFound('Review')
   if (review.status === status)

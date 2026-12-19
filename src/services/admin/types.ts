@@ -1,6 +1,12 @@
+import type { AdminSection } from '@/lib/permissions'
 import type { PluralCategory } from '@/lib/i18n/types'
 import type {
   AccountStatus,
+  AdminCapability,
+  AdminPermissionOverrides,
+  AdminSettings,
+  AuditAction,
+  AuditTargetType,
   AuditLog,
   Business,
   BusinessMemberRole,
@@ -21,6 +27,8 @@ import type {
   Report,
   Review,
   Role,
+  SensitiveSetting,
+  StaffRole,
   StatusChange,
   User,
   VehicleMake,
@@ -98,6 +106,8 @@ export interface AdminDashboard {
   pendingPromotions: number
   /** business reviews waiting for moderation */
   pendingReviews: number
+  /** listings returned because the plate number in the photos did not match the plate field */
+  plateChecks: { awaitingSeller: number; resubmitted: number }
   /** the last 30 Kigali days, oldest first */
   trend: AdminTrendPoint[]
 }
@@ -151,6 +161,8 @@ export interface ReviewQueueItem extends AdminListingSummary {
   sellerHistory: SellerHistory
   /** the signed-in staff member owns this listing (or belongs to its business): no decision */
   ownListing: boolean
+  /** sent back after a plate-number return: compare the plate with the photos again */
+  plateRecheck: boolean
 }
 
 export type ChecklistKey =
@@ -184,11 +196,12 @@ export type ChecklistHint =
     }
   | { code: 'no_comparables' }
   | { code: 'plate_missing' }
-  | { code: 'plate_format'; plate: string }
-  /** the plate is present and well-formed: compare it with the photos */
-  | { code: 'compare_plate_with_photos'; plate: string }
+  /** the plate does not look like a Rwandan plate (the value itself is only revealed on request) */
+  | { code: 'plate_format' }
+  /** the plate is present and well-formed: reveal it and compare it with the photos */
+  | { code: 'compare_plate_with_photos' }
   | { code: 'vin_missing' }
-  | { code: 'vin_format'; vin: string }
+  | { code: 'vin_format' }
   | {
       code: 'duplicate_listing'
       listingType: ListingType
@@ -214,8 +227,14 @@ export interface StatusHistoryEntry extends StatusChange {
   by: PersonRef | null
 }
 
-/** Car view for staff: VIN, plate number, status history and moderator note included. */
-export type StaffCarView = CarView & { statusHistory: StatusChange[]; moderation?: ModerationNote }
+/**
+ * Car view for staff: status history and moderator note included. The VIN and the plate number are
+ * NOT part of it: staff get them only through review.revealPrivate(), which is audited.
+ */
+export type StaffCarView = Omit<CarView, 'vinPrivate' | 'plateNumberPrivate'> & {
+  statusHistory: StatusChange[]
+  moderation?: ModerationNote
+}
 /** Part view for staff: status history and moderator note included. */
 export type StaffPartView = PartView & {
   statusHistory: StatusChange[]
@@ -291,8 +310,10 @@ export interface AdminVerificationRow extends VerificationCase {
 export interface SignedDocumentLink {
   /** "/signed/<caseId>/<fileName>?expires=<epoch seconds>" */
   url: string
-  /** 5 minutes after it was issued */
+  /** documentLinkMinutes (sensitive setting, 5 by default) after it was issued */
   expiresAt: ISODateTime
+  /** lifetime of the link in minutes */
+  minutes: number
   label: string
   fileName: string
 }
@@ -310,6 +331,8 @@ export interface AdminUserRow extends User {
   }[]
   /** listings the user created (as seller) */
   listings: { published: number; total: number }
+  /** open or reviewing reports on the user's listings */
+  openReports: number
   /** the signed-in staff member */
   isSelf: boolean
   /** suspend / reinstate is allowed for the signed-in staff member */
@@ -321,6 +344,8 @@ export interface AdminBusinessRow extends Business {
   listings: { cars: number; parts: number; published: number; pending: number }
   /** active members */
   members: number
+  /** open or reviewing reports on the business's listings */
+  openReports: number
   /** suspend / reinstate is allowed for the signed-in staff member */
   canSuspend: boolean
 }
@@ -397,4 +422,132 @@ export interface AdminAuditRow extends AuditLog {
 
 export interface AdminReviewRow extends Review {
   business: { id: ID; name: string; slug: string }
+}
+
+// ---- private fields and plate checks ---------------------------------------------------------
+
+/** VIN and plate number of a car, revealed to staff on request (audited as listing.private_viewed). */
+export interface PrivateFields {
+  vin: string | null
+  plate: string | null
+  /** when the reveal was recorded */
+  viewedAt: ISODateTime
+}
+
+/** awaiting_seller: returned, the seller has not sent it back yet; resubmitted: back in the queue */
+export type PlateCheckStatus = 'awaiting_seller' | 'resubmitted'
+
+/** A listing returned for changes because the plate number in the photos did not match the field. */
+export interface PlateCheckRow extends AdminListingSummary {
+  plateCheck: PlateCheckStatus
+  returnedBy: PersonRef
+  returnedAt: ISODateTime
+  /** the moderator's reason, as the seller sees it */
+  reason: string
+  /** when the seller sent it back for review (resubmitted only) */
+  resubmittedAt?: ISODateTime
+}
+
+// ---- sidebar counts and the signed-in staff member -------------------------------------------
+
+/** Sidebar badges; a count is absent when the staff member cannot open that section. */
+export interface AdminCounts {
+  review?: number
+  /** open plate checks (awaiting the seller or resubmitted) */
+  returns?: number
+  reports?: number
+  verification?: number
+  promotions?: number
+}
+
+/** What the signed-in staff member may do: role, effective capabilities and sections. */
+export interface MyAdminAccess {
+  userId: ID
+  role: StaffRole
+  capabilities: AdminCapability[]
+  /** admin sections the member can open (role defaults plus sections opened by owner grants) */
+  sections: AdminSection[]
+  overrides: AdminPermissionOverrides
+}
+
+// ---- owner: staff access ---------------------------------------------------------------------
+
+export interface StaffRow {
+  id: ID
+  name: string
+  email?: string
+  phone: string
+  role: StaffRole
+  status: AccountStatus
+  createdAt: ISODateTime
+  /** effective capabilities (role defaults with the owner's grants and revocations) */
+  capabilities: AdminCapability[]
+  overrides: AdminPermissionOverrides
+  /** the signed-in owner */
+  isSelf: boolean
+  /** last audit entry written by this member */
+  lastActiveAt?: ISODateTime
+  /** audit entries written by this member in the last 30 days */
+  actions30d: number
+}
+
+/** The four owner-only settings with their limits and the last change of each. */
+export interface SensitiveSettingsView {
+  values: Pick<AdminSettings, SensitiveSetting>
+  limits: {
+    fxRwfPerUsd: { min: number; max: number }
+    documentLinkMinutes: { min: number; max: number }
+    deletionGraceDays: { min: number; max: number }
+  }
+  lastChange: Partial<
+    Record<
+      SensitiveSetting,
+      { at: ISODateTime; by: PersonRef; reason?: string; from: string; to: string }
+    >
+  >
+}
+
+// ---- audit facets ----------------------------------------------------------------------------
+
+export interface AuditFacets {
+  /** people (and 'system') who wrote entries, A–Z */
+  actors: { id: ID; name: string; role?: Role }[]
+  /** actions present in the log, in AUDIT_ACTIONS order */
+  actions: AuditAction[]
+  targetTypes: AuditTargetType[]
+  /** security log only: counts over the last 30 days */
+  summary?: {
+    privateViews: number
+    documentOpens: number
+    accessChanges: number
+    suspensions: number
+  }
+}
+
+// ---- user and business details ---------------------------------------------------------------
+
+interface DetailExtras {
+  /** reports on the subject's listings */
+  reportsAgainst: { open: number; total: number }
+  /** the latest listings (newest update first, up to 5) */
+  recentListings: AdminListingSummary[]
+  verificationCases: {
+    id: ID
+    status: VerificationCase['status']
+    createdAt: ISODateTime
+    decidedAt?: ISODateTime
+  }[]
+  /** audit entries about the subject, newest first (up to 8) */
+  history: AdminAuditRow[]
+}
+
+export interface AdminUserDetail extends AdminUserRow, DetailExtras {
+  /** reports this user filed */
+  reportsFiled: number
+  district?: string
+}
+
+export interface AdminBusinessDetail extends AdminBusinessRow, DetailExtras {
+  memberList: { userId: ID; name: string; role: BusinessMemberRole; status: 'active' | 'invited' }[]
+  district?: string
 }

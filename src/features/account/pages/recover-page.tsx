@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { LifeBuoyIcon, MailCheckIcon } from 'lucide-react'
+import { ArrowLeftIcon, CopyIcon, KeyRoundIcon, LifeBuoyIcon, MailCheckIcon } from 'lucide-react'
 import * as React from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
+import { toast } from 'sonner'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,10 +19,12 @@ import { Input } from '@/components/ui/input'
 import { normalizeRwandaPhone } from '@/lib/contact'
 import { useT, type TFunction } from '@/lib/i18n'
 import { usePageTitle } from '@/lib/use-page-title'
+import { cn } from '@/lib/utils'
 import { apiErrorKey, isApiError } from '@/services/api'
 import { useRecover } from '@/services/queries'
 import type { RecoveryRequest } from '@/services/seller-types'
 import { AuthPageShell } from '../components/page-shell'
+import { LINK_HIT_AREA } from '../lib/styles'
 
 function createSchema(t: TFunction) {
   return z.object({
@@ -39,9 +42,7 @@ function createSchema(t: TFunction) {
 
 type Values = { phoneOrEmail: string }
 
-const linkClass = 'font-bold text-gold-ink underline decoration-gold underline-offset-4'
-
-/** /recover: phone or e-mail → a support reference, with a link to /contact. */
+/** /recover (Untitled "forgot password" page): phone or e-mail → a support reference. */
 export default function RecoverPage() {
   const t = useT()
   usePageTitle(t('account.meta.recover'))
@@ -68,56 +69,78 @@ export default function RecoverPage() {
   const footer = (
     <>
       <p>{t('account.recover.stuck')}</p>
-      <Link to="/contact" className={linkClass}>
-        {t('account.recover.contactSupport')}
-      </Link>
+      <Button asChild variant="link" className={cn('font-semibold', LINK_HIT_AREA)}>
+        <Link to="/contact">{t('account.recover.contactSupport')}</Link>
+      </Button>
     </>
   )
 
+  const backToLogin = (
+    <Button asChild variant="tertiary" size="lg" className="w-full">
+      <Link to="/login">
+        <ArrowLeftIcon aria-hidden="true" />
+        {t('account.recover.backToLogin')}
+      </Link>
+    </Button>
+  )
+
   if (result) {
+    const copy = async () => {
+      try {
+        await navigator.clipboard.writeText(result.reference)
+        toast(t('common.copied'))
+      } catch {
+        toast.error(t('errors.generic'))
+      }
+    }
     return (
-      <AuthPageShell title={t('account.recover.sentTitle')} footer={footer}>
-        <div className="flex flex-col gap-5" role="status">
-          <span
-            aria-hidden="true"
-            className="flex size-14 items-center justify-center rounded-full bg-gold-soft text-gold-ink"
-          >
-            <MailCheckIcon strokeWidth={1.75} className="size-6" />
-          </span>
-          <p className="text-body text-ink-2">
-            {result.channel === 'phone'
-              ? t('account.recover.sentPhone')
-              : t('account.recover.sentEmail')}
-          </p>
-          <div className="rounded-tile bg-surface-2 p-4">
-            <p className="text-badge tracking-badge text-muted uppercase">
-              {t('account.recover.reference')}
-            </p>
-            <p className="mt-1 font-mono text-h3 text-ink">{result.reference}</p>
-            <p className="mt-1 text-small text-ink-2">{t('account.recover.referenceHint')}</p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button asChild className="flex-1">
-              <Link to="/login">{t('account.recover.backToLogin')}</Link>
+      <AuthPageShell
+        icon={MailCheckIcon}
+        title={t('account.recover.sentTitle')}
+        description={
+          result.channel === 'phone' ? t('account.recover.sentPhone') : t('account.recover.sentEmail')
+        }
+        footer={footer}
+      >
+        <div className="flex flex-col gap-6" role="status">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 p-4 ring-1 ring-line ring-inset">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <p className="text-sm font-medium text-ink-3">{t('account.recover.reference')}</p>
+              <p className="font-mono text-lg font-semibold text-ink [overflow-wrap:anywhere]">
+                {result.reference}
+              </p>
+              <p className="text-sm text-ink-3">{t('account.recover.referenceHint')}</p>
+            </div>
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={copy}
+              aria-label={t('account.recover.copyReference')}
+            >
+              <CopyIcon aria-hidden="true" />
             </Button>
-            <Button asChild variant="secondary" className="flex-1">
+          </div>
+          <p className="text-center text-sm text-ink-3">{t('account.recover.demoNote')}</p>
+          <div className="flex flex-col gap-3">
+            <Button asChild size="lg" className="w-full">
               <Link to="/contact">
-                <LifeBuoyIcon strokeWidth={1.75} aria-hidden="true" />
+                <LifeBuoyIcon aria-hidden="true" />
                 {t('account.recover.contactSupport')}
               </Link>
             </Button>
+            <Button
+              variant="secondary"
+              size="lg"
+              className="w-full"
+              onClick={() => {
+                setResult(null)
+                form.reset({ phoneOrEmail: '' })
+              }}
+            >
+              {t('account.recover.tryAgain')}
+            </Button>
+            {backToLogin}
           </div>
-          <Button
-            variant="text"
-            size="sm"
-            className="self-center"
-            onClick={() => {
-              setResult(null)
-              form.reset({ phoneOrEmail: '' })
-            }}
-          >
-            {t('account.recover.tryAgain')}
-          </Button>
         </div>
       </AuthPageShell>
     )
@@ -125,12 +148,13 @@ export default function RecoverPage() {
 
   return (
     <AuthPageShell
+      icon={KeyRoundIcon}
       title={t('account.recover.title')}
-      intro={t('account.recover.intro')}
+      description={t('account.recover.intro')}
       footer={footer}
     >
       <Form {...form}>
-        <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-5">
+        <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-6">
           <FormField
             control={form.control}
             name="phoneOrEmail"
@@ -138,19 +162,19 @@ export default function RecoverPage() {
               <FormItem>
                 <FormLabel>{t('account.recover.field')}</FormLabel>
                 <FormControl>
-                  <Input autoComplete="username" {...field} />
+                  <Input inputSize="lg" autoComplete="username" {...field} />
                 </FormControl>
                 <FormDescription>{t('account.recover.fieldHint')}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <Button type="submit" size="lg" loading={recover.isPending} className="w-full">
-            {t('account.recover.submit')}
-          </Button>
-          <Button asChild variant="text" size="sm" className="self-center">
-            <Link to="/login">{t('account.recover.backToLogin')}</Link>
-          </Button>
+          <div className="flex flex-col gap-3">
+            <Button type="submit" size="lg" loading={recover.isPending} className="w-full">
+              {t('account.recover.submit')}
+            </Button>
+            {backToLogin}
+          </div>
         </form>
       </Form>
     </AuthPageShell>

@@ -43,11 +43,11 @@ function IconCircle({
       aria-label={label}
       type={asChild ? undefined : (type ?? 'button')}
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-surface text-ink shadow-card',
-        'transition-[color,background-color,border-color,box-shadow] duration-200 ease-out',
-        'hover:text-gold-ink active:bg-gold-soft',
-        'data-active:border-gold data-active:bg-gold-soft data-active:text-gold-ink data-active:active:bg-gold-press',
-        'data-[state=open]:border-gold data-[state=open]:bg-gold-soft data-[state=open]:text-gold-ink',
+        'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface text-ink-2 shadow-xs ring-1 ring-line-strong ring-inset',
+        'transition-[color,background-color,box-shadow] duration-100 ease-linear',
+        'hover:bg-surface-2 hover:text-ink active:bg-surface-3',
+        'data-active:bg-gold-50 data-active:text-gold-700 data-active:ring-gold-300',
+        'data-[state=open]:bg-surface-2 data-[state=open]:text-ink',
         'disabled:cursor-not-allowed disabled:text-muted disabled:shadow-none aria-disabled:pointer-events-none aria-disabled:text-muted',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
         compact ? 'size-10 after:absolute after:-inset-0.5' : 'size-11',
@@ -60,14 +60,14 @@ function IconCircle({
         <span
           aria-hidden="true"
           data-slot="icon-circle-dot"
-          className="absolute top-2.5 right-2.5 size-2 rounded-full bg-gold ring-2 ring-surface"
+          className="absolute top-2 right-2 size-2 rounded-full bg-gold-500 ring-2 ring-surface"
         />
       ) : null}
       {showCount ? (
         <span
           aria-hidden="true"
           data-slot="icon-circle-count"
-          className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-gold bg-gold-soft px-1 text-badge font-bold text-gold-ink tabular-nums"
+          className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-solid px-1 text-xs font-semibold text-white tabular-nums ring-2 ring-surface"
         >
           {count > 99 ? '99+' : count}
         </span>

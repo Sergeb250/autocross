@@ -197,11 +197,16 @@ export function updateProfile(input: ProfileUpdate): Promise<ApiResponse<Current
 }
 
 /** GET /api/v1/me/preferences — notification preferences and blocked sellers (with defaults). */
-export function preferences(): Promise<ApiResponse<UserPreferences>> {
+export function preferences(): Promise<
+  ApiResponse<UserPreferences & { deletionGraceDays: number }>
+> {
   return call('me.preferences', async () => {
     const db = await getDb()
     const actor = requireUser(getActor(db))
-    return ok(preferencesOf(db, actor.userId))
+    return ok({
+      ...preferencesOf(db, actor.userId),
+      deletionGraceDays: db.settings.deletionGraceDays,
+    })
   })
 }
 

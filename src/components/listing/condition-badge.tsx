@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { Condition, PartCondition } from '@/types'
@@ -7,19 +8,23 @@ interface ConditionBadgeProps {
   className?: string
 }
 
-/** NEW / USED badge (ref 02). D-001: white with a gold border and gold-ink text, never black. */
+/**
+ * New / Used badge (ref 02) as an Untitled "modern" badge: white with a gray ring and the xs
+ * shadow, so it stays legible on photos. New gets a gold dot, every other condition a gray one.
+ */
 function ConditionBadge({ condition, className }: ConditionBadgeProps) {
   const t = useT()
   return (
-    <span
+    <Badge
       data-slot="condition-badge"
-      className={cn(
-        'inline-flex h-6 w-fit shrink-0 items-center rounded-full border border-gold bg-surface px-2.5 text-badge tracking-badge whitespace-nowrap text-gold-ink uppercase',
-        className,
-      )}
+      data-condition={condition}
+      variant="modern"
+      size="sm"
+      dot
+      className={cn(condition === 'new' && '[--badge-dot:var(--gold-500)]', className)}
     >
       {t(`enums.partCondition.${condition}`)}
-    </span>
+    </Badge>
   )
 }
 

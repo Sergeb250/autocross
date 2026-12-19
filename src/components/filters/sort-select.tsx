@@ -14,7 +14,7 @@ type SortSelectProps =
   | { kind: 'car'; value?: CarSort; onValueChange: (value: CarSort) => void; className?: string }
   | { kind: 'part'; value?: PartSort; onValueChange: (value: PartSort) => void; className?: string }
 
-/** SortSelect: the results-header sort ("Newest", "Price low to high", …). */
+/** SortSelect: the results-header sort ("Sort by  Newest ▾"), an Untitled select field. */
 function SortSelect(props: SortSelectProps) {
   const t = useT()
   const options =
@@ -30,9 +30,9 @@ function SortSelect(props: SortSelectProps) {
     >
       <SelectTrigger
         aria-label={t('filters.sort')}
-        className={cn('h-11 w-auto min-w-48 gap-2', props.className)}
+        className={cn('h-10 w-auto max-w-full min-w-0 gap-2 text-sm font-semibold', props.className)}
       >
-        <span className="text-small text-muted">{t('filters.sort')}</span>
+        <span className="shrink-0 font-normal text-ink-3">{t('filters.sort')}</span>
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="end">

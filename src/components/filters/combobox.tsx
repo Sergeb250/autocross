@@ -51,8 +51,8 @@ type ComboboxProps = ComboboxBaseProps &
   )
 
 /**
- * Combobox: a searchable select (Command in a Popover) in the field look, with counts. Single
- * choice (make, model) or several (district, brand), chosen rows marked with a gold-ink check.
+ * Combobox: a searchable select (Command in a Popover) in the Untitled field look, with counts.
+ * Single choice (make, model) or several (district, brand); chosen rows carry a check.
  */
 function Combobox(props: ComboboxProps) {
   const { options, anyLabel, searchPlaceholder, label, id, disabled, disabledLabel, className } =
@@ -96,9 +96,9 @@ function Combobox(props: ComboboxProps) {
           disabled={disabled}
           className={cn(
             fieldClassName,
-            'group/combobox flex h-11 items-center justify-between gap-2 px-4 text-left',
-            selected.length === 0 && 'text-ink-2',
-            'data-[state=open]:border-gold',
+            'group/combobox flex h-10 cursor-pointer items-center justify-between gap-2 px-3 text-left',
+            selected.length === 0 && 'text-ink-3',
+            'data-[state=open]:border-focus-ring data-[state=open]:ring-1 data-[state=open]:ring-focus-ring',
             className,
           )}
         >
@@ -106,7 +106,7 @@ function Combobox(props: ComboboxProps) {
           <ChevronDownIcon
             aria-hidden="true"
             strokeWidth={1.75}
-            className="size-4.5 shrink-0 text-muted transition-transform duration-200 ease-out group-data-[state=open]/combobox:rotate-180"
+            className="size-5 shrink-0 text-gray-400 transition-transform duration-150 ease-out group-data-[state=open]/combobox:rotate-180"
           />
         </button>
       </PopoverTrigger>
@@ -132,7 +132,7 @@ function Combobox(props: ComboboxProps) {
                 >
                   <span className="min-w-0 flex-1 truncate">{option.label}</span>
                   {option.count !== undefined ? (
-                    <span className="text-small font-medium text-muted tabular-nums">
+                    <span className="text-sm text-ink-3 tabular-nums">
                       {option.count}
                     </span>
                   ) : null}

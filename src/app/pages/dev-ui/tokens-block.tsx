@@ -20,8 +20,7 @@ export const COLOUR_GROUPS: { title: string; tokens: ColourToken[] }[] = [
       {
         name: 'white',
         role: 'Thumbs, glyphs on gold-ink',
-        cssVar: '--color-white',
-        fallback: '#ffffff',
+        cssVar: '--base-white',
       },
     ],
   },
@@ -66,13 +65,13 @@ export const COLOUR_GROUPS: { title: string; tokens: ColourToken[] }[] = [
 ]
 
 const RADII = [
-  { name: 'sheet', className: 'rounded-sheet', use: 'Sheets, feature cards', fallback: '28px' },
-  { name: 'card', className: 'rounded-card', use: 'Cards', fallback: '22px' },
-  { name: 'tile', className: 'rounded-tile', use: 'Tiles, inputs, wells', fallback: '16px' },
-  { name: 'btn', className: 'rounded-btn', use: 'Small buttons, rows', fallback: '12px' },
-  { name: 'sm', className: 'rounded-sm', use: 'Small details', fallback: '8px' },
-  { name: 'xs', className: 'rounded-xs', use: 'Checkboxes', fallback: '6px' },
-  { name: 'full', className: 'rounded-full', use: 'Pills, icon buttons', fallback: '9999px' },
+  { name: 'sheet', className: 'rounded-sheet', use: 'Sheets, feature cards' },
+  { name: 'card', className: 'rounded-card', use: 'Cards' },
+  { name: 'tile', className: 'rounded-tile', use: 'Tiles, inputs, wells' },
+  { name: 'btn', className: 'rounded-btn', use: 'Small buttons, rows' },
+  { name: 'sm', className: 'rounded-sm', use: 'Small details' },
+  { name: 'xs', className: 'rounded-xs', use: 'Checkboxes' },
+  { name: 'full', className: 'rounded-full', use: 'Pills, icon buttons' },
 ] as const
 
 const SHADOWS = [
@@ -184,7 +183,7 @@ function TokensBlock() {
       <DevBlock
         id="colour"
         title="Colour"
-        description="White and gold only (D-001). White is primary; gold-ink carries gold text and icons (AA on white); the champagne gold draws borders, rings, dots and focus, never text. Values are read live from src/index.css; contrast is computed against white."
+        description="Neutral surfaces, black primary actions and champagne accents. Contrast is calculated against white."
       >
         {COLOUR_GROUPS.map((group) => (
           <DevGroup key={group.title} title={group.title}>
@@ -216,9 +215,7 @@ function TokensBlock() {
                 <div className="flex flex-col gap-0.5">
                   <span className="font-semibold text-ink">{radius.name}</span>
                   <span className="font-mono text-mono text-ink-2">
-                    {radius.name === 'full'
-                      ? 'full'
-                      : read(`--radius-${radius.name}`, radius.fallback)}
+                    {radius.name === 'full' ? 'full' : read(`--radius-${radius.name}`)}
                   </span>
                   <span className="text-small text-muted">{radius.use}</span>
                 </div>
@@ -263,7 +260,7 @@ function TokensBlock() {
       <DevBlock
         id="type"
         title="Type"
-        description="Urbanist, self-hosted, 400 to 800. Prices and specs use 700 with tabular figures and smaller muted units; refs and part numbers use ui-monospace at 13px."
+        description="Inter for interface text and headings. The wordmark uses Urbanist."
       >
         <div className="flex flex-col divide-y divide-line">
           {TYPE_SCALE.map((type) => {

@@ -1,7 +1,23 @@
 import { DAY, nowMs } from '@/lib/clock'
 import { isFeaturedAt } from '@/lib/listing-query'
-import { canAccessAdminSection, ownsListing, type AdminSection } from '@/lib/permissions'
-import type { CarListing, ID, ListingRef, ListingType, PartListing } from '@/types'
+import {
+  ADMIN_SECTIONS,
+  canAccessAdminSection,
+  effectiveCapabilities,
+  isStaff,
+  OWNER_SECTIONS,
+  ownsListing,
+  type AdminSection,
+} from '@/lib/permissions'
+import type {
+  AdminCapability,
+  CarListing,
+  ID,
+  ListingRef,
+  ListingType,
+  PartListing,
+  Role,
+} from '@/types'
 import { fail } from '../api'
 import { dbIndex, getDb, type Db } from '../db'
 import type { AnyListingRecord } from '../records'
@@ -10,16 +26,66 @@ import { listingTitle, sellerOf } from '../views'
 import type { AdminListingSummary, PersonRef, SellerHistory } from './types'
 
 /**
- * Shared plumbing of the admin services: section guards, raw record access, listing summaries and
- * seller history. Every admin service starts with staffContext(section), which checks that the
- * caller is a signed-in, active moderator or admin who may open that admin section
- * (lib/permissions canAccessAdminSection: moderators get review, reports and verification only).
+ * Shared plumbing of the admin services: section and capability guards, raw record access, listing
+ * summaries and seller history. Every admin service starts with staffContext(section, capability?),
+ * which checks, like a server would, that the caller is a signed-in, active staff member who may
+ * open that admin section and, for writes, holds the capability:
+ * - sections: the role's defaults (lib/permissions canAccessAdminSection: moderators get review,
+ *   plate checks, reports and verification; admins everything but the owner pages), plus the
+ *   sections an owner grant opens (SECTION_CAPABILITY). Owner pages never open through a grant.
+ * - capabilities: the role's defaults with the owner's grants and revocations
+ *   (User.adminPermissions, lib/permissions effectiveCapabilities). Reading the audit log needs
+ *   'audit.view'; every write needs the capability named by the service.
  */
+
+/** The capability whose grant opens a section the role does not open by default. */
+export const SECTION_CAPABILITY: Partial<Record<AdminSection, readonly AdminCapability[]>> = {
+  review: ['listings.moderate'],
+  returns: ['listings.moderate'],
+  reports: ['reports.resolve'],
+  verification: ['verification.decide', 'verification.documents'],
+  users: ['users.manage'],
+  businesses: ['businesses.manage'],
+  catalogue: ['catalogue.edit'],
+  promotions: ['promotions.manage'],
+  localization: ['localization.edit'],
+  settings: ['settings.edit'],
+  audit: ['audit.view'],
+}
+
+/**
+ * The staff role that counts for permissions: the user record's role (a server reads it on every
+ * request, so a role change by the owner applies at once), else the session role.
+ */
+export function staffRoleOf(actor: SignedInActor): Role {
+  return isStaff(actor.user.role) ? actor.user.role : actor.role
+}
+
+/** Effective capabilities of a signed-in staff member. */
+export function capabilitiesOf(actor: SignedInActor): AdminCapability[] {
+  return effectiveCapabilities(staffRoleOf(actor), actor.user.adminPermissions)
+}
+
+/** Can this staff member open the section (role default or owner grant)? */
+export function canOpenSection(actor: SignedInActor, section: AdminSection): boolean {
+  const role = staffRoleOf(actor)
+  const capabilities = capabilitiesOf(actor)
+  // reading the audit log is a capability of its own, so a revocation closes the section
+  if (section === 'audit') return canAccessAdminSection(role, 'audit') && capabilities.includes('audit.view')
+  if (canAccessAdminSection(role, section)) return true
+  if (section === 'dashboard' || OWNER_SECTIONS.includes(section)) return false
+  return (SECTION_CAPABILITY[section] ?? []).some((cap) => capabilities.includes(cap))
+}
+
+/** Sections the staff member can open, in sidebar order. */
+export function sectionsOf(actor: SignedInActor): AdminSection[] {
+  return ADMIN_SECTIONS.filter((section) => canOpenSection(actor, section))
+}
 
 /** Staff member allowed to open `section`; otherwise unauthorized / forbidden. */
 export function requireSection(actor: Actor, section: AdminSection): SignedInActor {
   const staff = requireStaff(actor)
-  if (!canAccessAdminSection(staff.role, section)) {
+  if (!canOpenSection(staff, section)) {
     throw fail.forbidden('Your role cannot open this admin section.', {
       reason: 'section',
       section,
@@ -28,12 +94,24 @@ export function requireSection(actor: Actor, section: AdminSection): SignedInAct
   return staff
 }
 
+/** Forbidden (details.reason 'capability') unless the staff member holds the capability. */
+export function requireCapability(actor: SignedInActor, capability: AdminCapability): void {
+  if (!capabilitiesOf(actor).includes(capability)) {
+    throw fail.forbidden('Your access does not include this action.', {
+      reason: 'capability',
+      capability,
+    })
+  }
+}
+
 /** The merged database and the checked staff actor for one admin call. */
 export async function staffContext(
   section: AdminSection,
+  capability?: AdminCapability,
 ): Promise<{ db: Db; actor: SignedInActor }> {
   const db = await getDb()
   const actor = requireSection(getActor(db), section)
+  if (capability) requireCapability(actor, capability)
   return { db, actor }
 }
 

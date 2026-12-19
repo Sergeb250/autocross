@@ -1,9 +1,18 @@
-import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon, type LucideIcon } from 'lucide-react'
+import { ArrowDownIcon, ArrowUpIcon, MinusIcon, type LucideIcon } from 'lucide-react'
+import type * as React from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
-import { TONE_FILL, TONE_TEXT, type Tone } from '@/components/listing/tones'
 import { useFormat, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { FeaturedIcon } from './featured-icon'
 import { Sparkline } from './sparkline'
+
+type Trend = 'success' | 'danger' | 'neutral'
+
+const TREND_TEXT: Record<Trend, string> = {
+  success: 'text-success-700 [&>svg]:text-success-500',
+  danger: 'text-danger-700 [&>svg]:text-danger-500',
+  neutral: 'text-ink-3 [&>svg]:text-gray-400',
+}
 
 interface KpiTileProps {
   label: string
@@ -19,15 +28,20 @@ interface KpiTileProps {
   periodLabel?: string
   /** daily values for the sparkline */
   trend?: readonly number[]
+  /** shown as an Untitled "modern" featured icon beside the label */
   icon?: LucideIcon
+  /** top-right slot, e.g. a "View report" link or a menu */
+  action?: React.ReactNode
+  /** a footer row under a divider, e.g. "View all" */
+  footer?: React.ReactNode
   loading?: boolean
   className?: string
 }
 
 /**
- * KpiTile (dashboard Overview): label, big tabular value, the change against the previous period
- * with a tone (success when it moves the good way, danger when the bad way, neutral otherwise)
- * and an optional sparkline.
+ * KpiTile, the Untitled UI metric card: label, a display-size tabular value, the change against
+ * the previous period (arrow and percentage in success or error, neutral when flat or when the
+ * direction does not matter) and an optional sparkline, icon, action and footer.
  */
 function KpiTile({
   label,
@@ -37,7 +51,9 @@ function KpiTile({
   goodWhen = 'up',
   periodLabel,
   trend,
-  icon: Icon,
+  icon,
+  action,
+  footer,
   loading = false,
   className,
 }: KpiTileProps) {
@@ -45,7 +61,7 @@ function KpiTile({
   const format = useFormat()
   const now = current ?? (typeof value === 'number' ? value : undefined)
 
-  let change: { text: string; tone: Tone; Arrow: LucideIcon; sr: string } | null = null
+  let change: { text: string; tone: Trend; Arrow: LucideIcon; sr: string } | null = null
   if (previous !== undefined && now !== undefined) {
     if (previous === 0 && now === 0) {
       change = { text: '0%', tone: 'neutral', Arrow: MinusIcon, sr: t('listing.kpi.noChange') }
@@ -59,13 +75,13 @@ function KpiTile({
     } else {
       const pct = Math.round(((now - previous) / previous) * 100)
       const up = pct > 0
-      const pctText = `${up ? '+' : pct < 0 ? '−' : ''}${format.number(Math.abs(pct))}%`
+      const pctText = `${format.number(Math.abs(pct))}%`
       const good =
         goodWhen === 'neutral' || pct === 0 ? null : up ? goodWhen === 'up' : goodWhen === 'down'
       change = {
         text: pctText,
         tone: good === null ? 'neutral' : good ? 'success' : 'danger',
-        Arrow: pct === 0 ? MinusIcon : up ? ArrowUpRightIcon : ArrowDownRightIcon,
+        Arrow: pct === 0 ? MinusIcon : up ? ArrowUpIcon : ArrowDownIcon,
         sr:
           pct === 0
             ? t('listing.kpi.noChange')
@@ -82,52 +98,54 @@ function KpiTile({
       aria-label={label}
       aria-busy={loading || undefined}
       className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-card border border-line bg-surface p-5 shadow-card',
+        'flex min-w-0 flex-col gap-5 rounded-card border border-line bg-surface px-4 py-5 shadow-xs md:px-5',
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-small font-semibold text-ink-2">{label}</h3>
-        {Icon ? (
-          <span
-            aria-hidden="true"
-            className="flex size-9 items-center justify-center rounded-full bg-gold-soft text-gold-ink"
-          >
-            <Icon strokeWidth={1.75} className="size-4.5" />
-          </span>
-        ) : null}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          {icon ? <FeaturedIcon icon={icon} theme="modern" size="md" /> : null}
+          <h3 className="min-w-0 text-md font-semibold text-ink">{label}</h3>
+        </div>
+        {action}
       </div>
       {loading ? (
-        <>
+        <div className="flex flex-col gap-3">
           <Skeleton className="h-9 w-28" />
-          <Skeleton className="h-6 w-40" />
-        </>
+          <Skeleton className="h-5 w-40" />
+        </div>
       ) : (
-        <>
-          <div className="flex items-end justify-between gap-3">
-            <p className="text-h1 text-ink tabular-nums">
+        <div className="flex items-end justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-2">
+            <p className="text-display-sm font-semibold text-ink tabular-nums">
               {typeof value === 'number' ? format.number(value) : value}
             </p>
-            {trend && trend.length > 1 ? <Sparkline values={trend} className="mb-1" /> : null}
+            {change ? (
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-0.5 tabular-nums',
+                    TREND_TEXT[change.tone],
+                  )}
+                >
+                  <change.Arrow aria-hidden="true" strokeWidth={2.5} className="size-4" />
+                  <span aria-hidden="true">{change.text}</span>
+                  <span className="sr-only">{change.sr}</span>
+                </span>
+                <span className="text-ink-3">{periodLabel ?? t('listing.kpi.vsPrevious')}</span>
+              </p>
+            ) : null}
           </div>
-          {change ? (
-            <p className="flex flex-wrap items-center gap-2 text-small text-muted">
-              <span
-                className={cn(
-                  'inline-flex h-6 items-center gap-1 rounded-full border px-2 font-bold tabular-nums',
-                  TONE_FILL[change.tone],
-                  TONE_TEXT[change.tone],
-                )}
-              >
-                <change.Arrow aria-hidden="true" strokeWidth={2} className="size-3.5" />
-                <span aria-hidden="true">{change.text}</span>
-                <span className="sr-only">{change.sr}</span>
-              </span>
-              {periodLabel ?? t('listing.kpi.vsPrevious')}
-            </p>
+          {trend && trend.length > 1 ? (
+            <Sparkline values={trend} className="mb-1 shrink-0" />
           ) : null}
-        </>
+        </div>
       )}
+      {footer ? (
+        <div className="-mx-4 -mb-5 flex items-center justify-end border-t border-line px-4 py-3 md:-mx-4 md:px-4 md:py-4">
+          {footer}
+        </div>
+      ) : null}
     </section>
   )
 }

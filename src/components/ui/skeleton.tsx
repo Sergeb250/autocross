@@ -11,8 +11,8 @@ function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot="skeleton"
       aria-hidden="true"
       className={cn(
-        'relative isolate overflow-hidden rounded-tile bg-surface-2',
-        'after:absolute after:-inset-y-6 after:left-0 after:w-2/3 after:bg-gold-soft after:blur-xl',
+        'relative isolate overflow-hidden rounded-md bg-surface-3',
+        'after:absolute after:-inset-y-6 after:left-0 after:w-2/3 after:bg-white/60 after:blur-xl',
         'after:animate-[skeleton-sheen_1.6s_ease-in-out_infinite]',
         className,
       )}

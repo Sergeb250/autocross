@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
-import { PencilIcon } from 'lucide-react'
 import * as React from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -22,6 +21,7 @@ import { useT, type TFunction } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { apiErrorKey, isApiError } from '@/services/api'
 import { useRequestOtp } from '@/services/queries'
+import { LINK_HIT_AREA } from '../lib/styles'
 import { PhoneInput } from './phone-input'
 
 function phoneSchema(t: TFunction) {
@@ -56,8 +56,8 @@ export interface PhoneOtpFormProps {
 }
 
 /**
- * Phone (+250) → 6-digit one-time code. The demo code is shown under the code field. Used by the
- * first-run gate, the login sheet and /login.
+ * Phone (+250) → 6-digit one-time code (Untitled verification form). The demo code is shown under
+ * the code field. Used by the first-run gate, the login sheet, /login and the sell gate.
  */
 export function PhoneOtpForm({
   submitLabel,
@@ -133,7 +133,7 @@ export function PhoneOtpForm({
         <form
           noValidate
           onSubmit={phoneForm.handleSubmit(sendCode)}
-          className={cn('flex flex-col gap-5', className)}
+          className={cn('flex flex-col gap-6', className)}
         >
           <FormField
             control={phoneForm.control}
@@ -168,14 +168,13 @@ export function PhoneOtpForm({
       <form
         noValidate
         onSubmit={codeForm.handleSubmit(verify)}
-        className={cn('flex flex-col gap-5', className)}
+        className={cn('flex flex-col gap-6', className)}
       >
-        <div className="flex items-center justify-between gap-3 rounded-tile bg-surface-2 px-4 py-3">
-          <p className="min-w-0 text-small text-ink-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-surface-2 px-3.5 py-2.5 ring-1 ring-line ring-inset">
+          <p className="min-w-0 text-sm text-ink-2 [overflow-wrap:anywhere]">
             {t('auth.codeSentTo', { phone: formatPhone(challenge.phone) })}
           </p>
-          <Button type="button" variant="text" size="sm" onClick={changeNumber}>
-            <PencilIcon strokeWidth={1.75} aria-hidden="true" />
+          <Button type="button" variant="link" onClick={changeNumber} className={cn('font-semibold', LINK_HIT_AREA)}>
             {t('account.otp.changeNumber')}
           </Button>
         </div>
@@ -183,7 +182,7 @@ export function PhoneOtpForm({
           control={codeForm.control}
           name="code"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="gap-2">
               <FormLabel>{t('auth.codeLabel')}</FormLabel>
               <FormControl>
                 <InputOTP
@@ -201,37 +200,43 @@ export function PhoneOtpForm({
                   </InputOTPGroup>
                 </InputOTP>
               </FormControl>
-              <FormDescription className="font-semibold text-gold-ink">
-                {t('auth.demoCode', { code: challenge.demoCode })}
+              <FormDescription>
+                <span className="font-semibold text-gold-ink tabular-nums">
+                  {t('auth.demoCode', { code: challenge.demoCode })}
+                </span>
               </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button
-          type="button"
-          variant="text"
-          size="sm"
-          onClick={resend}
-          disabled={requestOtp.isPending}
-          className="self-start"
-        >
-          {t('account.otp.resend')}
-        </Button>
         {rootError ? (
-          <p role="alert" className="text-small font-medium text-danger">
+          <p role="alert" className="text-sm font-medium text-danger">
             {rootError}
           </p>
         ) : null}
         {footnote}
-        <Button
-          type="submit"
-          size="lg"
-          loading={codeForm.formState.isSubmitting}
-          className="w-full"
-        >
-          {submitLabel}
-        </Button>
+        <div className="flex flex-col gap-4">
+          <Button
+            type="submit"
+            size="lg"
+            loading={codeForm.formState.isSubmitting}
+            className="w-full"
+          >
+            {submitLabel}
+          </Button>
+          <p className="flex flex-wrap items-baseline justify-center gap-x-1 gap-y-0.5 text-center text-sm text-ink-3">
+            <span>{t('account.otp.resendPrompt')}</span>
+            <Button
+              type="button"
+              variant="link"
+              onClick={resend}
+              disabled={requestOtp.isPending}
+              className={cn('font-semibold', LINK_HIT_AREA)}
+            >
+              {t('account.otp.resend')}
+            </Button>
+          </p>
+        </div>
       </form>
     </Form>
   )

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { nowMs } from '@/lib/clock'
+import { nowIso, nowMs } from '@/lib/clock'
 import { toRwfMinor } from '@/lib/money'
 import { normalizePartNumber } from '@/lib/search-parser'
 import type {
@@ -12,9 +12,10 @@ import type {
   PartListing,
 } from '@/types'
 import { call, fail, ok, parseInput } from '../api'
-import { dbIndex, type Db } from '../db'
-import { changeListingStatus, type AnyListingRecord } from '../records'
+import { dbIndex, write, type Db } from '../db'
+import { auditEntry, changeListingStatus, type AnyListingRecord } from '../records'
 import { listingRefSchema, listingTypeSchema } from '../schemas'
+import type { CarView } from '../types'
 import { toCarView, toPartView } from '../views'
 import {
   allListings,
@@ -38,6 +39,8 @@ import {
   type ModerationDecision,
   type ModerationPreset,
   type ModerationPresetKey,
+  type PlateCheckRow,
+  type PrivateFields,
   type ReviewDetail,
   type ReviewQueueItem,
   type StaffSellerContact,
@@ -111,6 +114,7 @@ function queueItem(
     submittedBy: personRef(db, submitter),
     sellerHistory: sellerHistory(db, listing, now),
     ownListing: staffOwnsListing(actor, listing),
+    plateRecheck: isOpenPlateCheck(listing),
   }
 }
 
@@ -261,10 +265,10 @@ function plateItem(db: Db, car: CarListing): ChecklistItem {
     hints.push({ code: 'plate_missing' })
     states.push('problem')
   } else if (!PLATE_RE.test(plate)) {
-    hints.push({ code: 'plate_format', plate })
+    hints.push({ code: 'plate_format' })
     states.push('warning')
   } else {
-    hints.push({ code: 'compare_plate_with_photos', plate })
+    hints.push({ code: 'compare_plate_with_photos' })
     states.push('ok')
   }
   const vin = car.vinPrivate?.trim()
@@ -272,7 +276,7 @@ function plateItem(db: Db, car: CarListing): ChecklistItem {
     hints.push({ code: 'vin_missing' })
     states.push('warning')
   } else if (!VIN_RE.test(vin)) {
-    hints.push({ code: 'vin_format', vin })
+    hints.push({ code: 'vin_format' })
     states.push('warning')
   }
   for (const other of db.cars) {
@@ -369,9 +373,15 @@ export function checklistFor(db: Db, listing: AnyListingRecord): ChecklistItem[]
 // ---------------------------------------------------------------------------------------------
 // item
 
+/** The car view without the VIN and the plate number (they come only through revealPrivate). */
+function withoutPrivateFields(view: CarView): Omit<CarView, 'vinPrivate' | 'plateNumberPrivate'> {
+  const { vinPrivate: _vin, plateNumberPrivate: _plate, ...rest } = view
+  return rest
+}
+
 /**
- * GET /api/v1/admin/review-queue/:listingType/:listingId — the full listing for staff (VIN and
- * plate number included), seller history, the seller's numbers, the status history with names,
+ * GET /api/v1/admin/review-queue/:listingType/:listingId — the full listing for staff (the VIN and
+ * the plate number only as 'provided' flags: revealPrivate() returns them), seller history, the seller's numbers, the status history with names,
  * and the checklist: photos match the listing (count and kinds), price plausible (against the
  * median of published listings of the same model generation, or of the whole model when that
  * generation has fewer than 3, or of the same OEM number for parts), plate number present (format
@@ -419,7 +429,7 @@ export function reviewItem(ref: ListingRef): Promise<ApiResponse<ReviewDetail>> 
       ? {
           ...base,
           listingType: 'car',
-          listing: { ...toCarView(listing, db, actor, now), ...staffFields },
+          listing: { ...withoutPrivateFields(toCarView(listing, db, actor, now)), ...staffFields },
         }
       : {
           ...base,
@@ -470,7 +480,7 @@ export function decide(
   return call('admin.decide', async () => {
     const target = parseInput(listingRefSchema, ref)
     const value = parseInput(decideSchema, input)
-    const { db, actor } = await staffContext('review')
+    const { db, actor } = await staffContext('review', 'listings.moderate')
     const listing = rawListing(db, target)
     if (!listing) throw fail.notFound('Listing')
     const reason = value.reason && value.reason.length > 0 ? value.reason : undefined
@@ -490,5 +500,92 @@ export function decide(
       },
     )
     return ok(listingSummary(db, updated))
+  })
+}
+
+// ---------------------------------------------------------------------------------------------
+// private fields
+
+/**
+ * POST /api/v1/admin/listings/car/:listingId/private-fields — the VIN and the plate number of a car,
+ * for staff holding 'listings.moderate' (review queue and plate checks). Every call writes the
+ * audit entry 'listing.private_viewed' (meta: which fields exist and the listing status), so the
+ * security log shows who looked at which car's private fields and when.
+ */
+export function revealPrivate(ref: ListingRef): Promise<ApiResponse<PrivateFields>> {
+  return call('admin.revealPrivate', async () => {
+    const target = parseInput(listingRefSchema, ref)
+    const { db, actor } = await staffContext('review', 'listings.moderate')
+    if (target.listingType !== 'car') {
+      throw fail.badRequest('Only cars have a VIN and a plate number.', { reason: 'not_a_car' })
+    }
+    const car = rawListing(db, target)
+    if (!car || !isCar(car)) throw fail.notFound('Listing')
+    const vin = car.vinPrivate?.trim() || null
+    const plate = car.plateNumberPrivate?.trim() || null
+    const at = nowIso()
+    write((w) =>
+      w.appendAudit(
+        auditEntry({
+          actorUserId: actor.userId,
+          action: 'listing.private_viewed',
+          targetType: 'car',
+          targetId: car.id,
+          meta: { vin: vin !== null, plate: plate !== null, status: car.status },
+          at,
+        }),
+      ),
+    )
+    return ok({ vin, plate, viewedAt: at })
+  })
+}
+
+// ---------------------------------------------------------------------------------------------
+// plate checks
+
+/**
+ * A car whose latest moderator note is a plate-number return that is still open: returned for
+ * changes (waiting for the seller) or sent back for review (the note stays until a new decision).
+ */
+export function isOpenPlateCheck(listing: AnyListingRecord): boolean {
+  return (
+    isCar(listing) &&
+    listing.moderation?.presetKey === 'plate_mismatch' &&
+    (listing.status === 'changes_requested' || listing.status === 'submitted')
+  )
+}
+
+/**
+ * GET /api/v1/admin/plate-checks — cars returned because the plate number in the photos did not
+ * match the plate number field: 'awaiting_seller' (status changes_requested) or 'resubmitted'
+ * (back in the review queue). Resubmitted first (oldest resubmission first), then the rest
+ * (latest return first). Moderators, admins and the owner (section "returns").
+ */
+export function plateChecks(): Promise<ApiResponse<PlateCheckRow[]>> {
+  return call('admin.plateChecks', async () => {
+    const { db } = await staffContext('returns')
+    const now = nowMs()
+    const rows = allListings(db)
+      .filter(({ listing }) => isOpenPlateCheck(listing))
+      .map(({ listing }): PlateCheckRow => {
+        const note = listing.moderation!
+        const resubmitted = listing.status === 'submitted'
+        return {
+          ...listingSummary(db, listing, now),
+          plateCheck: resubmitted ? 'resubmitted' : 'awaiting_seller',
+          returnedBy: personRef(db, note.byUserId),
+          returnedAt: note.at,
+          reason: note.reason,
+          ...(resubmitted ? { resubmittedAt: submittedAtOf(listing) } : {}),
+        }
+      })
+      .sort((a, b) => {
+        if (a.plateCheck !== b.plateCheck) return a.plateCheck === 'resubmitted' ? -1 : 1
+        if (a.plateCheck === 'resubmitted') {
+          return Date.parse(a.resubmittedAt ?? a.returnedAt) - Date.parse(b.resubmittedAt ?? b.returnedAt)
+        }
+        return Date.parse(b.returnedAt) - Date.parse(a.returnedAt)
+      })
+    return ok(rows)
   })
 }

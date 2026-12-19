@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BadgeCheck, EyeOff, Phone, Search, ShieldCheck, Users } from 'lucide-react'
+import { BadgeCheck, EyeOff, FlaskConical, Phone, Search, ShieldCheck, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n'
 import { usePageTitle } from '@/lib/use-page-title'
@@ -59,6 +59,21 @@ export default function AboutPage() {
           <EyeOff aria-hidden className="mt-0.5 size-5 shrink-0 text-gold-ink" strokeWidth={1.75} />
           <span>{t('pages.about.privacy.body')}</span>
         </p>
+      </StaticSection>
+      <StaticSection id="demo" title={t('pages.about.demo.title')}>
+        <p className="flex gap-3">
+          <FlaskConical
+            aria-hidden
+            className="mt-0.5 size-5 shrink-0 text-gold-ink"
+            strokeWidth={1.75}
+          />
+          <span>{t('pages.about.demo.body')}</span>
+        </p>
+        <ul className="mt-4 flex list-disc flex-col gap-2 pl-8 marker:text-gold">
+          {(['catalogue', 'people', 'contact', 'storage'] as const).map((key) => (
+            <li key={key}>{t(`pages.about.demo.points.${key}`)}</li>
+          ))}
+        </ul>
       </StaticSection>
       <div className="flex flex-wrap gap-3">
         <Button asChild>

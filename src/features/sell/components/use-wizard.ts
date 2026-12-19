@@ -29,7 +29,12 @@ export function useWizard<V extends Record<string, unknown>>(options: {
 
   // resume a draft once it has loaded
   const draft = draftQuery.data
-  if (draft && loadedDraft !== draft.id) {
+  if (
+    draft &&
+    draft.listingType === options.listingType &&
+    draft.listingId === options.listingId &&
+    loadedDraft !== draft.id
+  ) {
     setLoadedDraft(draft.id)
     setValues({ ...options.initial, ...(draft.values as Partial<V>) })
     setStep(draft.step)
@@ -66,8 +71,9 @@ export function useWizard<V extends Record<string, unknown>>(options: {
     })
     setDraftId(saved.id)
     setSavedAt(saved.updatedAt)
-    setDirty(false)
+    setDirty(latest.current.values !== v || latest.current.step !== s)
     if (!id) {
+      setLoadedDraft(saved.id)
       setParams(
         (prev) => {
           const next = new URLSearchParams(prev)

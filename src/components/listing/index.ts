@@ -12,7 +12,7 @@ export { PhotoIconButton, type PhotoIconButtonProps } from './photo-icon-button'
 export { PriceTag, type PriceTagProps } from './price-tag'
 export { Rating, type RatingProps } from './rating'
 export { ReportDialog, type ReportDialogProps } from './report-dialog'
-export { SellerCard, type SellerCardProps } from './seller-card'
+export { SellerAvatar, SellerCard, type SellerCardProps } from './seller-card'
 export { ShareButton, type ShareButtonProps } from './share-button'
 export { SpecTile, type SpecTileProps } from './spec-tile'
 export { StatusChip, type StatusChipProps } from './status-chip'
@@ -20,6 +20,15 @@ export { StockLabel, type StockLabelProps } from './stock-label'
 export { VerifiedBadge, type VerifiedBadgeProps } from './verified-badge'
 export { WishlistCard, type WishlistCardProps } from './wishlist-card'
 export { absoluteUrl, shareLink, type ShareOutcome } from './share'
-export { carHeading, carHref, coverMedia, ghostWord, partHref, partName } from './listing-labels'
+export {
+  carHeading,
+  carHref,
+  coverMedia,
+  ghostWord,
+  isRepresentativePhoto,
+  partHref,
+  partName,
+} from './listing-labels'
+export { useOpeningText, type OpeningInfo } from './use-opening-text'
 export { useSellerContact, type ContactTap, type SellerContactInput } from './use-seller-contact'
 export { TONE_DOT, TONE_FILL, TONE_TEXT, type Tone } from './tones'
